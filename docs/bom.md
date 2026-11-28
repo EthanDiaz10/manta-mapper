@@ -27,21 +27,41 @@ full pod (about 15 h of LW-ASA) isn't printed until the fits are proven.
 ## Totals
 
 Prices are rough US street prices from late November 2026, rounded. They drift,
-so treat them as a budget, not a quote. "Own it?" marks things you may already
-have; the right-hand column assumes you own every one of them.
+so treat them as a budget, not a quote.
 
-| | All items | Without the "?" items |
-|---|---|---|
-| Phase 1: test prints + tools | ~$481 | ~$299 |
-| Phase 2: electronics, propulsion, camera | ~$499 | ~$393 |
-| Phase 3: finishing, flight gear, FAA | ~$258 | ~$50 |
-| **Total** | **~$1,240** | **~$740** |
+Already owned and taken off the list: calipers, luggage scale, soldering iron,
+multimeter, covering iron, microSD card. Not needed: filament dryer (keep the
+spools sealed with desiccant; Las Cruces air is dry). Trimmed: one spare servo,
+one pair of spare blades, one EPP sheet (both panels nest on one), and a DC
+charger that runs off the bench supply instead of the AC one.
 
-The aircraft parts alone come to about $860, against the ~$500 the weight
-model counts. The difference is bulk buying: two filament spools and two EPP
-sheets (enough for a spare panel and a season of skids and fins), packs of
-magnets and connectors, spare servo and blades. What actually goes into one
-aircraft is close to the design figure.
+| | Total |
+|---|---|
+| Phase 1: test prints + tools | ~$366 |
+| Phase 2: electronics, propulsion, camera | ~$419 |
+| Phase 3: finishing, flight gear, FAA | ~$213 |
+| **Total** | **~$1,000** |
+
+### Against the design estimate
+
+The ~$500 in the design docs (M1.5's ~$470, plus $27 for the spar and $6 for
+cables) counts only the aircraft's parts, and only the share of each that ends up
+on the plane. It leaves out the radio, charger, tools and spares.
+
+| | Design estimate | This list | Why |
+|---|---|---|---|
+| Structure (filament, carbon, EPP, film, glue, hardware) | $112 | ~$330 | whole spools, sheets, packs and glue bottles, not the grams used |
+| Propulsion + pack | $84 | ~$118 | prebuilt pack (+$16), a better-known ESC, one pair of spare blades |
+| Avionics | $219 | ~$246 | current prices |
+| Camera + wiring | $87 | ~$78 | microSD already owned |
+| **Aircraft** | **~$500** | **~$772** | |
+| Tools, hot wire, radio, charger, FAA | not counted | ~$226 | radio $70, charger $45, bench supply $45, the rest small |
+
+Still optional, if you want it lower:
+- **One LW-ASA spool instead of two (-$45).** The pod, nacelle, lids and coupons
+  use about 460 g of the 650 g, so there's room for only a couple of reprints.
+  US stock is spotty, which is why two are listed.
+- **Skip the radio (-$70)** if you can borrow an ELRS transmitter.
 
 ## Before you click buy
 
@@ -74,21 +94,6 @@ aircraft is close to the design figure.
 | Holybro Remote ID | Stock comes and goes | Early in phase 2 |
 | 3S Li-ion pack | Ground shipping only | Phase 2 |
 
-## Questions for you
-
-Tell me which of these you already have and I'll drop them from the list:
-
-1. A radio. Is it ELRS (or EdgeTX with a module bay)? If not, the RadioMaster Pocket is listed.
-2. A charger with a Li-ion (4.2 V/cell) mode.
-3. A bench power supply (it powers the hot wire, and current-limits the first power-up of the electronics).
-4. A filament dryer.
-5. Calipers, a 0.01-0.1 g scale and a luggage scale.
-6. A soldering iron and a multimeter.
-7. A covering iron or old travel iron.
-8. Epoxy, CA, M3 screws, velcro, XT60s, heat-shrink (shop stock).
-9. A spot welder (if yes, buy loose P45B cells instead of a prebuilt pack).
-10. Your FAA registration and TRUST certificate, if you've done them for another aircraft.
-
 ## Phase 1: test prints and the tools for them (order now)
 
 | Item | Why | Qty | ~Each | ~Total | Where | Own it? | Lead |
@@ -107,16 +112,13 @@ Tell me which of these you already have and I'll drop them from the list:
 | SunnySky X2216 1100 KV (V3, short shaft) | needed now: the nacelle coupon checks its 16/19 mm M3 pattern and shaft _Also at GetFPV / BuddyRC. Measure the shaft when it arrives before ordering the prop yoke_ | 1 | $32 | $32 | [ReadyMadeRC](https://www.readymaderc.com/products/details/sunnysky-x-series-v3-x2216-brushless-motor-short-shaft-1100kv) |  | 3-5 days |
 | 30-minute epoxy, 2 x 25 ml or larger | sleeve/rib bonds, spar overlaps, pod joints, boss push-out test _Slow epoxy, not 5-minute: the joints need time to slide home and it is stronger_ | 1 | $12 | $12 | [Amazon / hardware store](https://www.amazon.com/s?k=30+minute+epoxy) | ? | 2 days |
 | Filament / strapping tape (3M Scotch 8959 or 8934) | fin attachment tape; the M2.4 fin pull test calibrates how much | 1 | $8 | $8 | [Amazon / hardware store](https://www.amazon.com/s?k=3M+scotch+8959+filament+tape) | ? | 2 days |
-| EPP foam, white, 1.9 lb/ft3 (1.5 lb ok), 1.5 in x 24 in x 48 in sheet | 2 panels (each ~30 x 13 in planform, 27 mm deep), fins, skid rails, spare panel, kerf + magnet tests _FoamByMail lists 1.5 lb white and 1.3 lb black; ask them for 1.9 lb. 1.5 lb is an acceptable fallback (about 20 g lighter, a little softer). Avoid 1.3 lb (M1.5: elevons and twist harder to hold). Boedeker XtremeEPP: https://www.boedeker.com/Product/XtremeEPP-1889_ | 2 | $40 | $80 | [FoamByMail / Boedeker](https://www.foambymail.com/polypropylene-foam.html) |  | 1-2 wk (oversize parcel) |
+| EPP foam, white, 1.9 lb/ft3 (1.5 lb ok), 1.5 in x 24 in x 48 in sheet | both panels nested tip-to-root along the trailing edge (603 mm of the 610 mm width), plus fins, skid rails, kerf + magnet tests from the remaining 18 in _A second sheet (~$40) later gives a spare panel; the nesting leaves only ~7 mm, so cut the shared trailing-edge line first. FoamByMail lists 1.5 lb white and 1.3 lb black; ask them for 1.9 lb. 1.5 lb is an acceptable fallback (about 20 g lighter, a little softer). Avoid 1.3 lb (M1.5: elevons and twist harder to hold). Boedeker XtremeEPP: https://www.boedeker.com/Product/XtremeEPP-1889_ | 1 | $40 | $40 | [FoamByMail / Boedeker](https://www.foambymail.com/polypropylene-foam.html) |  | 1-2 wk (oversize parcel) |
 | Nichrome wire 0.3-0.4 mm (28-26 AWG), 30 ft | DIY 1 m bow for the PETG templates (panel cut is ~800 mm long) _Build guide: https://flitetest.com/articles/hotwire-bow-parts-list-and-build-instructions . Wood/PVC bow + a spring to keep the wire taut: ~$10 from a hardware store_ | 1 | $9 | $9 | [Amazon](https://www.amazon.com/s?k=nichrome+wire+28+awg) |  | 2 days |
 | Bow parts: 1x2 lumber or PVC, compression spring, 2 eye bolts, alligator leads |  | 1 | $10 | $10 | Hardware store | ? | same day |
 | Adjustable DC bench power supply 30 V 5-10 A | hot wire power, and current-limited first power-up of the FC/ESC later _If you already have one, skip_ | 1 | $45 | $45 | [Amazon](https://www.amazon.com/s?k=adjustable+DC+bench+power+supply+30V+10A) | ? | 2 days |
-| Digital calipers, 150 mm, 0.01 mm | every fit check in M2.4 (tube ODs, bores, walls) _Stainless body, not plastic_ | 1 | $20 | $20 | [Amazon](https://www.amazon.com/s?k=digital+caliper+150mm+stainless) | ? | 2 days |
 | Pocket scale 0.01 g / 200 g | C0 skin-cal coupons and weigh-in.csv | 1 | $12 | $12 | [Amazon](https://www.amazon.com/s?k=0.01g+digital+pocket+scale) | ? | 2 days |
-| Digital luggage scale (to 40-50 kg) | fin tape pull (30 N) and panel magnet pull (19-50 N) | 1 | $10 | $10 | [Amazon](https://www.amazon.com/s?k=digital+luggage+scale) | ? | 2 days |
-| Filament dryer (e.g. Creality Space Pi or Sunlu S4) | LW-ASA 4-6 h at 65 C and TPU 6 h at 50-55 C before printing _Skip if you have one or a food dehydrator that reaches 65 C_ | 1 | $45 | $45 | [Amazon](https://www.amazon.com/s?k=filament+dryer+70C) | ? | 2 days |
 | Sandpaper assortment 120-400 + a 12-14 mm dowel | reaming bores, prepping ASA for epoxy | 1 | $8 | $8 | [Hardware store](https://www.amazon.com/s?k=sandpaper+assortment+120+400) | ? | same day |
-| **Phase 1 total** | | | | **$481** ($299 if you own every '?' item) | | | |
+| **Phase 1 total** | | | | **$366** ($259 if you own every '?' item) | | | |
 
 ## Phase 2: electronics, propulsion, camera
 
@@ -128,32 +130,28 @@ Tell me which of these you already have and I'll drop them from the list:
 | RadioMaster RP2 V2 ELRS 2.4 GHz receiver |  | 1 | $20 | $20 | [GetFPV](https://www.getfpv.com/radios/receivers/radiomaster-rp2-v2-expresslrs-2-4ghz-nano-receiver-w-fixed-smt-antenna.html) |  | 3-5 days |
 | Holybro Remote ID broadcast module (no case) | FAA Remote ID; powered and fed GPS by the FC (ArduPilot DroneCAN/serial) _Before buying: confirm it is on the FAA Declaration of Compliance list (FAADroneZone). It replaces M2.5's generic 35x25x12 mm envelope; check the size fits_ | 1 | $40 | $40 | [GetFPV](https://www.getfpv.com/planes/holybro-remote-id-module.html) |  | 1-3 wk (stock varies) |
 | 5 V 3 A buck BEC (mini, 2-6S in) | Pi + camera on their own rail | 1 | $8 | $8 | [Amazon](https://www.amazon.com/s?k=5V+3A+UBEC+2-6S+mini) |  | 2 days |
-| Emax ES08MD II 12 g digital metal-gear servo | elevons, lying on their side in the panels (M2.5); 1 spare | 3 | $12 | $36 | [ReadyMadeRC](https://www.readymaderc.com/products/details/emax-es08mdii-12g-digital-metal-gear-servo) |  | 3-5 days |
+| Emax ES08MD II 12 g digital metal-gear servo | elevons, lying on their side in the panels (M2.5) | 2 | $12 | $24 | [ReadyMadeRC](https://www.readymaderc.com/products/details/emax-es08mdii-12g-digital-metal-gear-servo) |  | 3-5 days |
 | Pushrod + clevis + nylon control horn set (1.2-1.5 mm steel) | elevon linkages, 12 mm horn behind the hinge | 1 | $8 | $8 | [Amazon / ReadyMadeRC](https://www.amazon.com/s?k=rc+pushrod+clevis+control+horn+kit) |  | 2 days |
 | Servo extension leads, 300 mm (pack) | FC to the panel root plug, so panels still come off | 1 | $6 | $6 | [Amazon](https://www.amazon.com/s?k=300mm+servo+extension+lead) |  | 2 days |
 | 40 A ESC (Hobbywing Skywalker 40A V2 or BLHeli_S 40A) | 40 A keeps it cool in the closed pod on a hot day | 1 | $25 | $25 | [Amazon / ReadyMadeRC](https://www.amazon.com/s?k=hobbywing+skywalker+40A+V2+ESC) |  | 2 days |
 | 10x6 folding prop, 40 mm yoke + spinner (bore to match motor shaft) | blades fold for belly landings _Order after the motor arrives and you've measured the shaft_ | 1 | $12 | $12 | [Amazon / ReadyMadeRC](https://www.amazon.com/s?k=10x6+folding+prop+40mm+spinner) |  | 2 days |
-| Spare 10x6 folding blades (pair) |  | 2 | $4 | $8 | [Amazon](https://www.amazon.com/s?k=10x6+folding+propeller+blades) |  | 2 days |
+| Spare 10x6 folding blades (pair) |  | 1 | $4 | $4 | [Amazon](https://www.amazon.com/s?k=10x6+folding+propeller+blades) |  | 2 days |
 | 3S1P Molicel P45B 21700 Li-ion pack, XT60, ~100 mm leads | 49 Wh, the M1.5 design pack _Buy prebuilt unless you own a spot welder; loose cells are ~$7 each: https://www.18650batterystore.com/products/molicel-p45b . Never solder directly to cells_ | 1 | $45 | $45 | [GetFPV / RaceDayQuads / Progressive RC](https://www.amazon.com/s?k=3S1P+P45B+21700+pack+XT60) |  | 3-7 days (ground shipping only) |
 | Raspberry Pi Zero 2 W | companion/camera computer _Without headers: solder short wires (lighter)_ | 1 | $15 | $15 | [PiShop.us / Adafruit / Micro Center](https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/) |  | 3-5 days |
 | Raspberry Pi Camera Module 3 (standard lens, not Wide) | 3 cm/px at the planned altitude assumes the standard 66 deg lens | 1 | $25 | $25 | [SparkFun / PiShop.us](https://sparkfun.com/products/21331) |  | 3-5 days |
 | Raspberry Pi camera cable Standard-Mini, 200 mm | M2.5: the 150 mm Zero ribbon is too short _Add it to the Pi order_ | 1 | $2 | $2 | [PiShop.us / Adafruit](https://www.amazon.com/s?k=raspberry+pi+camera+cable+standard+mini+200mm) |  | 3-5 days |
-| microSD 32 GB high-endurance |  | 1 | $9 | $9 | [Amazon](https://www.amazon.com/s?k=32GB+high+endurance+microSD) | ? | 2 days |
 | Pi Zero heatsink (stick-on) |  | 1 | $3 | $3 | [Amazon / PiShop.us](https://www.amazon.com/s?k=raspberry+pi+zero+heatsink) |  | 2 days |
 | XT60 connector pairs (5-pack) | pack lead + PDB | 1 | $7 | $7 | [Amazon](https://www.amazon.com/s?k=XT60+connector+pairs) | ? | 2 days |
 | 3.5 mm gold bullets + 16 AWG silicone wire (red/black, 2 m each) | 100 mm motor-lead extension (M2.5), plus general wiring | 1 | $14 | $14 | [Amazon](https://www.amazon.com/s?k=3.5mm+bullet+connectors+16AWG+silicone+wire) | ? | 2 days |
 | Heat-shrink assortment + 26 AWG silicone hookup wire | BEC to Pi, FC trigger to Pi GPIO | 1 | $12 | $12 | [Amazon](https://www.amazon.com/s?k=heat+shrink+assortment+26awg+silicone+wire) | ? | 2 days |
 | M2 nylon screw/standoff kit | Camera Module 3 (21 x 12.5 mm, M2) and Pi mounting | 1 | $9 | $9 | [Amazon](https://www.amazon.com/s?k=M2+nylon+standoff+screw+kit) | ? | 2 days |
-| Soldering iron (e.g. Pinecil) + 60/40 or SAC solder + flux |  | 1 | $35 | $35 | [Amazon / Pine64](https://www.amazon.com/s?k=pinecil+soldering+iron) | ? | 2 days |
-| Multimeter | checking BEC voltage, continuity, current draw | 1 | $20 | $20 | [Amazon](https://www.amazon.com/s?k=digital+multimeter) | ? | 2 days |
-| **Phase 2 total** | | | | **$499** ($393 if you own every '?' item) | | | |
+| **Phase 2 total** | | | | **$419** ($377 if you own every '?' item) | | | |
 
 ## Phase 3: finishing, flight gear and FAA
 
 | Item | Why | Qty | ~Each | ~Total | Where | Own it? | Lead |
 |---|---|---|---|---|---|---|---|
 | Clear laminating film, 1.5-1.7 mil, ~15 ft x 25 in | skin over EPP panels and fins (clear over white EPP matches the natural pod) _Thinner = lighter; 1.5-1.7 mil is the usual EPP wing film_ | 15 | $1.25 | $18.75 | [WREKD (by the foot)](https://wrekd.com/products/laminating-film-by-the-foot-choose-your-thickness) |  | 3-5 days |
-| Covering iron or old travel iron | applying the laminating film | 1 | $20 | $20 | [Amazon](https://www.amazon.com/s?k=rc+covering+iron) | ? | 2 days |
 | Coloured vinyl/packing tape, black + fluorescent orange | orientation: dark underside, bright top (white wing is hard to read in the sky) | 1 | $8 | $8 | [Amazon](https://www.amazon.com/s?k=fluorescent+orange+vinyl+tape) |  | 2 days |
 | Beacon Foam-Tac, 2 oz | EPP to EPP, EPP to ASA, horns, fin roots | 1 | $12 | $12 | [Motion RC](https://www.motionrc.com/products/beacon-foam-tac-glue-2oz-bc2foamtac) |  | 3-5 days |
 | Medium CA + kicker | servos into pockets, general | 1 | $10 | $10 | [Amazon / hobby shop](https://www.amazon.com/s?k=medium+CA+glue+kicker) | ? | 2 days |
@@ -162,11 +160,11 @@ Tell me which of these you already have and I'll drop them from the list:
 | HDPE sheet 1/32 in (0.8 mm) or a thin flexible cutting board | skid wear strips | 1 | $8 | $8 | [Amazon](https://www.amazon.com/s?k=HDPE+sheet+1%2F32) | ? | 2 days |
 | RadioMaster Pocket ELRS transmitter | ELRS control link + telemetry _Skip if you already have an EdgeTX radio: an ELRS module (~$30-60) or its internal ELRS is enough. Needs 2 x 18650 cells_ | 1 | $70 | $70 | [Motion RC](https://motionrc.com/collections/radiomaster-rc-electronics/products/radiomaster-pocket-16-channel-elrs-transmitter-charcoal-hp0157-0054-m2) | ? | 3-5 days |
 | 2 x 18650 cells for the Pocket |  | 1 | $12 | $12 | [18650BatteryStore](https://www.amazon.com/s?k=18650+battery+3000mAh+flat+top) | ? | 3-7 days |
-| ToolkitRC M7AC charger (AC + DC in, Li-ion profile) | charges the 3S Li-ion pack at 4.2 V/cell with balance _Any balance charger with a Li-ion (LiIon 4.2 V) mode works; the AC version needs no separate supply_ | 1 | $70 | $70 | [AMain Hobbies](https://www.amainhobbies.com/toolkitrc-m7-ac-dc-battery-charger-6s-20a-300w-tlk-m7ac/p1445726) | ? | 3-5 days |
+| ToolkitRC M7 DC charger (Li-ion profile), powered from the bench supply | charges the 3S Li-ion pack at 4.2 V/cell with balance _DC-only: runs off the phase 1 bench supply (set ~20 V) at home. For field charging, the AC version is ~$70_ | 1 | $45 | $45 | [GetFPV](https://www.getfpv.com/toolkitrc-m7-200w-10a-2-6s-multifunctional-balance-charger.html) | ? | 3-5 days |
 | LiPo-safe charging bag |  | 1 | $10 | $10 | [Amazon](https://www.amazon.com/s?k=lipo+safe+bag) | ? | 2 days |
 | FAA recreational registration (FAADroneZone, 3 years) | number on the outside of the aircraft; add the Remote ID module serial | 1 | $5 | $5 | [FAA](https://faadronezone-access.faa.gov/) |  | instant |
 | TRUST certificate | required for recreational flying; free online test | 1 | $0 | $0 | [FAA-approved test admin](https://www.faa.gov/uas/recreational_flyers/knowledge_test_updates) | ? | ~30 min |
-| **Phase 3 total** | | | | **$258** ($50 if you own every '?' item) | | | |
+| **Phase 3 total** | | | | **$213** ($50 if you own every '?' item) | | | |
 
 ## Not on the list
 
