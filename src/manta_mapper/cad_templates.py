@@ -180,15 +180,20 @@ def panel_plan(lay: Layout) -> DXF:
         s = 0.5 * (max(t["from_mm"], 0) + min(t["to_mm"], L))
         p = lay.point_on_spar(s) - o
         d.text((p[0] - 40, p[1]), f"{t['od_mm']:.0f}x{t['id_mm']:.0f}", 3)
-    # servo pocket ahead of the hinge at 30 % span, lead channel to the root
-    le30, c30, _ = g._outer_station(0.30)
-    xh = le30[0] * 1000 + f * c30 * 1000 - o[0]
-    yc = le30[1] * 1000 - o[1]
-    sx0, sx1 = xh - 35 - 12, xh - 35 + 12
-    d.poly([(sx0, yc - 6), (sx1, yc - 6), (sx1, yc + 6), (sx0, yc + 6)], "SERVO")
-    d.text((sx1 + 3, yc - 1), "servo pocket 24 x 12 mm (Emax ES08MD II), cut from below", 2.5)
+    # servo pocket (M2.5: servo on its side, the panel is too thin for it upright), lead channel to the root
+    from .electronics import SERVO_ETA, SERVO_FRAC
+
+    les, cs, _ = g._outer_station(SERVO_ETA)
+    xc = les[0] * 1000 + SERVO_FRAC * cs * 1000 - o[0]
+    yc = les[1] * 1000 - o[1]
+    sx0, sx1 = xc - 12, xc + 12  # body 23 mm + 0.5 mm a side
+    sy0, sy1 = yc - 18.5, yc + 12.5  # 24 mm body lying spanwise + the output boss on the root side
+    d.poly([(sx0, sy0), (sx1, sy0), (sx1, sy1), (sx0, sy1)], "SERVO")
+    d.poly([(xc - 17, yc - 6.5), (xc + 17, yc - 6.5), (xc + 17, yc - 3), (xc - 17, yc - 3)], "SERVO")  # ears
+    d.text((sx1 + 3, yc - 1), "servo pocket 24 x 31 mm + 34 x 3.5 mm ear slot, 12.5 mm deep from below; "
+           "Emax ES08MD II on its side, horn down through the skin", 2.5)
     sh = lay.servo_hole - o
-    d.line(((sx0 + sx1) / 2, yc - 6), (sh[0], 0.0), "SERVO")
+    d.line(((sx0 + sx1) / 2, sy0), (sh[0], 0.0), "SERVO")
     d.text((sh[0] + 3, 4), "lead channel to the root (servo plug through the root plate)", 2.5)
     # root features
     pp = lay.pin["p"] - o

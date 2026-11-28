@@ -1,0 +1,6 @@
+# Third-party STEP models are not redistributable: keep them local.
+*
+!.gitignore
+!README.md
+!fetch_step.py
+!overrides.example.json

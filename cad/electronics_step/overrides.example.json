@@ -1,0 +1,4 @@
+{
+  "_comment": "Copy to overrides.json if a STEP model comes in turned the wrong way. Turns are [axis x, axis y, axis z, degrees] in the part's own frame (x along the part, z up), applied in order.",
+  "elec_gps": [[1, 0, 0, 180]]
+}
