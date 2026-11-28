@@ -45,14 +45,14 @@ needed: pocket scale (weigh the C0 coupons on a kitchen scale; at 1 g
 resolution, weigh several of the same print together), filament dryer (keep the
 spool sealed with desiccant; Las Cruces air is dry). Trimmed: one spare servo,
 one pair of spare blades, one LW-ASA spool, one EPP sheet (both panels nest on
-one), and a DC charger that runs off the bench supply.
+one), and a DC charger that runs off the bench supply. Printed instead of bought: the battery strap (borrowed TPU) and the elevon control horns (PETG); both still need adding to the CAD.
 
 | | Total |
 |---|---|
 | Phase 1: test prints + tools | ~$231 |
-| Phase 2: electronics, propulsion, camera | ~$331 |
-| Phase 3: finishing, flight gear, FAA | ~$159 |
-| **Total** | **~$720** (plus import duty on the AliExpress part) |
+| Phase 2: electronics, propulsion, camera | ~$330 |
+| Phase 3: finishing, flight gear, FAA | ~$157 |
+| **Total** | **~$718** (plus import duty on the AliExpress part) |
 
 ### Against the design estimate
 
@@ -62,11 +62,11 @@ on the plane. It leaves out the radio, charger and tools.
 
 | | Design estimate | This list | Why |
 |---|---|---|---|
-| Structure (filament, carbon, EPP, film, glue, hardware) | $112 | ~$187 | whole spool, sheet, packs and glue bottles, not the grams used |
+| Structure (filament, carbon, EPP, film, glue, hardware) | $112 | ~$185 | whole spool, sheet, packs and glue bottles, not the grams used |
 | Propulsion + pack | $84 | ~$95 | prebuilt pack (+$16) |
-| Avionics | $219 | ~$198 | AliExpress prices; standalone Remote ID (+$15) |
+| Avionics | $219 | ~$197 | AliExpress prices; standalone Remote ID (+$15) |
 | Camera + wiring | $87 | ~$55 | microSD already owned |
-| **Aircraft** | **~$500** | **~$535** | |
+| **Aircraft** | **~$500** | **~$532** | |
 | Tools, hot wire, radio, charger, FAA | not counted | ~$186 | radio $60, charger $38, bench supply $38, the rest small |
 
 ## Before you click buy
@@ -186,7 +186,7 @@ on the plane. It leaves out the radio, charger and tools.
 | BlueMark DroneBeacon db120 standalone Remote ID (own GPS + battery) | FAA Remote ID that works on its own, with no special flight-controller firmware _Chosen over the Holybro module: FC-connected Remote ID needs a custom ArduPilot build with OpenDroneID, which may not fit the F405's 1 MB flash (https://ardupilot.org/plane/docs/common-remoteid.html lists the db120 as stand-alone). Confirm it is on the FAA DoC list, and check its size against the M2.5 35x25x12 mm envelope. Charge it before each flying day, or wire it to the 5 V BEC_ | 1 | $55 | $55 | [DSLRPros](https://www.dslrpros.com/dronebeacon-db120-remoteid-broadcast-module-with-battery.html) |  | 1-2 wk (stock varies) |
 | 5 V 3 A buck BEC (mini, 2-6S in) | Pi + camera on their own rail | 1 | $3 | $3 | [AliExpress (brand's official store where there is one)](https://www.aliexpress.us/w/wholesale-5V-3A-UBEC-mini.html) |  | 2-4 wk |
 | Emax ES08MD II 12 g digital metal-gear servo | elevons, lying on their side in the panels (M2.5) | 2 | $8 | $16 | [AliExpress (brand's official store where there is one)](https://www.aliexpress.us/w/wholesale-Emax-ES08MD-II.html) |  | 2-4 wk |
-| Pushrod + clevis + nylon control horn set (1.2-1.5 mm steel) | elevon linkages, 12 mm horn behind the hinge | 1 | $4 | $4 | [AliExpress (brand's official store where there is one)](https://www.aliexpress.us/w/wholesale-rc-pushrod-clevis-control-horn-set.html) |  | 2-4 wk |
+| Pushrods + clevises (1.2-1.5 mm steel), no horns | elevon linkages; the horns (12 mm behind the hinge) are printed in PETG | 1 | $3 | $3 | [AliExpress (brand's official store where there is one)](https://www.aliexpress.us/w/wholesale-rc-pushrod-clevis-set.html) |  | 2-4 wk |
 | Servo extension leads, 300 mm (pack) | FC to the panel root plug, so panels still come off | 1 | $3 | $3 | [AliExpress (brand's official store where there is one)](https://www.aliexpress.us/w/wholesale-300mm-servo-extension-cable.html) |  | 2-4 wk |
 | 40 A ESC (Hobbywing Skywalker 40A V2 or BLHeli_S 40A) | 40 A keeps it cool in the closed pod on a hot day. The FC powers the servos, so pull the red wire out of the ESC signal plug (don't parallel its BEC with the FC's) | 1 | $18 | $18 | [AliExpress (brand's official store where there is one)](https://www.aliexpress.us/w/wholesale-Hobbywing-Skywalker-40A-V2.html) |  | 2-4 wk |
 | 10x6 folding prop, 40 mm yoke + spinner set with collet adapters (3.17/4/5 mm) | blades fold for belly landings; the collet set fits whatever shaft the X2216 has _Check the motor's shaft against the collets included_ | 1 | $7 | $7 | [AliExpress (brand's official store where there is one)](https://www.aliexpress.us/w/wholesale-10x6-folding-propeller-spinner-collet.html) |  | 2-4 wk |
@@ -200,7 +200,7 @@ on the plane. It leaves out the radio, charger and tools.
 | 3.5 mm bullet motor extension leads, ~100 mm, 16 AWG (set of 3) | 100 mm motor-lead extension (M2.5) _Ready-made; matches the X2216 and ESC 3.5 mm bullets_ | 1 | $3 | $3 | [AliExpress (brand's official store where there is one)](https://www.aliexpress.us/w/wholesale-3.5mm-bullet-motor-extension-cable-16AWG.html) |  | 2-4 wk |
 | Heat-shrink assortment + 26 AWG silicone hookup wire | BEC to Pi, FC trigger to Pi GPIO | 1 | $6 | $6 | [AliExpress (brand's official store where there is one)](https://www.aliexpress.us/w/wholesale-heat-shrink-tube-kit-26AWG-silicone-wire.html) | ? | 2-4 wk |
 | M2 + M2.5 nylon screw/standoff kit | Camera Module 3 holes are M2; the Pi Zero 2 W holes are M2.5 (2.75 mm), so the kit needs both | 1 | $5 | $5 | [AliExpress (brand's official store where there is one)](https://www.aliexpress.us/w/wholesale-M2-M2.5-nylon-standoff-kit.html) | ? | 2-4 wk |
-| **Phase 2 total** | | | | **$331** | | | |
+| **Phase 2 total** | | | | **$330** | | | |
 
 ## Phase 3: finishing, flight gear and FAA
 
@@ -210,14 +210,13 @@ on the plane. It leaves out the radio, charger and tools.
 | Coloured vinyl/packing tape, black + fluorescent orange | orientation: dark underside, bright top (white wing is hard to read in the sky) | 1 | $3 | $3 | [AliExpress (brand's official store where there is one)](https://www.aliexpress.us/w/wholesale-fluorescent-orange-vinyl-tape.html) |  | 2-4 wk |
 | Beacon Foam-Tac, 2 oz | EPP to EPP, EPP to ASA, horns, fin roots | 1 | $12 | $12 | [Motion RC](https://www.motionrc.com/products/beacon-foam-tac-glue-2oz-bc2foamtac) |  | 3-5 days |
 | Industrial hook-and-loop (velcro) tape 1 in | twin skid rails, battery pad | 1 | $3 | $3 | [AliExpress (brand's official store where there is one)](https://www.aliexpress.us/w/wholesale-1-inch-velcro-tape-adhesive.html) | ? | 2-4 wk |
-| Battery straps 200-250 mm (2-pack, rubberised) | holds the pack down onto the printed end stops | 1 | $2 | $2 | [AliExpress (brand's official store where there is one)](https://www.aliexpress.us/w/wholesale-rubberized-lipo-battery-strap-250mm.html) |  | 2-4 wk |
 | RadioMaster Pocket ELRS transmitter | ELRS control link + telemetry _Skip if you already have an EdgeTX radio: an ELRS module (~$30-60) or its internal ELRS is enough. Needs 2 x 18650 cells_ | 1 | $60 | $60 | [AliExpress (brand's official store where there is one)](https://www.aliexpress.us/w/wholesale-RadioMaster-Pocket-ELRS.html) | ? | 2-4 wk |
 | 2 x 18650 cells for the Pocket |  | 1 | $12 | $12 | [18650BatteryStore](https://www.amazon.com/s?k=18650+battery+3000mAh+flat+top) | ? | 3-7 days |
 | ToolkitRC M7 DC charger (Li-ion profile), powered from the bench supply | charges the 3S Li-ion pack at 4.2 V/cell with balance _DC-only: runs off the phase 1 bench supply (set 20-24 V; the M7 takes up to 28 V) at home. For field charging, the AC version is ~$70_ | 1 | $38 | $38 | [AliExpress (brand's official store where there is one)](https://www.aliexpress.us/w/wholesale-ToolkitRC-M7.html) | ? | 2-4 wk |
 | LiPo-safe charging bag |  | 1 | $5 | $5 | [AliExpress (brand's official store where there is one)](https://www.aliexpress.us/w/wholesale-lipo-safe-bag.html) | ? | 2-4 wk |
 | FAA recreational registration (FAADroneZone, 3 years) | number on the outside of the aircraft; add the Remote ID module serial | 1 | $5 | $5 | [FAA](https://faadronezone-access.faa.gov/) |  | instant |
 | TRUST certificate | required for recreational flying; free online test | 1 | $0 | $0 | [FAA-approved test admin](https://www.faa.gov/uas/recreational_flyers/knowledge_test_updates) | ? | ~30 min |
-| **Phase 3 total** | | | | **$159** | | | |
+| **Phase 3 total** | | | | **$157** | | | |
 
 ## Not on the list
 
