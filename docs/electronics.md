@@ -31,6 +31,13 @@ at 30 % opacity: the packed bay, the wiring, the camera on its wedge and the
 pitot through the nose. The servos sit in the panels with pushrods to the
 orange elevons, and the pusher prop is behind the nacelle.*
 
+![From above the nose](img/fusion/m25_electronics_top.png)
+
+*From above the nose: the pitot and the airspeed sensor at the front, then the
+camera, the battery pack between the spar sleeves, and the Pi, flight controller,
+ESC and XT60 around the rear hatch. The servo extensions run out to the root
+plates and on to the servos and pushrods in each panel.*
+
 ![Electronics, installed and exploded (manifold3d preview)](img/electronics.png)
 
 ## What modelling it properly found
