@@ -38,9 +38,9 @@ charger that runs off the bench supply instead of the AC one.
 | | Total |
 |---|---|
 | Phase 1: test prints + tools | ~$289 |
-| Phase 2: electronics, propulsion, camera | ~$419 |
-| Phase 3: finishing, flight gear, FAA | ~$213 |
-| **Total** | **~$920** |
+| Phase 2: electronics, propulsion, camera | ~$426 |
+| Phase 3: finishing, flight gear, FAA | ~$195 |
+| **Total** | **~$910** |
 
 ### Against the design estimate
 
@@ -50,11 +50,11 @@ on the plane. It leaves out the radio, charger, tools and spares.
 
 | | Design estimate | This list | Why |
 |---|---|---|---|
-| Structure (filament, carbon, EPP, film, glue, hardware) | $112 | ~$265 | whole spools, sheets, packs and glue bottles, not the grams used |
+| Structure (filament, carbon, EPP, film, glue, hardware) | $112 | ~$247 | whole spools, sheets, packs and glue bottles, not the grams used |
 | Propulsion + pack | $84 | ~$118 | prebuilt pack (+$16), a better-known ESC, one pair of spare blades |
-| Avionics | $219 | ~$246 | current prices |
-| Camera + wiring | $87 | ~$78 | microSD already owned |
-| **Aircraft** | **~$500** | **~$707** | |
+| Avionics | $219 | ~$261 | current prices; standalone Remote ID (+$15, see below) |
+| Camera + wiring | $87 | ~$70 | microSD already owned |
+| **Aircraft** | **~$500** | **~$696** | |
 | Tools, hot wire, radio, charger, FAA | not counted | ~$214 | radio $70, charger $45, bench supply $45, the rest small |
 
 Still optional, if you want it lower:
@@ -68,10 +68,15 @@ Still optional, if you want it lower:
   OD; don't force it. Epoxy fills up to about 0.4 mm, so loose is fine.
 - **Magnets must be metric** (10.0 x 3 and 6.0 x 2 mm). Inch sizes don't fit
   the 10.2 mm pockets.
-- **Remote ID module:** check the Holybro module is on the FAA Declaration of
-  Compliance list before buying, and check its board fits M2.5's 35 x 25 x 12 mm
-  envelope. Any module on the list works; the Holybro is the cheap one that
-  ArduPilot supports directly.
+- **Remote ID module: standalone, not FC-connected.** The list originally had
+  the Holybro module, which takes its position from the flight controller.
+  ArduPilot only talks to it with a custom firmware build that has OpenDroneID
+  enabled ([ArduPilot docs](https://ardupilot.org/plane/docs/common-remoteid.html)),
+  and it's not clear that fits in the F405's 1 MB of flash. The BlueMark db120 has
+  its own GPS and battery and is on ArduPilot's list of stand-alone devices, so it
+  works no matter what firmware the FC runs. It costs $15 more. Before buying,
+  check it's on the FAA Declaration of Compliance list and fits M2.5's
+  35 x 25 x 12 mm envelope.
 - **EPP density:** the design uses 1.9 lb/ft3. FoamByMail lists 1.5 lb (white)
   and 1.3 lb (black). Ask them for 1.9; 1.5 lb is a fine fallback. Don't use 1.3.
 - **Camera Module 3 standard lens, not the Wide.** The 3 cm/px altitude assumes
@@ -81,6 +86,37 @@ Still optional, if you want it lower:
 - **Battery:** buy the 3S1P P45B pack prebuilt unless you own a spot welder.
   Li-ion ships by ground only, so allow a week.
 
+## Compatibility checks done
+
+| Pair | Check | Result |
+|---|---|---|
+| Camera Module 3 to Pi Zero 2 W | Camera has the standard 15-pin connector, the Zero has the 22-pin mini one | the Standard-Mini cable on the list ✓ |
+| Camera and Pi screws | Camera holes are M2; the Pi Zero's are M2.5 | kit changed to M2 + M2.5 ✓ |
+| ESC and FC power | Both have a BEC on the servo-signal lead | pull the ESC's red signal wire (noted on the ESC line) |
+| Motor, extension, ESC | All 3.5 mm bullets | ready-made 3.5 mm extension leads ✓ |
+| Prop yoke and motor shaft | Shaft size varies between X2216 versions | buy the prop after measuring the motor (phase 1 brings the motor) |
+| GPS, airspeed, RX to FC | M10Q-5883 (UART + I2C compass), ASPD-4525 (I2C), RP2 (CRSF) | all supported by ArduPilot and the F405 WING's ports ✓ |
+| Radio to receiver | Pocket must be the ELRS 2.4 GHz version | RP2 is ELRS 2.4 GHz ✓ |
+| Charger to pack | ToolkitRC M7 has a Li-ion (4.2 V/cell) mode; DC input up to 28 V | bench supply set to 20-24 V ✓ |
+| Hot wire to supply | ~0.8 m of 0.3 mm nichrome needs about 1.5-2 A at 20-30 V | 30 V bench supply ✓ |
+| Remote ID to FC | Holybro needs custom OpenDroneID firmware | switched to the standalone db120 |
+
+## Removed as unnecessary
+
+- **Medium CA:** Foam-Tac does the EPP joints, epoxy does the structural ones.
+- **HDPE skid wear strips:** the EPP skid rails are sacrificial anyway. Put a layer of strapping tape on their bottom face (tape is already on the list).
+- **16 AWG wire and loose bullets:** swapped for a ready-made 100 mm bullet extension set.
+- Earlier: pocket scale, filament dryer, TPU (borrowed), second LW-ASA spool, second EPP sheet, spare servo, extra spare blades.
+
+## Further savings, not applied
+
+| Idea | Saves | Catch |
+|---|---|---|
+| Buy the phase 2 electronics (FC, GPS, servos, ESC, motor-side bits) from AliExpress or Banggood | ~$60-80 | 2-4 weeks shipping. Phase 2 isn't urgent, so this costs little |
+| Use an old 19-20 V laptop charger instead of the bench supply, plus an $8 PWM controller for the hot wire | ~$37 | no current limit for the first electronics power-up; use a fuse or a smoke stopper |
+| Borrow an ELRS radio | ~$82 | you'd need it for every flight |
+| Generic 40 A BLHeli ESC instead of the Hobbywing | ~$10 | lower quality |
+
 ## Long-lead items
 
 | Item | Why it's slow | Order |
@@ -88,7 +124,7 @@ Still optional, if you want it lower:
 | colorFabb LW-ASA | Often out of stock in the US; 3DJake ships from Europe (1-2 weeks). Same applies to a second spool, so order it as soon as the coupons show you'll need one | First, today |
 | EPP sheets | Oversize parcel, 1-2 weeks | Phase 1 |
 | Carbon tubes | 2 days from US Amazon sellers, 2-4 weeks if the listing ships from overseas | Check the ship-from before buying |
-| Holybro Remote ID | Stock comes and goes | Early in phase 2 |
+| BlueMark db120 Remote ID | Stock comes and goes | Early in phase 2 |
 | 3S Li-ion pack | Ground shipping only | Phase 2 |
 
 ## Phase 1: test prints and the tools for them (order now)
@@ -123,12 +159,12 @@ Still optional, if you want it lower:
 | Matek M10Q-5883 GPS + compass |  | 1 | $35 | $35 | [RaceDayQuads](https://www.racedayquads.com/products/matek-m10q-5883-gnss-compass) |  | 3-5 days |
 | Matek ASPD-4525 digital airspeed sensor + pitot | required for the drag/stall correlation (VAL-1, VAL-3) _Comes with pitot tube and silicone line_ | 1 | $45 | $45 | [GetFPV](https://www.getfpv.com/matek-digital-airspeed-sensor-aspd-4525.html) |  | 3-5 days |
 | RadioMaster RP2 V2 ELRS 2.4 GHz receiver |  | 1 | $20 | $20 | [GetFPV](https://www.getfpv.com/radios/receivers/radiomaster-rp2-v2-expresslrs-2-4ghz-nano-receiver-w-fixed-smt-antenna.html) |  | 3-5 days |
-| Holybro Remote ID broadcast module (no case) | FAA Remote ID; powered and fed GPS by the FC (ArduPilot DroneCAN/serial) _Before buying: confirm it is on the FAA Declaration of Compliance list (FAADroneZone). It replaces M2.5's generic 35x25x12 mm envelope; check the size fits_ | 1 | $40 | $40 | [GetFPV](https://www.getfpv.com/planes/holybro-remote-id-module.html) |  | 1-3 wk (stock varies) |
+| BlueMark DroneBeacon db120 standalone Remote ID (own GPS + battery) | FAA Remote ID that works on its own, with no special flight-controller firmware _Chosen over the Holybro module: FC-connected Remote ID needs a custom ArduPilot build with OpenDroneID, which may not fit the F405's 1 MB flash (https://ardupilot.org/plane/docs/common-remoteid.html lists the db120 as stand-alone). Confirm it is on the FAA DoC list, and check its size against the M2.5 35x25x12 mm envelope. Charge it before each flying day, or wire it to the 5 V BEC_ | 1 | $55 | $55 | [DSLRPros](https://www.dslrpros.com/dronebeacon-db120-remoteid-broadcast-module-with-battery.html) |  | 1-2 wk (stock varies) |
 | 5 V 3 A buck BEC (mini, 2-6S in) | Pi + camera on their own rail | 1 | $8 | $8 | [Amazon](https://www.amazon.com/s?k=5V+3A+UBEC+2-6S+mini) |  | 2 days |
 | Emax ES08MD II 12 g digital metal-gear servo | elevons, lying on their side in the panels (M2.5) | 2 | $12 | $24 | [ReadyMadeRC](https://www.readymaderc.com/products/details/emax-es08mdii-12g-digital-metal-gear-servo) |  | 3-5 days |
 | Pushrod + clevis + nylon control horn set (1.2-1.5 mm steel) | elevon linkages, 12 mm horn behind the hinge | 1 | $8 | $8 | [Amazon / ReadyMadeRC](https://www.amazon.com/s?k=rc+pushrod+clevis+control+horn+kit) |  | 2 days |
 | Servo extension leads, 300 mm (pack) | FC to the panel root plug, so panels still come off | 1 | $6 | $6 | [Amazon](https://www.amazon.com/s?k=300mm+servo+extension+lead) |  | 2 days |
-| 40 A ESC (Hobbywing Skywalker 40A V2 or BLHeli_S 40A) | 40 A keeps it cool in the closed pod on a hot day | 1 | $25 | $25 | [Amazon / ReadyMadeRC](https://www.amazon.com/s?k=hobbywing+skywalker+40A+V2+ESC) |  | 2 days |
+| 40 A ESC (Hobbywing Skywalker 40A V2 or BLHeli_S 40A) | 40 A keeps it cool in the closed pod on a hot day. The FC powers the servos, so pull the red wire out of the ESC signal plug (don't parallel its BEC with the FC's) | 1 | $25 | $25 | [Amazon / ReadyMadeRC](https://www.amazon.com/s?k=hobbywing+skywalker+40A+V2+ESC) |  | 2 days |
 | 10x6 folding prop, 40 mm yoke + spinner (bore to match motor shaft) | blades fold for belly landings _Order after the motor arrives and you've measured the shaft_ | 1 | $12 | $12 | [Amazon / ReadyMadeRC](https://www.amazon.com/s?k=10x6+folding+prop+40mm+spinner) |  | 2 days |
 | Spare 10x6 folding blades (pair) |  | 1 | $4 | $4 | [Amazon](https://www.amazon.com/s?k=10x6+folding+propeller+blades) |  | 2 days |
 | 3S1P Molicel P45B 21700 Li-ion pack, XT60, ~100 mm leads | 49 Wh, the M1.5 design pack _Buy prebuilt unless you own a spot welder; loose cells are ~$7 each: https://www.18650batterystore.com/products/molicel-p45b . Never solder directly to cells_ | 1 | $45 | $45 | [GetFPV / RaceDayQuads / Progressive RC](https://www.amazon.com/s?k=3S1P+P45B+21700+pack+XT60) |  | 3-7 days (ground shipping only) |
@@ -137,10 +173,10 @@ Still optional, if you want it lower:
 | Raspberry Pi camera cable Standard-Mini, 200 mm | M2.5: the 150 mm Zero ribbon is too short _Add it to the Pi order_ | 1 | $2 | $2 | [PiShop.us / Adafruit](https://www.amazon.com/s?k=raspberry+pi+camera+cable+standard+mini+200mm) |  | 3-5 days |
 | Pi Zero heatsink (stick-on) |  | 1 | $3 | $3 | [Amazon / PiShop.us](https://www.amazon.com/s?k=raspberry+pi+zero+heatsink) |  | 2 days |
 | XT60 connector pairs (5-pack) | pack lead + PDB | 1 | $7 | $7 | [Amazon](https://www.amazon.com/s?k=XT60+connector+pairs) | ? | 2 days |
-| 3.5 mm gold bullets + 16 AWG silicone wire (red/black, 2 m each) | 100 mm motor-lead extension (M2.5), plus general wiring | 1 | $14 | $14 | [Amazon](https://www.amazon.com/s?k=3.5mm+bullet+connectors+16AWG+silicone+wire) | ? | 2 days |
+| 3.5 mm bullet motor extension leads, ~100 mm, 16 AWG (set of 3) | 100 mm motor-lead extension (M2.5) _Ready-made; matches the X2216 and ESC 3.5 mm bullets_ | 1 | $6 | $6 | [Amazon](https://www.amazon.com/s?k=3.5mm+bullet+motor+extension+wire+16AWG+100mm) |  | 2 days |
 | Heat-shrink assortment + 26 AWG silicone hookup wire | BEC to Pi, FC trigger to Pi GPIO | 1 | $12 | $12 | [Amazon](https://www.amazon.com/s?k=heat+shrink+assortment+26awg+silicone+wire) | ? | 2 days |
-| M2 nylon screw/standoff kit | Camera Module 3 (21 x 12.5 mm, M2) and Pi mounting | 1 | $9 | $9 | [Amazon](https://www.amazon.com/s?k=M2+nylon+standoff+screw+kit) | ? | 2 days |
-| **Phase 2 total** | | | | **$419** | | | |
+| M2 + M2.5 nylon screw/standoff kit | Camera Module 3 holes are M2; the Pi Zero 2 W holes are M2.5 (2.75 mm), so the kit needs both | 1 | $9 | $9 | [Amazon](https://www.amazon.com/s?k=M2+M2.5+nylon+standoff+screw+kit) | ? | 2 days |
+| **Phase 2 total** | | | | **$426** | | | |
 
 ## Phase 3: finishing, flight gear and FAA
 
@@ -149,17 +185,15 @@ Still optional, if you want it lower:
 | Clear laminating film, 1.5-1.7 mil, ~15 ft x 25 in | skin over EPP panels and fins (clear over white EPP matches the natural pod) _Thinner = lighter; 1.5-1.7 mil is the usual EPP wing film_ | 15 | $1.25 | $18.75 | [WREKD (by the foot)](https://wrekd.com/products/laminating-film-by-the-foot-choose-your-thickness) |  | 3-5 days |
 | Coloured vinyl/packing tape, black + fluorescent orange | orientation: dark underside, bright top (white wing is hard to read in the sky) | 1 | $8 | $8 | [Amazon](https://www.amazon.com/s?k=fluorescent+orange+vinyl+tape) |  | 2 days |
 | Beacon Foam-Tac, 2 oz | EPP to EPP, EPP to ASA, horns, fin roots | 1 | $12 | $12 | [Motion RC](https://www.motionrc.com/products/beacon-foam-tac-glue-2oz-bc2foamtac) |  | 3-5 days |
-| Medium CA + kicker | servos into pockets, general | 1 | $10 | $10 | [Amazon / hobby shop](https://www.amazon.com/s?k=medium+CA+glue+kicker) | ? | 2 days |
 | Industrial hook-and-loop (velcro) tape 1 in | twin skid rails, battery pad | 1 | $8 | $8 | [Amazon](https://www.amazon.com/s?k=industrial+velcro+tape+1+inch) | ? | 2 days |
 | Battery straps 200-250 mm (2-pack, rubberised) | holds the pack down onto the printed end stops | 1 | $6 | $6 | [Amazon](https://www.amazon.com/s?k=lipo+battery+strap+250mm+rubberized) |  | 2 days |
-| HDPE sheet 1/32 in (0.8 mm) or a thin flexible cutting board | skid wear strips | 1 | $8 | $8 | [Amazon](https://www.amazon.com/s?k=HDPE+sheet+1%2F32) | ? | 2 days |
 | RadioMaster Pocket ELRS transmitter | ELRS control link + telemetry _Skip if you already have an EdgeTX radio: an ELRS module (~$30-60) or its internal ELRS is enough. Needs 2 x 18650 cells_ | 1 | $70 | $70 | [Motion RC](https://motionrc.com/collections/radiomaster-rc-electronics/products/radiomaster-pocket-16-channel-elrs-transmitter-charcoal-hp0157-0054-m2) | ? | 3-5 days |
 | 2 x 18650 cells for the Pocket |  | 1 | $12 | $12 | [18650BatteryStore](https://www.amazon.com/s?k=18650+battery+3000mAh+flat+top) | ? | 3-7 days |
-| ToolkitRC M7 DC charger (Li-ion profile), powered from the bench supply | charges the 3S Li-ion pack at 4.2 V/cell with balance _DC-only: runs off the phase 1 bench supply (set ~20 V) at home. For field charging, the AC version is ~$70_ | 1 | $45 | $45 | [GetFPV](https://www.getfpv.com/toolkitrc-m7-200w-10a-2-6s-multifunctional-balance-charger.html) | ? | 3-5 days |
+| ToolkitRC M7 DC charger (Li-ion profile), powered from the bench supply | charges the 3S Li-ion pack at 4.2 V/cell with balance _DC-only: runs off the phase 1 bench supply (set 20-24 V; the M7 takes up to 28 V) at home. For field charging, the AC version is ~$70_ | 1 | $45 | $45 | [GetFPV](https://www.getfpv.com/toolkitrc-m7-200w-10a-2-6s-multifunctional-balance-charger.html) | ? | 3-5 days |
 | LiPo-safe charging bag |  | 1 | $10 | $10 | [Amazon](https://www.amazon.com/s?k=lipo+safe+bag) | ? | 2 days |
 | FAA recreational registration (FAADroneZone, 3 years) | number on the outside of the aircraft; add the Remote ID module serial | 1 | $5 | $5 | [FAA](https://faadronezone-access.faa.gov/) |  | instant |
 | TRUST certificate | required for recreational flying; free online test | 1 | $0 | $0 | [FAA-approved test admin](https://www.faa.gov/uas/recreational_flyers/knowledge_test_updates) | ? | ~30 min |
-| **Phase 3 total** | | | | **$213** | | | |
+| **Phase 3 total** | | | | **$195** | | | |
 
 ## Not on the list
 
