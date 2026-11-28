@@ -33,7 +33,7 @@ Full numbers: [cad_report.txt](cad_report.txt).
 | **Panel catch** | Two 10x3 mm N52 magnets per side in the root face, plus the 3 mm anti-rotation pin at 60 % chord. That holds well over the 19 N M2.2 asks for, and it lets go cleanly in a cartwheel. Pull-test it at M2.4 |
 | **Hatches** | Front, x 45-161 mm (battery and GPS on the lid), and rear, x 218-314 mm (electronics). Both are clear of the roof strip and the cut. Each lid has a locating lip and rests on a ledge. A hook goes under the front rim, so airflow can't peel the lid, and there are two 6x2 mm magnets at the back |
 | **Battery tray** | Two rails with stop slots every 5 mm, and two printed end stops that key in and are held down by the strap (the 50 N fore-aft launch load from M2.2). Pack centre 191-231 mm, nominal 211 mm for the CG target |
-| **Camera** | On the centreline at x = 124 mm, on a printed wedge tilted 6° forward (M1.4). The lens sits 6 mm above the outer skin, so belly landings never touch it. The window is 18 x 14 mm |
+| **Camera** | On the centreline at x = 124 mm, on a printed wedge tilted 6° forward (M1.4). The lens sits 5.6 mm above the outer skin (M2.5: wedge raised 5 mm for the real 10.5 mm lens), so belly landings never touch it. The window is 17 x 14 mm |
 | **Motor** | Separate solid-ASA nacelle (24 → 34 mm cone, 4 mm firewall with the X2216 16/19 mm M3 pattern). Its tongue is bolted through the pod floor with three M3 bolts. Thrust seats it, and a prop strike breaks a cheap part, not the pod |
 | **Skid** | **Two** EPP rails (30 mm wide, inner edges 30 mm off the centreline) with HDPE wear strips, on velcro. One centre skid would cover the camera window. Rails stay out of the camera's view by 14 mm |
 | **Tip fins** | EPP, hot-wired, two 3 mm carbon pegs and tape (~30 N to pull off, per M2.2) |
@@ -89,6 +89,9 @@ payload bay with the battery tray, and the skid rail under the floor.*
 *Top: swept panels, tip fins and the pusher nacelle. Front: dihedral and
 the drooped tip fins. Rear: the two skid rails either side of the nacelle.*
 
+> **M2.5 update:** the bought parts, wiring and elevons are now modelled in detail, and the
+> camera wedge, servo pocket and CG statement below changed. See [electronics.md](electronics.md).
+
 ## How the layout is decided
 
 **Split.** The half-pod is 171 mm across to the panel root face, so a
@@ -118,7 +121,7 @@ placed, also by 2 mm. Items may turn 90°. The battery then slides to put the
 CG back on 261 mm, and the packing repeats until it settles. The result:
 
 - the camera moves 109 mm forward to x = 124 mm, under the front hatch, ahead
-  of the battery tray. The pack goes in over it, with 10.7 mm to spare;
+  of the battery tray. The pack goes in over it, with 5.7 mm to spare (10.7 mm before M2.5 raised the wedge);
 - everything else stays within about 25 mm of its M1.5 spot. The flight
   controller, Pi, ESC, Remote ID, BEC and receiver sit either side of the
   tray and under the rear hatch;
@@ -127,7 +130,7 @@ CG back on 261 mm, and the packing repeats until it settles. The result:
 **Durability choices** (20 belly landings, only skid and tips replaced):
 
 - The twin EPP rails take every landing. The pod floor never touches the
-  ground, and the lens sits 6 mm up inside its window.
+  ground, and the lens sits 5.6 mm up inside its window.
 - The fins sit 26 mm off the ground and release at ~30 N, so a tip strike
   costs a fin, not a spar (M2.2 sized the spar for exactly this).
 - The nose cap is TPU and pushes on: a nose-in is a 20 g reprint.
@@ -141,7 +144,7 @@ CG back on 261 mm, and the packing repeats until it settles. The result:
 
 | | Before | Now | Effect |
 |---|---|---|---|
-| Printed-part mass | 277 g (M1.5: pod 243 g incl. 60 % frames, nose cap 16, motor plate 10, camera mount 8) | 344 g from the CAD volumes (pod sections 245, lids 16, nose cap 20, nacelle 35, camera mount 7, end stops 10) | **+67 g**. About 1295 g as built with the 20 % structure allowance, 86 % of the 1.5 kg design mass. Every aero check was run at 1.5 kg, so they all still hold, but this is just over the optimizer's 85 % build-mass margin (1275 g). The battery slides 15 mm aft to hold the CG, still inside the tray's ±20 mm. The M2.4 weigh-in settles the real number |
+| Printed-part mass | 277 g (M1.5: pod 243 g incl. 60 % frames, nose cap 16, motor plate 10, camera mount 8) | 344 g from the CAD volumes (pod sections 245, lids 16, nose cap 20, nacelle 35, camera mount 7, end stops 10) | **+67 g**. About 1295 g as built with the 20 % structure allowance, 86 % of the 1.5 kg design mass. Every aero check was run at 1.5 kg, so they all still hold, but this is just over the optimizer's 85 % build-mass margin (1275 g). ~~The battery slides 15 mm aft to hold the CG.~~ M2.5: that counted the battery stops at x = 5 mm; corrected, the pack sits 2.4 mm forward of nominal (348 g of printed parts, ~1299 g as built). The M2.4 weigh-in settles the real number |
 | Skid | one 60 mm skid on the centreline | two 30 mm rails at ±30-60 mm | same mass. Camera view clear; more roll stability on the ground |
 | Motor mount | 10 g plate in the pod TE | 35 g bolted ASA nacelle | heavier, but replaceable and it carries the motor properly |
 | Panel catch | "nylon panel bolts" | magnets + pin | releases on its own in a cartwheel |
@@ -156,11 +159,11 @@ the root ribs, and printing the nacelle's cone in LW-ASA with a solid firewall.
 
 - **Fusion volumes**: the first run built every part. Compare the parts'
   volumes (Inspect > Properties) with `cad_report.txt`.
-- **Camera Module 3 hole pattern** (21 x 12.5 mm, M2) and the lens offset on
-  the wedge. Check them against the board before printing the mount.
-- **Pitot tube**: the airspeed sensor sits at x = 46 mm behind the nose cap.
-  Where the tube exits (through the cap, or out to a panel leading edge) is
-  still open.
+- **Camera Module 3 hole pattern** (21 x 12.5 mm, M2): M2.5 offset the holes
+  1.2 mm from the lens axis and raised the wedge 5 mm for the real 10.5 mm lens
+  ([electronics.md](electronics.md)). Check both against the board before printing the mount.
+- **Pitot tube**: M2.5 routes it through the TPU nose cap (the cap now has the
+  4.4 mm hole). A panel leading edge is still the alternative if nose-ins bend it.
 - **Joint fit**: print the chordwise joint first (a short slice of each side)
   and check the 0.1 mm glue gap on your LW-ASA settings. The same goes for the
   sleeve bore (+0.15 mm) and the magnet pockets.
@@ -182,3 +185,4 @@ the root ribs, and printing the nacelle's cone in LW-ASA with a solid firewall.
 | `cad/manta_cad.json` | recipe + layout for the merged design |
 | `cad/stl/` | printed parts (from manifold3d) |
 | `cad/templates/` | DXF templates, 1:1 mm |
+| `src/manta_mapper/electronics.py` | M2.5: detailed electronics, wiring, elevons, CG ([electronics.md](electronics.md)) |

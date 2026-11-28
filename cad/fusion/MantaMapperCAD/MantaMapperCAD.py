@@ -17,6 +17,17 @@ only interprets those operations:
 Each part becomes its own component (one base feature per part), and every
 printed part is exported as an STL.
 
+M2.5 electronics: the bought parts (battery, flight controller, Pi, camera,
+GPS, motor, prop, servos...) and the wiring are recipe solids too, built
+from their datasheets. If a STEP model of a part is in ``electronics_step/``
+(next to this script, or ``cad/electronics_step/`` in the repo) under the
+file name the recipe gives, the script imports it instead and fits it into
+the same place: it turns the model so its bounding box lines up with the
+datasheet envelope, then centres it. ``electronics_step/overrides.json`` can
+give a fixed turn for a model the automatic fit gets wrong, e.g.
+``{"elec_gps": [[1, 0, 0, 180]]}`` (axis x, y, z and degrees, in the part's
+own frame, applied before it is placed).
+
 Run: Utilities > Add-Ins > Scripts and Add-Ins > + (My Scripts) > pick this
 folder, then Run. Regenerate the JSON first if the design changed:
 
@@ -43,6 +54,7 @@ if os.path.exists(_LOCAL_JSON):
 else:
     DEFAULT_JSON = os.path.normpath(os.path.join(HERE, "..", "..", "manta_cad.json"))
     DEFAULT_STL = os.path.normpath(os.path.join(HERE, "..", "..", "stl_fusion"))
+STEP_DIRS = [os.path.join(HERE, "electronics_step"), os.path.normpath(os.path.join(HERE, "..", "..", "electronics_step"))]
 
 
 def P(p):
@@ -157,6 +169,147 @@ class Builder:
         return body
 
 
+# --- M2.5: STEP models and colours ---------------------------------------------------
+
+
+def find_step(fname):
+    for d in STEP_DIRS:
+        for ext in ("", ".step", ".stp", ".STEP", ".STP"):
+            f = os.path.join(d, os.path.splitext(fname)[0] + ext) if ext else os.path.join(d, fname)
+            if os.path.isfile(f):
+                return f
+    return None
+
+
+def load_overrides():
+    for d in STEP_DIRS:
+        f = os.path.join(d, "overrides.json")
+        if os.path.isfile(f):
+            with open(f) as fh:
+                return json.load(fh)
+    return {}
+
+
+def _rot(axis, deg):
+    m = adsk.core.Matrix3D.create()
+    m.setToRotation(math.radians(deg), adsk.core.Vector3D.create(*axis), adsk.core.Point3D.create(0, 0, 0))
+    return m
+
+
+def _move(v):
+    m = adsk.core.Matrix3D.create()
+    m.translation = adsk.core.Vector3D.create(*[c * CM for c in v])
+    return m
+
+
+def _then(m, n):
+    """m followed by n."""
+    r = m.copy()
+    r.transformBy(n)
+    return r
+
+
+def _perm_rotations():
+    """The 24 right-angle rotations, as (Matrix3D, permutation of the axes it makes)."""
+    out = []
+    for perm in ((0, 1, 2), (1, 2, 0), (2, 0, 1), (1, 0, 2), (0, 2, 1), (2, 1, 0)):
+        for sx in (1, -1):
+            for sy in (1, -1):
+                for sz in (1, -1):
+                    cols = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]
+                    for i, (p, sg) in enumerate(zip(perm, (sx, sy, sz))):
+                        cols[i][p] = sg  # model axis i -> part axis p
+                    det = (cols[0][0] * (cols[1][1] * cols[2][2] - cols[1][2] * cols[2][1])
+                           - cols[0][1] * (cols[1][0] * cols[2][2] - cols[1][2] * cols[2][0])
+                           + cols[0][2] * (cols[1][0] * cols[2][1] - cols[1][1] * cols[2][0]))
+                    if det != 1:
+                        continue
+                    m = adsk.core.Matrix3D.create()
+                    m.setWithCoordinateSystem(adsk.core.Point3D.create(0, 0, 0),
+                                              adsk.core.Vector3D.create(*cols[0]), adsk.core.Vector3D.create(*cols[1]),
+                                              adsk.core.Vector3D.create(*cols[2]))
+                    out.append((m, perm))
+    return out
+
+
+def import_step(design, root, part, path, overrides, log):
+    """Import a STEP file as a new component and fit it into the part's datasheet envelope."""
+    before = root.occurrences.count
+    im = adsk.core.Application.get().importManager
+    opts = im.createSTEPImportOptions(path)
+    im.importToTarget(opts, root)
+    if root.occurrences.count <= before:
+        raise RuntimeError("STEP import made no component")
+    occ = root.occurrences.item(root.occurrences.count - 1)
+    occ.component.name = part["name"]
+    pl = part["place"]
+    lo, hi = pl["local_lo"], pl["local_hi"]
+    size = [hi[i] - lo[i] for i in range(3)]
+    bb = occ.boundingBox
+    mn, mx = bb.minPoint, bb.maxPoint
+    dims = [(mx.x - mn.x) / CM, (mx.y - mn.y) / CM, (mx.z - mn.z) / CM]
+    ctr = [(mx.x + mn.x) / 2 / CM, (mx.y + mn.y) / 2 / CM, (mx.z + mn.z) / 2 / CM]
+    m = _move([-c for c in ctr])  # model centred on its own bounding box
+    if part["name"] in overrides:
+        for ax, ay, az, deg in overrides[part["name"]]:
+            m = _then(m, _rot((ax, ay, az), deg))
+    else:  # turn it so its bounding box best matches the datasheet envelope
+        best = None
+        for rm, perm in _perm_rotations():
+            d = [0, 0, 0]
+            for i in range(3):
+                d[perm[i]] = dims[i]
+            err = sum(abs(d[i] - size[i]) / max(size[i], 1) for i in range(3))
+            if best is None or err < best[0] - 1e-9:
+                best = (err, rm, d)
+        m = _then(m, best[1])
+        if best[0] > 0.6:
+            log.append(f"{part['name']}: STEP model is {best[2][0]:.0f} x {best[2][1]:.0f} x {best[2][2]:.0f} mm, datasheet "
+                       f"{size[0]:.0f} x {size[1]:.0f} x {size[2]:.0f} mm: check units/variant, or add an override")
+    m = _then(m, _move([(lo[i] + hi[i]) / 2 for i in range(3)]))  # into the envelope
+    for axis, deg in pl["rot"]:
+        m = _then(m, _rot(axis, deg))
+    m = _then(m, _move(pl["t"]))
+    try:
+        occ.transform2 = m
+    except Exception:
+        occ.transform = m
+    return occ
+
+
+def appearance_for(design, hex_colour, cache):
+    """A plain coloured plastic appearance (best effort: returns None if the library isn't found)."""
+    if hex_colour in cache:
+        return cache[hex_colour]
+    app = adsk.core.Application.get()
+    a = None
+    try:
+        base = None
+        for i in range(app.materialLibraries.count):
+            lib = app.materialLibraries.item(i)
+            if "Appearance" not in lib.name:
+                continue
+            for j in range(lib.appearances.count):
+                ap = lib.appearances.item(j)
+                if ap.name.startswith("Plastic - Matte"):
+                    base = ap
+                    break
+            if base:
+                break
+        if base:
+            a = design.appearances.addByCopy(base, "MM " + hex_colour)
+            r, g, b = (int(hex_colour[k:k + 2], 16) for k in (1, 3, 5))
+            for k in range(a.appearanceProperties.count):
+                prop = a.appearanceProperties.item(k)
+                if prop.objectType == adsk.core.ColorProperty.classType():
+                    prop.value = adsk.core.Color.create(r, g, b, 255)
+                    break
+    except Exception:
+        a = None
+    cache[hex_colour] = a
+    return a
+
+
 def add_part(root, name, temp_body):
     occ = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
     comp = occ.component
@@ -198,7 +351,7 @@ def run(context):
         parts = recipe["parts"]
 
         doc = app.documents.add(adsk.core.DocumentTypes.FusionDesignDocumentType)
-        doc.name = "Manta Mapper M2.3"
+        doc.name = "Manta Mapper M2.5"
         design = adsk.fusion.Design.cast(app.activeProduct)
         design.designType = adsk.fusion.DesignTypes.ParametricDesignType
         design.fusionUnitsManager.distanceDisplayUnits = adsk.fusion.DistanceUnits.MillimeterDistanceUnits
@@ -206,6 +359,9 @@ def run(context):
 
         log = []
         builder = Builder(root, recipe["solids"], log)
+        overrides = load_overrides()
+        colours = {}
+        steps_used = []
         prog = ui.createProgressDialog()
         prog.isCancelButtonShown = True
         prog.show("Manta Mapper", "Building %v of %m: %p %", 0, len(parts), 1)
@@ -218,7 +374,20 @@ def run(context):
             prog.progressValue = i
             adsk.doEvents()
             try:
+                step = p.get("step") and find_step(p["step"]["file"])
+                if step:
+                    try:
+                        import_step(design, root, p, step, overrides, log)
+                        steps_used.append(os.path.basename(step))
+                        continue
+                    except Exception:
+                        log.append(f"{p['name']}: STEP import failed ({traceback.format_exc().splitlines()[-1]}); "
+                                   "using the datasheet model")
                 comp, body = add_part(root, p["name"], builder.get(p["solid"]))
+                if p.get("colour"):
+                    ap = appearance_for(design, p["colour"], colours)
+                    if ap:
+                        body.appearance = ap
                 if not p["printed"]:
                     comp.isLightBulbOn = True
                     if p["name"].endswith("_R"):
@@ -230,7 +399,13 @@ def run(context):
 
         # STLs of the printed parts
         out = DEFAULT_STL
-        if ui.messageBox(f"Built {len(made)} of {len(parts)} parts in {time.time() - t0:.0f} s.\n\n"
+        try:
+            design.snapshots.add()  # keep the STEP placements in a parametric design
+        except Exception:
+            pass
+        step_txt = (f"STEP models used: {', '.join(steps_used)}\n\n" if steps_used else
+                    "No STEP models found: every bought part is the datasheet model.\n\n")
+        if ui.messageBox(f"Built {len(made) + len(steps_used)} of {len(parts)} parts in {time.time() - t0:.0f} s.\n{step_txt}"
                          f"Export the printed parts as STL to\n{out} ?", "Manta Mapper",
                          adsk.core.MessageBoxButtonTypes.YesNoButtonType) == adsk.core.DialogResults.DialogYes:
             os.makedirs(out, exist_ok=True)

@@ -121,10 +121,14 @@ class CadSettings:
     camera_fov_deg: tuple[float, float] = (66.0, 41.0)  # Camera Module 3 standard: along-track (rotated 90 deg), across
     fov_margin_deg: float = 3.0
     lens_r_mm: float = 4.5
-    lens_drop_mm: float = 5.0  # lens below the board
-    camera_mount_rise_mm: float = 10.0  # board plane above the inside floor at the lens
+    lens_drop_mm: float = 10.5  # lens tip below the board face (Camera Module 3 is 11.5 mm thick incl. its 1 mm PCB)
+    camera_mount_rise_mm: float = 15.0  # board plane above the inside floor at the lens (M2.5: was 10 with a 5 mm lens guess)
     camera_board_mm: tuple[float, float] = (25.0, 24.0)
     camera_holes_mm: tuple[float, float] = (21.0, 12.5)
+    elevon_gap_mm: float = 0.5  # fixed panel's rear face to the elevon at the top hinge line
+    elevon_end_gap_mm: float = 1.0  # spanwise gap at each end of the elevon
+    camera_hole_offset_mm: float = -1.2  # hole pattern centre to lens axis, across (the lens is not centred on the holes)
+    camera_lens_hole_r_mm: float = 7.0  # 8.5 mm square lens housing (6.0 mm half-diagonal) + 1 mm
     # --- motor nacelle (separate ASA part, bolted through a floor tongue) ----
     nacelle_len_mm: float = 105.0
     nacelle_wall_mm: float = 2.5
@@ -474,6 +478,7 @@ class Layout:
     structure_boxes: list[Box3]
     checks: list[Check] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    electronics: object = None  # M2.5 electronics.Electronics, set by build_recipe
 
     def point_on_spar(self, s_mm: float) -> np.ndarray:
         return self.spar_root + s_mm * self.spar_dir
@@ -558,8 +563,8 @@ class PayloadSpec:
 #: What has to fit in the pod besides the battery, with the M1.5 positions as the preference.
 PAYLOAD = (
     PayloadSpec("camera + mount", "Camera Module 3", (36, 32, 22), 14, (0.55, 0), centre=True, rotatable=False),
-    PayloadSpec("Pi Zero 2 W", "Raspberry Pi", (65, 30, 12), 14, (0.63, 55)),
-    PayloadSpec("flight controller", "Flight controller", (54, 36, 15), 25, (0.60, -50)),
+    PayloadSpec("Pi Zero 2 W", "Raspberry Pi", (68, 30, 12), 14, (0.63, 55)),
+    PayloadSpec("flight controller", "Flight controller", (52, 32, 19), 25, (0.60, -50)),
     PayloadSpec("ESC", "ESC", (45, 25, 10), 35, (0.74, -45)),
     PayloadSpec("Remote ID", "Remote ID", (35, 25, 12), 12, (0.72, 30)),
     PayloadSpec("airspeed sensor", "Airspeed", (32, 22, 12), 12, (0.11, 0)),
@@ -1079,7 +1084,7 @@ def _mirror_y(p) -> np.ndarray:
     return np.asarray(p, float) * np.array([1, -1, 1])
 
 
-def build_recipe(lay: Layout) -> Recipe:
+def build_recipe(lay: Layout, electronics: bool = True) -> Recipe:
     st, pod, g = lay.st, lay.pod, lay.geom
     R = Recipe()
     BIG = 1000.0
@@ -1327,16 +1332,17 @@ def build_recipe(lay: Layout) -> Recipe:
     big = R.box("cam_top_cut_raw", (-100, -100, 0), (100, 100, 100))
     top_cut = R.move("cam_top_cut", R.rotate("cam_top_cut_rot", big, (0, 1, 0), st.camera_tilt_deg), cam["board"])
     ax = cam["axis"]
-    lens = R.cyl("cam_lens_hole", cam["board"] - 30 * ax, cam["board"] + 30 * ax, 6.5)
+    lens = R.cyl("cam_lens_hole", cam["board"] - 30 * ax, cam["board"] + 30 * ax, st.camera_lens_hole_r_mm)
     u = np.array([math.cos(math.radians(st.camera_tilt_deg)), 0, -math.sin(math.radians(st.camera_tilt_deg))])
     v = np.array([0.0, 1.0, 0.0])
     hx, hy = st.camera_holes_mm
-    ch = [R.cyl(f"cam_screw_{i}", cam["board"] + a * hx / 2 * u + b * hy / 2 * v + 6 * ax,
-                cam["board"] + a * hx / 2 * u + b * hy / 2 * v - 1 * ax, 0.9)
+    off = st.camera_hole_offset_mm
+    ch = [R.cyl(f"cam_screw_{i}", cam["board"] + a * hx / 2 * u + (b * hy / 2 + off) * v + 6 * ax,
+                cam["board"] + a * hx / 2 * u + (b * hy / 2 + off) * v - 1 * ax, 0.9)
           for i, (a, b) in enumerate([(1, 1), (1, -1), (-1, 1), (-1, -1)])]
     R.part("camera_mount", R.diff("camera_mount", mount, [top_cut, lens, *ch]), "LW-ASA",
            orient="tilted face up", note=f"{st.camera_tilt_deg:g} deg wedge; epoxy to the floor over the window; "
-                                         "check the Camera Module 3 hole pattern before printing")
+                                         "holes offset 1.2 mm from the lens axis per the Camera Module 3 board; check with calipers before printing")
 
     # ---- battery end stops (x2) -----------------------------------------------------
     tw = 2 * tr["rail_y"] + st.rail_w_mm + 4
@@ -1351,7 +1357,19 @@ def build_recipe(lay: Layout) -> Recipe:
     etas = sorted({0.0, g.elevon_start, g.elevon_end, 1.0})
     n = st.n_airfoil
     panel = R.loft("panel_R_ref", [outer_section3d(g, e, n, st.te_thickness_mm) for e in etas])
-    R.part("panel_R", panel, "EPP 1.9 lb (hot-wired)", printed=False, note="reference only: cut from the templates")
+    # elevon: cut free along the hinge line (on the top skin), 45 deg bevel underneath, 0.5 mm end gaps
+    h0, h1 = hinge_line(g)
+    y0, y1 = h0[1] + st.elevon_end_gap_mm, h1[1] - st.elevon_end_gap_mm
+    xb = max(h0[0], h1[0]) + 400
+    ext = R.prism("elevon_region", [(h0[0], y0), (h1[0], y1), (xb, y1), (xb, y0)], -200, 200)
+    fixed_cut = R.move("elevon_region_fixed", ext, (-st.elevon_gap_mm, 0, 0))
+    bevel = R.rotate("elevon_region_bevel", ext, (h1 - h0) / np.linalg.norm(h1 - h0), -45.0, h0)
+    R.part("panel_R", R.diff("panel_R_fixed", panel, [fixed_cut]), "EPP 1.9 lb (hot-wired)", printed=False,
+           note="reference only: cut from the templates")
+    R.part("elevon_R", R.inter("elevon_R", [panel, ext, bevel]), "EPP 1.9 lb + 3 carbon strips", printed=False,
+           note=f"hinged on the top skin with tape along ({h0[0]:.0f}, {h0[1]:.0f}) - ({h1[0]:.0f}, {h1[1]:.0f}) mm; "
+                "45 deg bevel underneath; rotate it about the hinge line in Fusion to check throws")
+    R.parts[-1]["colour"] = "#d9822b"
     root, tip, _ = fin_sections(g, n)
     R.part("fin_R", R.loft("fin_R_ref", [root, tip]), "EPP 1.9 lb (hot-wired)", printed=False,
            note="reference only; pegged and taped on")
@@ -1376,7 +1394,24 @@ def build_recipe(lay: Layout) -> Recipe:
         hs.append(R.box(f"tpl_{tname}_datum", (x0, -0.3, st.template_t_mm - 0.6), (x1, 0.3, st.template_t_mm + 1)))
         R.part(f"template_{tname}", R.diff(f"template_{tname}", body, hs), "PETG", orient="flat",
                note="hot-wire template (kerf allowance included); the hole goes on a straight rod to line both ends up")
+    if electronics:  # M2.5: detailed bought parts, wiring, elevon horns and pushrods
+        from . import electronics as E
+
+        lay.electronics = E.build(lay, R)
+        E.add_to_recipe(R, lay, lay.electronics.placed, lay.electronics.routes)
     return R
+
+
+def hinge_line(geom: BWBGeometry) -> tuple[np.ndarray, np.ndarray]:
+    """Elevon hinge line on the upper skin (right panel), at the elevon's inner and outer ends, in mm."""
+    out = []
+    f = 1 - geom.elevon_chord_fraction
+    for eta in (geom.elevon_start, geom.elevon_end):
+        le, c, tw = geom._outer_station(eta)
+        zu, _ = _surf(geom.outer_airfoil, np.array([f]))
+        q = _rotate_xz(np.array([[f * c, zu[0] * c]]), tw)[0]
+        out.append(np.array([le[0] + q[0], le[1], le[2] + q[1]]) * 1000)
+    return out[0], out[1]
 
 
 def template_loops(lay: Layout) -> list[tuple[str, np.ndarray, float, list]]:
@@ -1427,7 +1462,7 @@ def to_json(lay: Layout, recipe: Recipe) -> dict:
         return o
 
     return dict(
-        milestone="M2.3",
+        milestone="M2.5",
         units="mm",
         geometry={k: getattr(lay.geom, k) for k in lay.geom.DESIGN_VARIABLES},
         settings=clean(asdict(lay.st)),
@@ -1446,7 +1481,7 @@ def report(lay: Layout, recipe: Recipe, mesh_stats: dict | None = None) -> str:
     st, pod = lay.st, lay.pod
     L = []
     out = L.append
-    out("== M2.3 scripted CAD: layout ==")
+    out("== M2.3 scripted CAD: layout (M2.5: detailed electronics, see electronics_report.txt) ==")
     out(f"Pod + blend: {pod.c0:.0f} mm chord, {2*pod.root_y:.0f} mm across the panel root faces, "
         f"{max(pod.inside_height(x) for x in np.linspace(0, pod.c0, 100)):.0f} mm deepest inside")
     use = _usable(st)
@@ -1535,7 +1570,9 @@ def mass_feedback(lay: Layout, stats: dict) -> dict:
 
     bu = W.build_up(lay.geom, W.default_propulsion())
     old = [(it.mass_kg * 1000, it.cg[0] * 1000) for it in bu.items if it.name.startswith(REPLACED_WEIGHT_LINES)]
-    new = [(s["mass_g"] * s["count"], s["centroid"][0]) for s in stats.values() if s.get("airframe")]
+    # battery stops are modelled at the origin but sit at the ends of the pack (M2.5 fix: M2.3 counted them at x = 5 mm)
+    new = [(s["mass_g"] * s["count"], lay.battery["x"] if n == "battery_stop" else s["centroid"][0])
+           for n, s in stats.items() if s.get("airframe")]
     cg = bu.choices.cg_target_x_m * 1000
     m_old, m_new = sum(m for m, _ in old), sum(m for m, _ in new)
     dmom = sum(m * (x - cg) for m, x in new) - sum(m * (x - cg) for m, x in old)
