@@ -32,15 +32,15 @@ so treat them as a budget, not a quote.
 Already owned and taken off the list: calipers, luggage scale, soldering iron,
 multimeter, covering iron, microSD card. Not needed: filament dryer (keep the
 spools sealed with desiccant; Las Cruces air is dry). Trimmed: one spare servo,
-one pair of spare blades, one EPP sheet (both panels nest on one), and a DC
+one pair of spare blades, one LW-ASA spool, a 0.5 kg TPU spool, one EPP sheet (both panels nest on one), and a DC
 charger that runs off the bench supply instead of the AC one.
 
 | | Total |
 |---|---|
-| Phase 1: test prints + tools | ~$366 |
+| Phase 1: test prints + tools | ~$316 |
 | Phase 2: electronics, propulsion, camera | ~$419 |
 | Phase 3: finishing, flight gear, FAA | ~$213 |
-| **Total** | **~$1,000** |
+| **Total** | **~$950** |
 
 ### Against the design estimate
 
@@ -50,17 +50,14 @@ on the plane. It leaves out the radio, charger, tools and spares.
 
 | | Design estimate | This list | Why |
 |---|---|---|---|
-| Structure (filament, carbon, EPP, film, glue, hardware) | $112 | ~$330 | whole spools, sheets, packs and glue bottles, not the grams used |
+| Structure (filament, carbon, EPP, film, glue, hardware) | $112 | ~$280 | whole spools, sheets, packs and glue bottles, not the grams used |
 | Propulsion + pack | $84 | ~$118 | prebuilt pack (+$16), a better-known ESC, one pair of spare blades |
 | Avionics | $219 | ~$246 | current prices |
 | Camera + wiring | $87 | ~$78 | microSD already owned |
-| **Aircraft** | **~$500** | **~$772** | |
+| **Aircraft** | **~$500** | **~$722** | |
 | Tools, hot wire, radio, charger, FAA | not counted | ~$226 | radio $70, charger $45, bench supply $45, the rest small |
 
 Still optional, if you want it lower:
-- **One LW-ASA spool instead of two (-$45).** The pod, nacelle, lids and coupons
-  use about 460 g of the 650 g, so there's room for only a couple of reprints.
-  US stock is spotty, which is why two are listed.
 - **Skip the radio (-$70)** if you can borrow an ELRS transmitter.
 
 ## Before you click buy
@@ -88,7 +85,7 @@ Still optional, if you want it lower:
 
 | Item | Why it's slow | Order |
 |---|---|---|
-| colorFabb LW-ASA | Often out of stock in the US; 3DJake ships from Europe (1-2 weeks) | First, today |
+| colorFabb LW-ASA | Often out of stock in the US; 3DJake ships from Europe (1-2 weeks). Same applies to a second spool, so order it as soon as the coupons show you'll need one | First, today |
 | EPP sheets | Oversize parcel, 1-2 weeks | Phase 1 |
 | Carbon tubes | 2 days from US Amazon sellers, 2-4 weeks if the listing ships from overseas | Check the ship-from before buying |
 | Holybro Remote ID | Stock comes and goes | Early in phase 2 |
@@ -98,8 +95,8 @@ Still optional, if you want it lower:
 
 | Item | Why | Qty | ~Each | ~Total | Where | Own it? | Lead |
 |---|---|---|---|---|---|---|---|
-| colorFabb LW-ASA, Natural, 1.75 mm, 650 g | pod, lids, camera mount, nacelle, coupons (M2.4) _Natural (off-white) matches white EPP + clear film. MatterHackers: https://www.matterhackers.com/store/l/colorfabb-lw-asa-filament-285mm-065kg/sk/MJFXVQ7G (pick 1.75 mm, Natural)_ | 2 | $45 | $90 | [MatterHackers / 3DJake](https://www.3djake.com/colorfabb/lw-asa-natural) |  | 1-2 wk; often low stock in US |
-| TPU 95A, 1.75 mm, bright orange or yellow, 0.5-1 kg | TPU nose cap + spares (bright = easy to find after a landing) | 1 | $20 | $20 | [Amazon (Overture, Sunlu, eSun)](https://www.amazon.com/s?k=TPU+95A+1.75mm+orange) |  | 2 days |
+| colorFabb LW-ASA, Natural, 1.75 mm, 650 g | pod, lids, camera mount, nacelle, coupons (M2.4): ~460 g of the 650 g; order a second spool only if reprints need it _Natural (off-white) matches white EPP + clear film. MatterHackers: https://www.matterhackers.com/store/l/colorfabb-lw-asa-filament-285mm-065kg/sk/MJFXVQ7G (pick 1.75 mm, Natural)_ | 1 | $45 | $45 | [MatterHackers / 3DJake](https://www.3djake.com/colorfabb/lw-asa-natural) |  | 1-2 wk; often low stock in US |
+| TPU 95A, 1.75 mm, bright orange or yellow, 0.5 kg (smallest spool you can find) | TPU nose cap (20 g each) + spares (bright = easy to find after a landing) | 1 | $15 | $15 | [Amazon (Overture, Sunlu, eSun)](https://www.amazon.com/s?k=TPU+95A+1.75mm+orange) |  | 2 days |
 | Pultruded carbon tube 12x10 mm x 1000 mm | root spar tube, 403 mm per panel _Buy all tubes from ONE seller so the nesting fits match_ | 1 | $11 | $11 | [Amazon / eBay](https://www.amazon.com/s?k=carbon+fiber+tube+12mm+x+10mm+1000mm+pultruded) |  | 2 days (US stock) / 2-4 wk (overseas) |
 | Pultruded carbon tube 10x8 mm x 1000 mm | mid spar tube, 214 mm per panel | 1 | $9 | $9 | [Amazon / eBay](https://www.amazon.com/s?k=carbon+fiber+tube+10mm+x+8mm+1000mm+pultruded) |  | 2 days |
 | Pultruded carbon tube 8x6 mm x 1000 mm | tip spar tube, 353 mm per panel | 1 | $8 | $8 | [Amazon / eBay](https://www.amazon.com/s?k=carbon+fiber+tube+8mm+x+6mm+1000mm+pultruded) |  | 2 days |
@@ -118,7 +115,7 @@ Still optional, if you want it lower:
 | Adjustable DC bench power supply 30 V 5-10 A | hot wire power, and current-limited first power-up of the FC/ESC later _If you already have one, skip_ | 1 | $45 | $45 | [Amazon](https://www.amazon.com/s?k=adjustable+DC+bench+power+supply+30V+10A) | ? | 2 days |
 | Pocket scale 0.01 g / 200 g | C0 skin-cal coupons and weigh-in.csv | 1 | $12 | $12 | [Amazon](https://www.amazon.com/s?k=0.01g+digital+pocket+scale) | ? | 2 days |
 | Sandpaper assortment 120-400 + a 12-14 mm dowel | reaming bores, prepping ASA for epoxy | 1 | $8 | $8 | [Hardware store](https://www.amazon.com/s?k=sandpaper+assortment+120+400) | ? | same day |
-| **Phase 1 total** | | | | **$366** ($259 if you own every '?' item) | | | |
+| **Phase 1 total** | | | | **$316** | | | |
 
 ## Phase 2: electronics, propulsion, camera
 
@@ -145,7 +142,7 @@ Still optional, if you want it lower:
 | 3.5 mm gold bullets + 16 AWG silicone wire (red/black, 2 m each) | 100 mm motor-lead extension (M2.5), plus general wiring | 1 | $14 | $14 | [Amazon](https://www.amazon.com/s?k=3.5mm+bullet+connectors+16AWG+silicone+wire) | ? | 2 days |
 | Heat-shrink assortment + 26 AWG silicone hookup wire | BEC to Pi, FC trigger to Pi GPIO | 1 | $12 | $12 | [Amazon](https://www.amazon.com/s?k=heat+shrink+assortment+26awg+silicone+wire) | ? | 2 days |
 | M2 nylon screw/standoff kit | Camera Module 3 (21 x 12.5 mm, M2) and Pi mounting | 1 | $9 | $9 | [Amazon](https://www.amazon.com/s?k=M2+nylon+standoff+screw+kit) | ? | 2 days |
-| **Phase 2 total** | | | | **$419** ($377 if you own every '?' item) | | | |
+| **Phase 2 total** | | | | **$419** | | | |
 
 ## Phase 3: finishing, flight gear and FAA
 
@@ -164,7 +161,7 @@ Still optional, if you want it lower:
 | LiPo-safe charging bag |  | 1 | $10 | $10 | [Amazon](https://www.amazon.com/s?k=lipo+safe+bag) | ? | 2 days |
 | FAA recreational registration (FAADroneZone, 3 years) | number on the outside of the aircraft; add the Remote ID module serial | 1 | $5 | $5 | [FAA](https://faadronezone-access.faa.gov/) |  | instant |
 | TRUST certificate | required for recreational flying; free online test | 1 | $0 | $0 | [FAA-approved test admin](https://www.faa.gov/uas/recreational_flyers/knowledge_test_updates) | ? | ~30 min |
-| **Phase 3 total** | | | | **$213** ($50 if you own every '?' item) | | | |
+| **Phase 3 total** | | | | **$213** | | | |
 
 ## Not on the list
 
