@@ -18,7 +18,7 @@ not needed,1,Filament,"TPU 95A, 1.75 mm, bright orange or yellow, 0.5 kg (smalle
 ,1,Hot wire,"Bow parts: 1x2 lumber or PVC, compression spring, 2 eye bolts, alligator leads",,1,10,10,Hardware store,,yes,same day,
 ,1,Hot wire,Adjustable DC bench power supply 30 V 5-10 A,"hot wire power, and current-limited first power-up of the FC/ESC later",1,45,45,Amazon,https://www.amazon.com/s?k=adjustable+DC+bench+power+supply+30V+10A,yes,2 days,"If you already have one, skip"
 yes,1,Tool,"Digital calipers, 150 mm, 0.01 mm","every fit check in M2.4 (tube ODs, bores, walls)",1,20,0,Amazon,https://www.amazon.com/s?k=digital+caliper+150mm+stainless,yes,2 days,"Stainless body, not plastic"
-,1,Tool,Pocket scale 0.01 g / 200 g,C0 skin-cal coupons and weigh-in.csv,1,12,12,Amazon,https://www.amazon.com/s?k=0.01g+digital+pocket+scale,yes,2 days,
+not needed,1,Tool,Pocket scale 0.01 g / 200 g,C0 skin-cal coupons and weigh-in.csv,1,12,0,Amazon,https://www.amazon.com/s?k=0.01g+digital+pocket+scale,yes,2 days,
 yes,1,Tool,Digital luggage scale (to 40-50 kg),fin tape pull (30 N) and panel magnet pull (19-50 N),1,10,0,Amazon,https://www.amazon.com/s?k=digital+luggage+scale,yes,2 days,
 not needed,1,Tool,Filament dryer (e.g. Creality Space Pi or Sunlu S4),LW-ASA 4-6 h at 65 C and TPU 6 h at 50-55 C before printing,1,45,0,Amazon,https://www.amazon.com/s?k=filament+dryer+70C,yes,2 days,Skip if you have one or a food dehydrator that reaches 65 C
 ,1,Tool,Sandpaper assortment 120-400 + a 12-14 mm dowel,"reaming bores, prepping ASA for epoxy",1,8,8,Hardware store,https://www.amazon.com/s?k=sandpaper+assortment+120+400,yes,same day,

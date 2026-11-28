@@ -12,7 +12,7 @@ pin, carbon strip and motor. So the order is:
 
 1. **Phase 1, order now: test prints and the tools for them.** Filament, all the
    carbon, magnets, the motor, EPP and hot wire (for the kerf and magnet pull
-   tests), calipers and scales. Print and measure while phase 2 ships.
+   tests), calipers. Print and measure while phase 2 ships.
 2. **Phase 2, order when stages 1-4 of the test prints pass** (or now, if you
    want to bench-test the electronics in parallel). Nothing in the electronics
    depends on the print results, so ordering early only risks money, not rework.
@@ -30,17 +30,17 @@ Prices are rough US street prices from late November 2026, rounded. They drift,
 so treat them as a budget, not a quote.
 
 Already owned and taken off the list: calipers, luggage scale, soldering iron,
-multimeter, covering iron, microSD card. Borrowed: TPU 95A for the nose cap (about 20 g each; a bright colour is easiest to find after a landing). Not needed: filament dryer (keep the
+multimeter, covering iron, microSD card. Borrowed: TPU 95A for the nose cap (about 20 g each; a bright colour is easiest to find after a landing). Not needed: pocket scale (weigh the C0 coupons on a kitchen scale; at 1 g resolution, weigh them in batches of several prints so the reading means something), filament dryer (keep the
 spools sealed with desiccant; Las Cruces air is dry). Trimmed: one spare servo,
 one pair of spare blades, one LW-ASA spool, one EPP sheet (both panels nest on one), and a DC
 charger that runs off the bench supply instead of the AC one.
 
 | | Total |
 |---|---|
-| Phase 1: test prints + tools | ~$301 |
+| Phase 1: test prints + tools | ~$289 |
 | Phase 2: electronics, propulsion, camera | ~$419 |
 | Phase 3: finishing, flight gear, FAA | ~$213 |
-| **Total** | **~$935** |
+| **Total** | **~$920** |
 
 ### Against the design estimate
 
@@ -55,7 +55,7 @@ on the plane. It leaves out the radio, charger, tools and spares.
 | Avionics | $219 | ~$246 | current prices |
 | Camera + wiring | $87 | ~$78 | microSD already owned |
 | **Aircraft** | **~$500** | **~$707** | |
-| Tools, hot wire, radio, charger, FAA | not counted | ~$226 | radio $70, charger $45, bench supply $45, the rest small |
+| Tools, hot wire, radio, charger, FAA | not counted | ~$214 | radio $70, charger $45, bench supply $45, the rest small |
 
 Still optional, if you want it lower:
 - **Skip the radio (-$70)** if you can borrow an ELRS transmitter.
@@ -112,9 +112,8 @@ Still optional, if you want it lower:
 | Nichrome wire 0.3-0.4 mm (28-26 AWG), 30 ft | DIY 1 m bow for the PETG templates (panel cut is ~800 mm long) _Build guide: https://flitetest.com/articles/hotwire-bow-parts-list-and-build-instructions . Wood/PVC bow + a spring to keep the wire taut: ~$10 from a hardware store_ | 1 | $9 | $9 | [Amazon](https://www.amazon.com/s?k=nichrome+wire+28+awg) |  | 2 days |
 | Bow parts: 1x2 lumber or PVC, compression spring, 2 eye bolts, alligator leads |  | 1 | $10 | $10 | Hardware store | ? | same day |
 | Adjustable DC bench power supply 30 V 5-10 A | hot wire power, and current-limited first power-up of the FC/ESC later _If you already have one, skip_ | 1 | $45 | $45 | [Amazon](https://www.amazon.com/s?k=adjustable+DC+bench+power+supply+30V+10A) | ? | 2 days |
-| Pocket scale 0.01 g / 200 g | C0 skin-cal coupons and weigh-in.csv | 1 | $12 | $12 | [Amazon](https://www.amazon.com/s?k=0.01g+digital+pocket+scale) | ? | 2 days |
 | Sandpaper assortment 120-400 + a 12-14 mm dowel | reaming bores, prepping ASA for epoxy | 1 | $8 | $8 | [Hardware store](https://www.amazon.com/s?k=sandpaper+assortment+120+400) | ? | same day |
-| **Phase 1 total** | | | | **$301** | | | |
+| **Phase 1 total** | | | | **$289** | | | |
 
 ## Phase 2: electronics, propulsion, camera
 
