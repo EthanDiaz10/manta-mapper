@@ -24,7 +24,21 @@ python -m manta_mapper.electronics --report docs/electronics_report.txt --render
 
 Full numbers: [electronics_report.txt](electronics_report.txt). **All 29 checks pass.**
 
-![Electronics](img/electronics.png)
+![In Fusion 360](img/fusion/m25_electronics.png)
+
+*Straight out of the Fusion script (first run, 2026-11-28), with the airframe
+at 30 % opacity: the packed bay, the wiring, the camera on its wedge and the
+pitot through the nose. The servos sit in the panels with pushrods to the
+orange elevons, and the pusher prop is behind the nacelle.*
+
+![From above the nose](img/fusion/m25_electronics_top.png)
+
+*From above the nose: the pitot and the airspeed sensor at the front, then the
+camera, the battery pack between the spar sleeves, and the Pi, flight controller,
+ESC and XT60 around the rear hatch. The servo extensions run out to the root
+plates and on to the servos and pushrods in each panel.*
+
+![Electronics, installed and exploded (manifold3d preview)](img/electronics.png)
 
 ## What modelling it properly found
 
@@ -111,9 +125,9 @@ used.
 
 ## Not checked here
 
-- **Fusion run**: the STEP import and the colours are new code in the Fusion
-  script, and they can't be run in the cloud. The recipe's new solids use the
-  same operations Fusion already built at M2.3.
+- **Fusion run**: done on the laptop on 2026-11-28. It built 56 of 56 parts
+  with no errors and the colours came through. The STEP import path hasn't run
+  yet, because no STEP files were in the folder.
 - **Remote ID module**: its envelope is generic until a specific DoC-listed
   module is chosen.
 - **Pitot exit**: through the nose cap is simplest, but a nose-in landing will
