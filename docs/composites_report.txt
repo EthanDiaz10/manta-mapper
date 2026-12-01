@@ -1,45 +1,45 @@
 == Manta Mapper: composite skins (M2.6) ==
 Build: outer panels 1 x 2 oz at +-45 glass over XPS Foamular 250, vacuum bagged; molded pod [4 oz +-45 + 2 oz 0/90] topside, belly 4 oz 0/90 (each face) on 3 mm PVC foam 60 kg/m3 (H60 class); M2.2 spar unchanged
-Loads: M2.2 cases at ultimate; tip strike scaled to the 20 N fin breakaway (M2.2 sized the spar at 30 N, kept for the spar)
-One panel: 0.293 m^2 wetted
+Loads: M2.2 cases at ultimate; tip strike scaled to the 18 N fin breakaway (M2.2 sized the spar at 30 N, kept for the spar)
+One panel: 0.294 m^2 wetted
 
 -- Laminates (CLT, membrane; x = spanwise) --
   L1 1 x 2 oz at +-45         t 0.076 mm  Ex   9.6 GPa  Gxy  7.5 GPa  155 g/m^2 incl. foam bond -> 91 g both panels
   L2 1 x 2 oz at 0/90         t 0.076 mm  Ex  17.0 GPa  Gxy  3.2 GPa  155 g/m^2 incl. foam bond -> 91 g both panels
-  L3 2 x 2 oz [+-45, 0/90]    t 0.153 mm  Ex  13.8 GPa  Gxy  5.4 GPa  280 g/m^2 incl. foam bond -> 164 g both panels
+  L3 2 x 2 oz [+-45, 0/90]    t 0.153 mm  Ex  13.8 GPa  Gxy  5.4 GPa  280 g/m^2 incl. foam bond -> 165 g both panels
 
 -- What the skin does to the panel --
-  film over EPP (M2.2): reversal 45 m/s; root GJ 3.5 N m^2 skin + 4.7 tube
-  L1: reversal  123 m/s | root skin GJ    67 N m^2 | spar util 0.38 | peak skin strain tip strike 0.32 %, other cases 0.23 %
-  L2: reversal   87 m/s | root skin GJ    30 N m^2 | spar util 0.30 | peak skin strain tip strike 0.26 %, other cases 0.18 %
-  L3: reversal  145 m/s | root skin GJ    94 N m^2 | spar util 0.23 | peak skin strain tip strike 0.20 %, other cases 0.14 %
+  film over EPP (M2.2): reversal 43 m/s; root GJ 2.9 N m^2 skin + 4.7 tube
+  L1: reversal  113 m/s | root skin GJ    56 N m^2 | spar util 0.41 | peak skin strain tip strike 0.30 %, other cases 0.24 %
+  L2: reversal   80 m/s | root skin GJ    25 N m^2 | spar util 0.34 | peak skin strain tip strike 0.25 %, other cases 0.19 %
+  L3: reversal  132 m/s | root skin GJ    78 N m^2 | spar util 0.27 | peak skin strain tip strike 0.20 %, other cases 0.15 %
 
 -- Face wrinkling strain (Hoff-Mautner x 0.5) --
   layup   EPS 1.5 lb      XPS 250      PVC H60
   L1           0.29%        0.41%        1.17%
   L2           0.20%        0.28%        0.80%
   L3           0.23%        0.32%        0.92%
-  On EPS the 30 N tip strike would wrinkle L1 (0.49 % vs 0.29 %). Adding plies does not help (a stiffer face wrinkles at a lower strain); a stiffer core and a lighter fin breakaway do.
+  On EPS the 30 N tip strike would wrinkle L1 (0.50 % vs 0.29 %). Adding plies does not help (a stiffer face wrinkles at a lower strain); a stiffer core and a lighter fin breakaway do.
 
 -- Pod belly (27 g hard landing, battery on one floor bay) --
   battery 63 N on a 100 mm bay: solid 2 x 4 oz floor 1313 MPa (no); sandwich faces 37 MPa, core shear 0.10 MPa
   areal mass: topside 354 g/m^2, belly 637 g/m^2 (blended 438); + 40 g printed internals
 
 -- Checks --
-  [OK ] skin wrinkling, tip strike at the fin release force (ultimate): 0.80 of wrinkling strain (limit <= 0.8) 20 N release, XPS 250 core
-  [OK ] skin wrinkling, flight / launch / landing cases (ultimate): 0.56 of wrinkling strain (limit <= 0.8) Hard landing (once): 2.5 m/s sink, 27 g
-  [OK ] skin strain vs design allowable (ultimate): 0.65 of allowable (limit <= 0.8) 0.5 % woven glass, knocked down
-  [OK ] elevon reversal speed: 123.29 m/s (limit >= 36) need 1.2 x V_D = 36 m/s
-  [OK ] spar utilisation with the skin sharing bending (ultimate): 0.38  (limit <= 0.8) tip strike kept at the M2.2 30 N for the spar
+  [OK ] skin wrinkling, tip strike at the fin release force (ultimate): 0.74 of wrinkling strain (limit <= 0.8) 18 N release, XPS 250 core
+  [OK ] skin wrinkling, flight / launch / landing cases (ultimate): 0.58 of wrinkling strain (limit <= 0.8) Hard landing (once): 2.5 m/s sink, 27 g
+  [OK ] skin strain vs design allowable (ultimate): 0.60 of allowable (limit <= 0.8) 0.5 % woven glass, knocked down
+  [OK ] elevon reversal speed: 112.95 m/s (limit >= 36) need 1.2 x V_D = 36 m/s
+  [OK ] spar utilisation with the skin sharing bending (ultimate): 0.41  (limit <= 0.8) tip strike kept at the M2.2 30 N for the spar
   [OK ] pod belly face stress, 27 g hard landing: 0.15 of allowable (limit <= 0.8) 37 MPa vs 250 MPa
   [OK ] pod belly core shear, 27 g hard landing: 0.14 of allowable (limit <= 0.8) 0.10 MPa vs 0.70 MPa (PVC foam 60 kg/m3 (H60 class))
 
 -- Masses from weights.py (as built) --
-  composite: aircraft 1185 g, parts $554
-        117 g  Outer panels: XPS (Foamular 250) cores (hot-wired, elevons cut free)
-        111 g  Outer panels: fiberglass skin 1 x 2 oz at +-45, vacuum bagged, + hinge tape
-        191 g  Centre pod: molded fiberglass shell (sandwich belly) + printed ribs, sleeve bosses, battery tray, hatch lips
-  foam + printed (M1.5-M2.5): aircraft 1214 g, parts $498
-        125 g  Outer panels: EPP foam 1.9 lb/ft3 cores (hot-wired, elevons cut free)
+  composite: aircraft 1189 g, parts $554
+        112 g  Outer panels: XPS (Foamular 250) cores (hot-wired, elevons cut free)
+        112 g  Outer panels: fiberglass skin 1 x 2 oz at +-45, vacuum bagged, + hinge tape
+        196 g  Centre pod: molded fiberglass shell (sandwich belly) + printed ribs, sleeve bosses, battery tray, hatch lips
+  foam + printed (M1.5-M2.5): aircraft 1224 g, parts $498
+        120 g  Outer panels: EPP foam 1.9 lb/ft3 cores (hot-wired, elevons cut free)
          32 g  Outer panels: laminating film, hinge and leading-edge tape
-        292 g  Centre pod: LW-ASA (foamed) shell 0.8 mm + internal frames (+60%), hatch, spar sockets
+        303 g  Centre pod: LW-ASA (foamed) shell 0.8 mm + internal frames (+60%), hatch, spar sockets

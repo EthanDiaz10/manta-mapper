@@ -14,12 +14,12 @@ What this module does:
   of the hinge; its GJ goes into the M2.2 reversal model in place of film over EPP;
 * **skin strain along the span** for every M2.2 load case at ultimate, with the
   skin and the tube bending together (plane sections). The tip strike is scaled
-  to the fin breakaway force this build specifies (20 N, M2.2 sized the spar at 30 N,
+  to the fin breakaway force this build specifies (18 N, M2.2 sized the spar at 30 N,
   which stays as the spar's own margin on the release force);
 * **face wrinkling**: a thin face on a soft core buckles into the core in
   compression long before the glass breaks. Hoff-Mautner with the usual 0.5
   knock-down: sigma_wr = 0.5 (E_f E_c G_c)^(1/3). This is the check that sets the
-  core (EPS is too soft for the 30 N tip strike; XPS 250 with a 20 N breakaway passes);
+  core (EPS is too soft for the 30 N tip strike; XPS 250 with an 18 N breakaway passes);
 * **pod belly**: a 27 g hard landing puts the battery on one floor bay; a solid
   two-ply floor is far over-stressed, a 3 mm PVC sandwich is not;
 * **masses** for weights.py (areal masses of each laminate, including the resin
@@ -151,7 +151,7 @@ POD_BELLY_FACE = Laminate("4 oz 0/90 (each face)", ((GLASS_4OZ, 0.0),))
 class CompositeSettings:
     panel_layup: str = "L1"
     panel_core: str = "XPS 250"
-    fin_release_n: float = 20.0  # fin breakaway force this build specifies (tape pull test, M2.4)
+    fin_release_n: float = 18.0  # fin breakaway force (tape pull test, M2.4); 20 N in M2.6, 18 N for the 1.92 m M1.6b span
     allow_strain: float = 0.005  # ultimate design strain, woven glass, wet layup, damage knock-down
     wrinkle_knockdown: float = 0.5  # Hoff-Mautner lower bound
     gj_knockdown: float = 0.8  # hinge-line cut, overlaps in the wrap

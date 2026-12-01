@@ -537,7 +537,10 @@ def route_all(lay: Layout, placed: list[Placed]) -> list[Route]:
         pts = [a]
         if s * sgn_fc < 0:  # cross the centreline over the XT60 and behind the battery travel
             zc = xt.hi[2] + 3
-            pts += [_P(x_cor, a[1], zc), _P(x_cor + 6, 0, zc), _P(x_cor + 12, s * 22, zc)]
+            xc = min(x_cor, fc.hi[0] + 3)  # hug the FC's aft edge, clear of whatever sits aft of the corridor
+            pts += [_P(xc, a[1], zc), _P(xc + 6, 0, zc), _P(xc + 12, s * 22, zc)]
+            # stay at crossing height over the parts on the far side, then drop to the root hole
+            pts += [_P(0.5 * (xc + 12 + sh[0] - 10), s * 0.5 * (22 + lay.pod.root_y - 30), zc)]
         pts += [_P(sh[0] - 10, s * (lay.pod.root_y - 30), sh[2]), _P(sh[0], s * (lay.pod.root_y - 4), sh[2]),
                 _P(sh[0], s * lay.pod.root_y, sh[2])]
         R.append(Route(f"servo extension {side}", "servo lead", pts, exempt=("elec_flight_controller", "root rib R", "root rib L"),
@@ -580,8 +583,8 @@ def route_all(lay: Layout, placed: list[Placed]) -> list[Route]:
     c0 = cpl.world((0, 14.54, 3.2))
     csi = _P(pi.lo[0], 0.5 * (pi.lo[1] + pi.hi[1]), pi.lo[2] + 3.5)
     yw = lane
-    R.append(Route("camera ribbon", "ribbon", [c0, _P(c0[0], yw, c0[2]), _P(c0[0], yw, -2), _P(csi[0] - 8, yw, -2),
-                                               _P(csi[0] - 8, csi[1], csi[2]), csi],
+    R.append(Route("camera ribbon", "ribbon", [c0, _P(c0[0], yw, c0[2]), _P(c0[0], yw, -2), _P(csi[0] - 6, yw, -2),
+                                               _P(csi[0] - 6, csi[1], csi[2]), csi],
                    exempt=("elec_camera_module_3", "elec_pi_zero_2w", "camera + mount"), inside_pod=(1, 5),
                    supplied="camera ribbon", note="flat ribbon on edge along the side wall; the pack slides past it"))
     # pitot: tube out through the nose on the centreline, two silicone lines back to the sensor ports

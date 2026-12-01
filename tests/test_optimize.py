@@ -68,10 +68,11 @@ def test_baseline_evaluates_close_to_m15(ev0):
     assert m["propulsion_fails"] == 0
 
 
-def test_baseline_only_misses_dutch_roll(ev0):
-    """The M1.3 baseline passes everything except the Dutch roll yardstick (0.073-0.078 vs 0.08)."""
+def test_baseline_only_misses_dutch_roll_and_tip_strike(ev0):
+    """The M1.3 baseline passes everything except the Dutch roll yardstick (0.073-0.078 vs 0.08) and,
+    since M1.6b, possibly the tip-strike bank floor: its 45 deg drooped fins touch at about 1.6 deg."""
     failing = {n for n, c in ev0.constraints.items() if c[3] > 0}
-    assert failing <= {"Dutch roll damping"}
+    assert failing <= {"Dutch roll damping", "bank angle before a tip touches, deg (AC-13)"}
 
 
 def test_constraint_signs():
@@ -80,7 +81,7 @@ def test_constraint_signs():
              cruise_elevon_sm5_deg=1, cruise_elevon_sm10_deg=-1, pod_pitch_cruise_deg=6, dutch_roll_damping=0.1,
              short_period_damping=0.6, spiral_rate_per_s=0.02, cn_beta=0.01, wing_loading_kg_m2=4,
              window_low_m_s=11, propulsion_fails=0, payload_floor_ratio=2, bay_height_margin_m=0.02,
-             fit_problems=0, spar_depth_tip_m=0.015, spar_needed_m=0.012, fin_clearance_m=0.03, tip_chord_m=0.15,
+             fit_problems=0, spar_depth_tip_m=0.015, spar_needed_m=0.012, fin_clearance_m=0.03, tip_strike_bank_deg=3, tip_chord_m=0.15,
              battery_fwd_margin_m=0.05, battery_aft_margin_m=0.02, mass_built_kg=1.2)
     c = O.constraints_from(m, REQ, s)
     bad = {n for n, v in c.items() if v[3] > 0}

@@ -3,7 +3,7 @@
  "settings": {
   "panel_layup": "L1",
   "panel_core": "XPS 250",
-  "fin_release_n": 20.0,
+  "fin_release_n": 18.0,
   "allow_strain": 0.005,
   "wrinkle_knockdown": 0.5,
   "gj_knockdown": 0.8,
@@ -17,8 +17,8 @@
   "hard_landing_g": 27.0,
   "battery_kg": 0.237
  },
- "wetted_one_panel_m2": 0.2932196494086359,
- "reversal_film_m_s": 45.28925979177807,
+ "wetted_one_panel_m2": 0.29376514318574487,
+ "reversal_film_m_s": 42.73188056478332,
  "layups": {
   "L1": {
    "name": "1 x 2 oz at +-45",
@@ -26,12 +26,12 @@
    "Ex_gpa": 9.641970932293512,
    "Gxy_gpa": 7.522123893805309,
    "areal_g_m2": 155.17660292463444,
-   "skin_both_g": 91.00165821196883,
-   "reversal_m_s": 123.288742465646,
-   "gj_root": 66.6949528883521,
-   "spar_util": 0.37678638466501785,
-   "peak_strain_tip": 0.003236304698434768,
-   "peak_strain_other": 0.002266729414043966,
+   "skin_both_g": 91.17095395446543,
+   "reversal_m_s": 112.94558743934998,
+   "gj_root": 55.51880754815495,
+   "spar_util": 0.4131153323501323,
+   "peak_strain_tip": 0.003005851526551627,
+   "peak_strain_other": 0.0023548053241129537,
    "wrinkle": {
     "EPS 1.5 lb": 0.002892568333590836,
     "XPS 250": 0.004066144365279929,
@@ -44,12 +44,12 @@
    "Ex_gpa": 17.0,
    "Gxy_gpa": 3.2000000000000006,
    "areal_g_m2": 155.17660292463444,
-   "skin_both_g": 91.00165821196883,
-   "reversal_m_s": 86.63865899551517,
-   "gj_root": 29.68994076207001,
-   "spar_util": 0.301816335224043,
-   "peak_strain_tip": 0.0025923697445127455,
-   "peak_strain_other": 0.0018157130738668376,
+   "skin_both_g": 91.17095395446543,
+   "reversal_m_s": 79.71584828718153,
+   "gj_root": 24.6525227677609,
+   "spar_util": 0.3389049357017616,
+   "peak_strain_tip": 0.0024658923031005606,
+   "peak_strain_other": 0.0019317974533133084,
    "wrinkle": {
     "EPS 1.5 lb": 0.001981960029648625,
     "XPS 250": 0.00278608305054679,
@@ -62,12 +62,12 @@
    "Ex_gpa": 13.846428950768582,
    "Gxy_gpa": 5.361061946902655,
    "areal_g_m2": 280.35320584926893,
-   "skin_both_g": 164.4101374594195,
-   "reversal_m_s": 144.52892196178732,
-   "gj_root": 94.09260314401064,
-   "spar_util": 0.23412021166575922,
-   "peak_strain_tip": 0.002010912208746764,
-   "peak_strain_other": 0.0014084563344208506,
+   "skin_both_g": 164.71599931778618,
+   "reversal_m_s": 132.24889179511518,
+   "gj_root": 78.3714868614033,
+   "spar_util": 0.2687479532815451,
+   "peak_strain_tip": 0.0019554259606716796,
+   "peak_strain_other": 0.001531894513892009,
    "wrinkle": {
     "EPS 1.5 lb": 0.002272491766136981,
     "XPS 250": 0.003194489645315322,
@@ -78,15 +78,15 @@
  "checks": [
   {
    "name": "skin wrinkling, tip strike at the fin release force (ultimate)",
-   "value": 0.7959148539016441,
+   "value": 0.7392387619628189,
    "limit": 0.8,
    "sense": "<=",
    "ok": true,
-   "note": "20 N release, XPS 250 core"
+   "note": "18 N release, XPS 250 core"
   },
   {
    "name": "skin wrinkling, flight / launch / landing cases (ultimate)",
-   "value": 0.557464076632192,
+   "value": 0.5791248693037586,
    "limit": 0.8,
    "sense": "<=",
    "ok": true,
@@ -94,7 +94,7 @@
   },
   {
    "name": "skin strain vs design allowable (ultimate)",
-   "value": 0.6472609396869536,
+   "value": 0.6011703053103253,
    "limit": 0.8,
    "sense": "<=",
    "ok": true,
@@ -102,7 +102,7 @@
   },
   {
    "name": "elevon reversal speed",
-   "value": 123.288742465646,
+   "value": 112.94558743934998,
    "limit": 36.0,
    "sense": ">=",
    "ok": true,
@@ -110,7 +110,7 @@
   },
   {
    "name": "spar utilisation with the skin sharing bending (ultimate)",
-   "value": 0.37678638466501785,
+   "value": 0.4131153323501323,
    "limit": 0.8,
    "sense": "<=",
    "ok": 1.0,
@@ -147,21 +147,21 @@
  "masses": {
   "composite": {
    "lines": {
-    "Outer panels: XPS (Foamular 250) cores (hot-wired, elevons cut free)": 116.82434372097526,
-    "Outer panels: fiberglass skin 1 x 2 oz at +-45, vacuum bagged, + hinge tape": 111.46734856021556,
-    "Centre pod: molded fiberglass shell (sandwich belly) + printed ribs, sleeve bosses, battery tray, hatch lips": 190.74244173280454
+    "Outer panels: XPS (Foamular 250) cores (hot-wired, elevons cut free)": 111.7282507516911,
+    "Outer panels: fiberglass skin 1 x 2 oz at +-45, vacuum bagged, + hinge tape": 111.67498087468172,
+    "Centre pod: molded fiberglass shell (sandwich belly) + printed ribs, sleeve bosses, battery tray, hatch lips": 196.2229147164488
    },
-   "aircraft_g": 1184.7324958668912,
-   "cost_usd": 554.0796914503942
+   "aircraft_g": 1189.1091799894612,
+   "cost_usd": 554.2645254725093
   },
   "foam + printed (M1.5-M2.5)": {
    "lines": {
-    "Outer panels: EPP foam 1.9 lb/ft3 cores (hot-wired, elevons cut free)": 125.16893970104492,
-    "Outer panels: laminating film, hinge and leading-edge tape": 31.512361697935248,
-    "Centre pod: LW-ASA (foamed) shell 0.8 mm + internal frames (+60%), hatch, spar sockets": 291.67351298033526
+    "Outer panels: EPP foam 1.9 lb/ft3 cores (hot-wired, elevons cut free)": 119.70884009109761,
+    "Outer panels: laminating film, hinge and leading-edge tape": 31.571060363312615,
+    "Centre pod: LW-ASA (foamed) shell 0.8 mm + internal frames (+60%), hatch, spar sockets": 302.8720660422587
    },
-   "aircraft_g": 1214.0531762322112,
-   "cost_usd": 497.5334225141424
+   "aircraft_g": 1223.6350001433084,
+   "cost_usd": 498.3087143193553
   }
  }
 }

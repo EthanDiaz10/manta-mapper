@@ -132,7 +132,7 @@ the nominal value, and the limits. Fill in the `measured` column with a number,
 | Camera mount (P-CAM-A) | Camera Module 3 holes (21 x 12.5 mm) line up | `camera_holes_mm` |
 | Battery stop (P-STOP-A) | drops into a tray slot in `C1`, no rattle | sand the key |
 | Hot-wire kerf (P-KERF) | 0.6-1.4 mm (templates assume 1.0) | `check` gives `hotwire_kerf_mm` |
-| Fin tape (T-FIN) | 10-24 N, aim 20 N | M2.6: the glass skin wrinkles past ~24 N (the spar is sized for 30 N); past 24 N use less tape |
+| Fin tape (T-FIN) | 10-20 N, aim 18 N | M1.6b: on the 1.92 m wing the glass skin reaches its wrinkling cap at ~19.5 N (the spar is sized for 30 N); past 20 N use less tape |
 | Panel magnets (T-MAG) | 19-50 N | strong: tape over the magnets; weak: magnets closer to flush |
 | Boss bond (C2-E) | holds ≥ 390 N push-out | sand and degrease, thicker epoxy |
 | Spar alignment (P-POD-A) | one straight 14 mm tube passes through **both** bosses each side, dry | never force it: find the tight boss and ream it |
@@ -151,8 +151,8 @@ straightedge, printer paper (one sheet ≈ 0.1 mm as a feeler), and the real
   pegs and the planned tape. Hook the luggage scale at the fin tip and pull
   sideways (the tip-strike direction) slowly until it lets go. Read the peak
   (it holds the max). Do it 3 times with fresh tape and log the average. Target
-  about 20 N (2.0 kg on the scale). Over 24 N (2.4 kg), use less tape: the
-  M2.6 glass skin is sized for a 20 N breakaway.
+  about 18 N (1.8 kg on the scale). Over 20 N (2.0 kg), use less tape: the
+  glass skin on the 1.92 m wing (M1.6b) is sized for an 18 N breakaway.
 - **Panel magnet pull (T-MAG).** Glue two 10x3 magnets into a block of EPP at the
   same spacing as the `C2` pockets (85 mm apart; **check polarity**: they must
   attract the coupon's magnets). Pull straight off along the spar with the

@@ -84,8 +84,8 @@ VARIABLES: tuple[Variable, ...] = (
     Variable("sweep_le_deg", 12.0, 35.0, "deg", "outer-panel leading-edge sweep"),
     Variable("washout_deg", 2.0, 8.0, "deg", "tip nose-down twist"),
     Variable("dihedral_deg", 0.0, 6.0, "deg", "outer-panel dihedral"),
-    Variable("fin_length_m", 0.05, 0.11, "m", "drooped tip fin length"),
-    Variable("fin_droop_deg", 20.0, 60.0, "deg", "fin angle below horizontal"),
+    Variable("fin_length_m", 0.05, 0.11, "m", "tip fin length"),
+    Variable("fin_droop_deg", -50.0, 60.0, "deg", "fin angle below horizontal (negative: points up, M1.6b)"),
     Variable("pod_chord_m", 0.38, 0.50, "m", "centre pod chord"),
     Variable("pod_half_width_m", 0.085, 0.12, "m", "centreline to pod edge"),
 )
@@ -137,6 +137,11 @@ class Settings:
     short_period_damping: tuple[float, float] = (0.30, 2.0)
     min_spiral_double_s: float = 12.0
     min_fin_clearance_m: float = 0.020  # skid touches first in a level landing (AC-13)
+    #: M1.6b: bank angle on the ground before a fin or wing tip touches in a belly landing. Raising it
+    #: costs Dutch roll damping (upturned fins and dihedral add effective dihedral), so the floor only
+    #: stops it getting worse than the M1.7 design (~1.5 deg); the tip fins are 18 N breakaway parts
+    #: that take the strike.
+    min_tip_strike_bank_deg: float = 1.0
     min_tip_chord_m: float = 0.12  # EPP panel tip stiffness and a fin joint worth gluing (AC-13)
     payload_floor_margin: float = 0.0  # bay floor >= needed / 0.6 packing (already forgiving)
     max_built_fraction: float = 0.85  # as-built mass <= 85 % of the design mass: keeps >= 0.22 kg unspent
@@ -149,7 +154,8 @@ class Settings:
 #: Extra margin on the constraints the optimizer pushes against (see docs/optimizer.md):
 #: 0.2 m/s on the stall (model error on CL_max is about that size), Dutch roll 0.09
 #: instead of 0.08, and 25 mm of fin clearance instead of 20.
-ROBUST = dict(stall_margin_m_s=0.2, min_dutch_roll_damping=0.09, min_fin_clearance_m=0.025)
+ROBUST = dict(stall_margin_m_s=0.2, min_dutch_roll_damping=0.09, min_fin_clearance_m=0.025,
+              min_tip_strike_bank_deg=1.5)
 
 
 # --------------------------------------------------------------------------
@@ -279,6 +285,7 @@ def _metrics(geom: BWBGeometry, req: MissionRequirements, s: Settings) -> tuple[
     m["spar_depth_tip_m"] = geom.spar_depth_m(1.0)
     m["spar_needed_m"] = geom.spar_diameter_m + 2 * geom.spar_min_cover_m
     m["fin_clearance_m"] = geom.fin_ground_clearance_m
+    m["tip_strike_bank_deg"] = geom.roll_to_fin_strike_deg
     m["tip_chord_m"] = geom.tip_chord_m
     m["area_m2"] = geom.reference_area_m2
     m["span_m"] = geom.span_m
@@ -404,6 +411,7 @@ def constraints_from(m: dict[str, float], req: MissionRequirements, s: Settings)
     count("parts too tall for the pod", m["fit_problems"])
     ge("spar depth at tip, m", m["spar_depth_tip_m"], m["spar_needed_m"], 0.002)
     ge("fin ground clearance, m (AC-13)", m["fin_clearance_m"], s.min_fin_clearance_m, 0.005)
+    ge("bank angle before a tip touches, deg (AC-13)", m["tip_strike_bank_deg"], s.min_tip_strike_bank_deg, 1.0)
     ge("tip chord, m (AC-13)", m["tip_chord_m"], s.min_tip_chord_m, 0.01)
     ge("battery fwd room at SM 10 %, m (no ballast)", m["battery_fwd_margin_m"], 0.0, 0.01)
     ge("battery aft room at SM 5 %, m", m["battery_aft_margin_m"], 0.0, 0.01)
@@ -658,6 +666,7 @@ _METRIC_ROWS = (
     ("spiral_rate_per_s", "spiral divergence (1/doubling time)", "1/s", 1, 3),
     ("pod_pitch_cruise_deg", "pod pitch at cruise", "deg", 1, 1),
     ("fin_clearance_m", "fin ground clearance", "mm", 1000, 0),
+    ("tip_strike_bank_deg", "bank angle before a tip touches", "deg", 1, 1),
     ("structure_g", "structure, as built", "g", 1, 0),
     ("mass_built_kg", "mass as built", "kg", 1, 3),
     ("cost_usd", "parts cost", "$", 1, 0),

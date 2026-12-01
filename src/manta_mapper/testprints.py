@@ -287,7 +287,7 @@ def check_rows(st: CadSettings) -> list[dict]:
         r("P-KERF", "3 coupons", "EPP test cut", "hot-wire kerf (template assumes 1.0 mm)",
           "cut a 50 mm block between templates; kerf = template width - foam width", "range", st.hotwire_kerf_mm, 0.6, 1.4, "mm"),
         r("T-FIN", "4 tests", "fin on scrap EPP", "fin tape release force (2 pegs + tape as planned)",
-          "luggage scale at the fin tip, pull sideways, peak", "range", 20, 10, 24, "N"),
+          "luggage scale at the fin tip, pull sideways, peak", "range", 18, 10, 20, "N"),
         r("T-MAG", "4 tests", "C2 + EPP root scrap", "panel magnet pull-off along the spar", "luggage scale, peak",
           "range", 30, 19, 50, "N"),
         r("C2-E", "4 tests", "C2_root_face_R", "sleeve offcut bonded in the root rib boss (24 h cure) holds a push-out load",
@@ -482,7 +482,7 @@ def _range_advice(i: str, v, lo, hi) -> str:
         "C2-D": "warped root face: chamber hotter, brim, slower cooling",
         "C2-E": "bond slipped: sand and degrease both faces, thicker epoxy, more boss length",
         "P-KERF": f"set hotwire_kerf_mm = {v} and regenerate the templates",
-        "T-FIN": "fin falls off too easily: more tape" if low else "tape too strong for the glass skin (M2.6: 20 N breakaway): less tape",
+        "T-FIN": "fin falls off too easily: more tape" if low else "tape too strong for the glass skin (M1.6b: 18 N breakaway): less tape",
         "T-MAG": "catch weak: magnets closer to flush" if low else "catch strong: a layer of tape over the magnets, or smaller magnets",
         "T-CG": "nose heavy: slide the battery aft" if low else "tail heavy: slide the battery forward",
     }.get(i, "out of range")
