@@ -21,12 +21,16 @@ allowance; it is the number the scale should be compared with (VAL-4).
 
 **Build choices** (:class:`BuildChoices`, defaults are the recommendation):
 
-* outer panels: hot-wired **EPP** foam (1.9 lb/ft^3, 30 kg/m^3) covered in
-  laminating film, sliding onto a carbon tube. EPP bends and springs back in a
-  cartwheel where EPS or XPS would crack, which is what AC-13 asks for.
-* centre pod: printed in **LW-ASA** (foamed ASA). ASA keeps its shape up to
-  ~95 C; PLA and LW-PLA soften around 55-60 C, which a car in a Las Cruces
-  summer passes easily. Replaceable printed TPU nose cap.
+* outer panels (M2.6, composite build): hot-wired **XPS 250** cores with one
+  ply of 2 oz fiberglass at +-45 deg, vacuum bagged (composites.py sizes it;
+  EPS is too soft a core for the skin to resist wrinkling). The M1.5-M2.5
+  choice, EPP under laminating film, is ``panel_foam="EPP 1.9 lb",
+  panel_skin="film"``: EPP bends and springs back where a bare foam would crack.
+* centre pod (M2.6): **molded** fiberglass in printed molds, sandwich belly,
+  with printed LW-ASA ribs, sleeve bosses and battery tray bonded in. The
+  M1.5-M2.5 choice is ``pod_construction="printed"``: a LW-ASA shell (ASA keeps
+  its shape to ~95 C; LW-PLA softens at 55 C, which a summer car passes).
+  Replaceable printed TPU nose cap either way.
 * tip fins and skid: EPP, held on with tape/velcro so they are throwaway parts.
 """
 
@@ -61,6 +65,7 @@ MATERIALS = {
     "EPP 1.3 lb": Material("EPP foam 1.3 lb/ft3", 21, 25, 100, "lighter, floppier"),
     "EPS 1.5 lb": Material("EPS bead foam 1.5 lb/ft3", 24, 8, 80, "cheap, clean cut; dents and cracks"),
     "XPS": Material("XPS (Foamular 150)", 28, 10, 75, "stiff, clean cut; snaps in a cartwheel"),
+    "XPS 250": Material("XPS (Foamular 250)", 28, 12, 75, "stiffer core for a glass skin; clean cut, takes epoxy"),
     # filaments
     "LW-PLA": Material("LW-PLA (foamed)", 600, 60, 55, "light, brittle, softens in a hot car"),
     "LW-ASA": Material("LW-ASA (foamed)", 700, 70, 95, "light, tougher, heat- and UV-proof; needs an enclosure"),
@@ -102,10 +107,18 @@ M22_SPAR = (
 )
 
 
+#: the M1.5-M2.5 build (EPP under film, printed LW-ASA pod): ``BuildChoices(**FOAM_PRINTED)``
+FOAM_PRINTED = dict(panel_foam="EPP 1.9 lb", panel_skin="film", pod_construction="printed")
+
+
 @dataclass(frozen=True)
 class BuildChoices:
-    panel_foam: str = "EPP 1.9 lb"
-    pod_material: str = "LW-ASA"
+    panel_foam: str = "XPS 250"
+    #: "glass" (composites.py laminate, vacuum bagged) or "film" (laminating film, M1.5-M2.5)
+    panel_skin: str = "glass"
+    #: "molded" (fiberglass shell from printed molds + printed internals) or "printed" (LW-ASA shell, M1.5-M2.5)
+    pod_construction: str = "molded"
+    pod_material: str = "LW-ASA"  # printed shell (pod_construction="printed") or the printed internals
     pod_wall_m: float = 0.0008  # two perimeters with a 0.4 mm nozzle
     #: bulkheads, spar sockets, hatch frame, battery tray, camera window frame,
     #: motor boss, panel-root plates, as a fraction of the pod shell mass
@@ -249,14 +262,22 @@ def structure_items(geom: BWBGeometry, ch: BuildChoices, n: int = 40) -> list[It
     p_pod = _perimeter_coeff(geom.pod_airfoil)
     c0 = geom.pod_chord_m
 
-    # --- outer panels: foam core + laminating film, both sides ---------------
+    # --- outer panels: foam core + skin, both sides ----------------------------
     y, w, le, c, z, _ = _strips(geom, geom.root_y_m, geom.semispan_m, n)
     m_core = foam.density_kg_m3 * k_outer * c**2 * w
-    m_skin = LAMINATE_KG_M2 * p_outer * c * w
+    if ch.panel_skin == "glass":
+        from .composites import LAYUPS, DEFAULT as CS, panel_skin_kg_m2
+
+        m_skin = (panel_skin_kg_m2() + 0.004) * p_outer * c * w  # + hinge tape
+        skin_label = f"Outer panels: fiberglass skin {LAYUPS[CS.panel_layup].name}, vacuum bagged, + hinge tape"
+        skin_cost = 50  # 2 oz glass + epoxy share
+    else:
+        m_skin = LAMINATE_KG_M2 * p_outer * c * w
+        skin_label, skin_cost = "Outer panels: laminating film, hinge and leading-edge tape", 20
     for label, m, xc, known, cost in (
         (f"Outer panels: {foam.name} cores (hot-wired, elevons cut free)", m_core, le + 0.42 * c, "structure",
          2 * float(m_core.sum()) * foam.cost_usd_per_kg + 20),
-        ("Outer panels: laminating film, hinge and leading-edge tape", m_skin, le + 0.5 * c, "structure", 20),
+        (skin_label, m_skin, le + 0.5 * c, "structure", skin_cost),
     ):
         pts = np.vstack([np.column_stack([m, xc, y, z]), np.column_stack([m, xc, -y, z])])
         spread = np.tile(np.column_stack([c, w, 0.03 * c]), (2, 1))
@@ -318,15 +339,26 @@ def structure_items(geom: BWBGeometry, ch: BuildChoices, n: int = 40) -> list[It
     # --- centre pod + blend: printed shell + internal structure --------------
     yp, wp, lep, cp, zp, bl = _strips(geom, 0.0, geom.root_y_m, 12)
     per = p_pod + bl * (p_outer - p_pod)
-    m_shell = shell_mat.density_kg_m3 * ch.pod_wall_m * per * cp * wp
-    m_shell = m_shell * (1 + ch.pod_internal_fraction)
+    if ch.pod_construction == "molded":
+        from .composites import DEFAULT as CS, pod_shell_kg_m2
+
+        wet = per * cp * wp
+        m_shell = pod_shell_kg_m2() * wet + CS.pod_internal_kg / 2 * wet / wet.sum()
+        pod_label = ("Centre pod: molded fiberglass shell (sandwich belly) + printed ribs, sleeve bosses, "
+                     "battery tray, hatch lips")
+        pod_cost = 45.0  # glass, PVC core, epoxy share (mold supplies are tooling, in the BOM)
+    else:
+        m_shell = shell_mat.density_kg_m3 * ch.pod_wall_m * per * cp * wp
+        m_shell = m_shell * (1 + ch.pod_internal_fraction)
+        pod_label = (f"Centre pod: {shell_mat.name} shell {ch.pod_wall_m*1000:.1f} mm + internal frames "
+                     f"(+{ch.pod_internal_fraction:.0%}), hatch, spar sockets")
+        pod_cost = None
     pts = np.vstack([np.column_stack([m_shell, lep + 0.45 * cp, yp, zp + 0.005]),
                      np.column_stack([m_shell, lep + 0.45 * cp, -yp, zp + 0.005])])
     spread = np.tile(np.column_stack([cp, wp, 0.04 * np.ones_like(cp)]), (2, 1))
     m_pod = 2 * float(m_shell.sum())
-    items.append(Item(f"Centre pod: {shell_mat.name} shell {ch.pod_wall_m*1000:.1f} mm + internal frames "
-                      f"(+{ch.pod_internal_fraction:.0%}), hatch, spar sockets", "structure", pts,
-                      m_pod * shell_mat.cost_usd_per_kg, "structure", spread=spread))
+    items.append(Item(pod_label, "structure", pts,
+                      m_pod * shell_mat.cost_usd_per_kg if pod_cost is None else pod_cost, "structure", spread=spread))
     tpu = MATERIALS["TPU"]
     items.append(Item("Replaceable nose cap: TPU 95A, 15 % gyroid", "structure", _lump(0.016, 0.012, 0, 0.005),
                       0.05 * tpu.cost_usd_per_kg, "structure", box=(0.025, 0.12, 0.03)))
@@ -528,7 +560,7 @@ def pod_material_options(geom: BWBGeometry, ps: PropulsionSet) -> list[tuple[str
     """(material, pod mass as built g, filament cost $, softening C) for the pod shell options."""
     out = []
     for key, wall in (("LW-PLA", 0.0006), ("LW-ASA", 0.0008), ("ASA", 0.0008), ("PETG", 0.0008)):
-        ch = BuildChoices(pod_material=key, pod_wall_m=wall)
+        ch = BuildChoices(pod_material=key, pod_wall_m=wall, pod_construction="printed")
         it = next(i for i in structure_items(geom, ch) if i.name.startswith("Centre pod"))
         out.append((f"{key} {wall*1000:.1f} mm", it.mass_as_built_kg * 1000, it.cost_usd, MATERIALS[key].softens_c))
     return out
@@ -536,7 +568,7 @@ def pod_material_options(geom: BWBGeometry, ps: PropulsionSet) -> list[tuple[str
 
 def panel_foam_options(geom: BWBGeometry) -> list[tuple[str, float, float, str]]:
     out = []
-    for key in ("EPP 1.9 lb", "EPP 1.3 lb", "EPS 1.5 lb", "XPS"):
+    for key in ("EPP 1.9 lb", "EPP 1.3 lb", "EPS 1.5 lb", "XPS", "XPS 250"):
         it = structure_items(geom, BuildChoices(panel_foam=key))[0]
         out.append((MATERIALS[key].name, it.mass_as_built_kg * 1000, it.cost_usd, MATERIALS[key].note))
     return out

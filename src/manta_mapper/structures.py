@@ -691,8 +691,11 @@ def evaluate_layout(lay: SparLayout, pm: PanelModel, cases: list[LoadCase], ls: 
     return LayoutResult(lay, checks, ok, mass, cost, obj, v_rev, tip_defl, worst[1])
 
 
-def reversal_speed(lay: SparLayout, pm: PanelModel, req: MissionRequirements) -> float:
-    """Speed at which elevon roll effectiveness reaches zero (strip theory, root clamped in torsion)."""
+def reversal_speed(lay: SparLayout, pm: PanelModel, req: MissionRequirements, skin_gj_fn=None) -> float:
+    """Speed at which elevon roll effectiveness reaches zero (strip theory, root clamped in torsion).
+
+    ``skin_gj_fn(geom, chord)`` gives the skin's torsional stiffness; default film over EPP (composites.py
+    passes the fiberglass skin)."""
     from . import aero as A
 
     geom, line = pm.geom, pm.line
@@ -703,7 +706,8 @@ def reversal_speed(lay: SparLayout, pm: PanelModel, req: MissionRequirements) ->
     a = 2 * math.pi * geom.aspect_ratio / (geom.aspect_ratio + 2) / 1.0  # section slope with 3-D relief
     y, c, w, el = pm.strips_y, pm.strips_c, pm.strips_w, pm.elevon
     s = line.s_of_y(y)
-    gj = np.array([lay.section(si)[1] + skin_gj(geom, ci) for si, ci in zip(s, c)])
+    sk = skin_gj_fn or skin_gj
+    gj = np.array([lay.section(si)[1] + sk(geom, ci) for si, ci in zip(s, c)])
     # unit-q twist: torque per span t(y) = c^2 cmd (per rad of elevon, per Pa)
     t = np.where(el, c**2 * cmd, 0.0)
     T = np.array([np.sum(t[y > yi] * w[y > yi]) + 0.5 * t[i] * w[i] for i, yi in enumerate(y)])  # torque inboard of strip

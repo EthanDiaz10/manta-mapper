@@ -712,7 +712,7 @@ def layout(geom: BWBGeometry, st: CadSettings | None = None, battery_x_mm: float
     # --- battery + payload: pack, move the battery to hold the CG, repeat ------------
     from . import weights as W
 
-    bu = W.build_up(geom, W.default_propulsion())
+    bu = W.build_up(geom, W.default_propulsion(), cad_build_choices())
     m_bat = next(it.mass_kg for it in bu.items if it.movable) * 1000
     base_x = bu.battery_x_m * 1000 if battery_x_mm is None else battery_x_mm
     bat_L, bat_W, bat_H = 75.0, 66.0, 23.0
@@ -1561,6 +1561,31 @@ def report(lay: Layout, recipe: Recipe, mesh_stats: dict | None = None) -> str:
 
 #: weights.py lines the printed parts replace: (name prefix, paper mass g, x mm) are read from weights.build_up
 REPLACED_WEIGHT_LINES = ("Centre pod", "Replaceable nose cap", "Motor mount plate", "Printed camera mount")
+def cad_build_choices():
+    """The build the CAD layout models. M2.6 made the composite build (fiberglass panels, molded pod) the
+    weights.py default, but the CAD still lays out the M2.5 printed pod and EPP panels until M2.7 regenerates
+    it for the molded pod (the composite build moves the CG aft, so the battery tray must come forward)."""
+    from . import weights as W
+
+    return W.BuildChoices(**W.FOAM_PRINTED)
+
+
+#: printed parts that only exist when the pod shell is printed (M2.6: a molded pod replaces them)
+POD_SHELL_PARTS = ("pod_", "hatch_")
+
+
+def molded_pod(choices) -> bool:
+    return getattr(choices, "pod_construction", "printed") == "molded"
+
+
+def replaced_weight_lines(choices) -> tuple[str, ...]:
+    """weights.py lines the printed parts replace. A molded pod keeps its own weights.py line."""
+    return tuple(p for p in REPLACED_WEIGHT_LINES if not (molded_pod(choices) and p == "Centre pod"))
+
+
+def counts_as_printed(name: str, choices) -> bool:
+    """Printed airframe part that is really built (a molded pod drops the printed shells and lids)."""
+    return not (molded_pod(choices) and name.startswith(POD_SHELL_PARTS))
 
 
 def mass_feedback(lay: Layout, stats: dict) -> dict:
@@ -1568,11 +1593,12 @@ def mass_feedback(lay: Layout, stats: dict) -> dict:
     battery must slide to keep the CG on target (the M2.4 weigh-in will settle the real numbers)."""
     from . import weights as W
 
-    bu = W.build_up(lay.geom, W.default_propulsion())
-    old = [(it.mass_kg * 1000, it.cg[0] * 1000) for it in bu.items if it.name.startswith(REPLACED_WEIGHT_LINES)]
+    bu = W.build_up(lay.geom, W.default_propulsion(), cad_build_choices())
+    old = [(it.mass_kg * 1000, it.cg[0] * 1000) for it in bu.items
+           if it.name.startswith(replaced_weight_lines(bu.choices))]
     # battery stops are modelled at the origin but sit at the ends of the pack (M2.5 fix: M2.3 counted them at x = 5 mm)
     new = [(s["mass_g"] * s["count"], lay.battery["x"] if n == "battery_stop" else s["centroid"][0])
-           for n, s in stats.items() if s.get("airframe")]
+           for n, s in stats.items() if s.get("airframe") and counts_as_printed(n, bu.choices)]
     cg = bu.choices.cg_target_x_m * 1000
     m_old, m_new = sum(m for m, _ in old), sum(m for m, _ in new)
     dmom = sum(m * (x - cg) for m, x in new) - sum(m * (x - cg) for m, x in old)
