@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @pytest.fixture(scope="module")
 def lay():
-    return cad.layout(load_geometry())
+    return cad.layout(load_geometry(), cad.CadSettings(build="printed"))
 
 
 @pytest.fixture(scope="module")

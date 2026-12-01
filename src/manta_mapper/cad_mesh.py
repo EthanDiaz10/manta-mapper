@@ -27,7 +27,8 @@ DENSITY_G_CM3 = {  # as printed
     "TPU 95A": 1.21,
     "PETG": 1.27,
 }
-AIRFRAME_PARTS = ("pod_", "nose_cap", "hatch_", "nacelle", "camera_mount", "battery_stop")
+AIRFRAME_PARTS = ("pod_", "nose_cap", "hatch_", "nacelle", "camera_mount", "battery_stop",
+                  "rib_", "battery_tray", "nose_ring")  # M2.7 molded build: the printed internals
 
 
 def _m():
@@ -178,7 +179,7 @@ def part_stats(recipe: Recipe, built: dict, st: CadSettings) -> dict:
         bb = m.bounding_box()
         dims = np.array(bb[3:]) - np.array(bb[:3])
         vol = m.volume() / 1000.0
-        stats[p["name"]] = dict(material=p["material"], count=p["count"], volume_cm3=vol,
+        stats[p["name"]] = dict(material=p["material"], count=p["count"], volume_cm3=vol, area_cm2=m.surface_area() / 100.0,
                                 mass_g=vol * DENSITY_G_CM3.get(p["material"], 1.0), bbox=dims.tolist(),
                                 fits=bool(np.all(np.sort(dims) <= use + 1e-6)),
                                 watertight=bool(m.status().name == "NoError" and m.num_tri() > 0),

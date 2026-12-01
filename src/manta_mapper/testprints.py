@@ -323,7 +323,7 @@ def weigh_rows(lay, part_stats: dict, cstats: dict) -> list[dict]:
 
     from .cad import cad_build_choices
 
-    ch = cad_build_choices()
+    ch = cad_build_choices(lay.st.build)
     REPLACED_WEIGHT_LINES = replaced_weight_lines(ch)
     rows = []
     for name, s in part_stats.items():
@@ -336,7 +336,7 @@ def weigh_rows(lay, part_stats: dict, cstats: dict) -> list[dict]:
     pay = {p.name: (p.lo[0] + p.hi[0]) / 2 for p in lay.payload}
     from .cad import cad_build_choices
 
-    bu = W.build_up(lay.geom, W.default_propulsion(), cad_build_choices())
+    bu = W.build_up(lay.geom, W.default_propulsion(), cad_build_choices(lay.st.build))
     for k, it in enumerate(bu.items):
         if it.name.startswith(REPLACED_WEIGHT_LINES):
             continue
@@ -602,7 +602,7 @@ def generate(out: str | Path, render_path: str | Path | None = None) -> dict:
 
     out = Path(out)
     (out / "stl").mkdir(parents=True, exist_ok=True)
-    lay = cad.layout(load_geometry())
+    lay = cad.layout(load_geometry(), cad.CadSettings(build="printed"))  # M2.4 coupons are of the printed pod
     rec = cad.build_recipe(lay)
     built = cad_mesh.build(rec)
     pstats = cad_mesh.part_stats(rec, built, lay.st)

@@ -23,7 +23,7 @@ def geom():
 
 @pytest.fixture(scope="module")
 def lay(geom):
-    return cad.layout(geom)
+    return cad.layout(geom, cad.CadSettings(build="printed"))
 
 
 @pytest.fixture(scope="module")
@@ -96,12 +96,12 @@ def test_cuts_avoid_the_keepouts(lay):
 
 
 def test_printer_size_drives_the_cuts(geom):
-    huge = cad.layout(geom, replace(cad.CadSettings(), printer_mm=(600, 600, 600)))
+    huge = cad.layout(geom, replace(cad.CadSettings(build="printed"), printer_mm=(600, 600, 600)))
     assert huge.cuts_x == []
     # the ribs, sleeves, strips and nacelle leave no legal cut aft of x ~ 170 mm, so a much smaller
     # printer can't print the rear section: the layout says so instead of cutting through a rib
     with pytest.raises(ValueError, match="no set of chordwise cuts"):
-        cad.layout(geom, replace(cad.CadSettings(), printer_mm=(220, 220, 220)))
+        cad.layout(geom, replace(cad.CadSettings(build="printed"), printer_mm=(220, 220, 220)))
 
 
 def test_spar_line_and_joint_follow_m22(lay):

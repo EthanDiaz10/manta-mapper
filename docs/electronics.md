@@ -18,8 +18,8 @@ Where a maker or the community publishes a STEP model, the Fusion script uses
 it instead. See [STEP models](#step-models).
 
 ```bash
-python -m manta_mapper.cad --json cad/manta_cad.json --stl cad/stl --report docs/cad_report.txt   # recipe incl. electronics
-python -m manta_mapper.electronics --report docs/electronics_report.txt --render docs/img/electronics.png --steps
+python -m manta_mapper.cad --build printed --json cad/manta_cad.json --stl cad/stl --report docs/cad_report.txt   # recipe incl. electronics
+python -m manta_mapper.electronics --build printed --report docs/electronics_report.txt --render docs/img/electronics.png --steps
 ```
 
 Full numbers: [electronics_report.txt](electronics_report.txt). **All 29 checks pass.**
