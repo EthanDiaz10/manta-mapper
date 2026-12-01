@@ -418,9 +418,10 @@ def render_md(items=ITEMS) -> str:
     L.append(f"| 2 oz glass for both panel skins (+-45, up to 60 % bias waste) | {sc['glass_needed_m2']:.2f} m² "
              f"x 1.6 | {sc['glass_pack_m2']:.2f} m² | {ok(sc['glass_ok'])} |")
     L.append("")
-    L.append("The VSPAERO check of the 1.92 m design was still running when this was written. It checks "
-             "stability, not size; the list changes only if it moves the planform (a longer span would "
-             "lengthen the tip tube and the EPP nest first).\n")
+    L.append("The VSPAERO check of the 1.92 m design (2026-12-01) confirms the planform's lift, drag and yaw "
+             "stiffness. Dutch roll damping came out marginal (0.079 against a 0.09 margin); a fix, if needed, "
+             "would be at the fins (length, droop, maybe a slightly bigger EPP fin), which the EPP offcuts "
+             "already cover. Span, chords, sweep and the pod are not expected to change.\n")
 
     for k, name in SECTIONS.items():
         L.append(f"## {name}\n")

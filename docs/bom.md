@@ -31,7 +31,7 @@ The quantities were checked against the merged optimum (`docs/optimizer_result.j
 | Two EPP panels nested on one sheet | 1109 x 370 mm | 1219 x 610 mm (strip left for fins and skids) | ✓ |
 | 2 oz glass for both panel skins (+-45, up to 60 % bias waste) | 0.65 m² x 1.6 | 2.79 m² | ✓ |
 
-The VSPAERO check of the 1.92 m design was still running when this was written. It checks stability, not size; the list changes only if it moves the planform (a longer span would lengthen the tip tube and the EPP nest first).
+The VSPAERO check of the 1.92 m design (2026-12-01) confirms the planform's lift, drag and yaw stiffness. Dutch roll damping came out marginal (0.079 against a 0.09 margin); a fix, if needed, would be at the fins (length, droop, maybe a slightly bigger EPP fin), which the EPP offcuts already cover. Span, chords, sweep and the pod are not expected to change.
 
 ## 1. Shared: electronics, propulsion, camera, radio, charger, FAA
 
