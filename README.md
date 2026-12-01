@@ -67,9 +67,9 @@ pipeline.
 Vacuum bag the panels, mold the pod, assemble and weigh, then fly: glide
 tests, the drag polar, cruise power, stall, pitch doublets and an autonomous
 survey, each compared with the prediction from stages 1 and 2 (plan
-milestones M3.1–M3.6). On hold until the design work is finished; the
-shopping lists are [bom.md](docs/bom.md) and the composite add-on
-[bom_composites.md](docs/bom_composites.md).
+milestones M3.1–M3.6). On hold until the design work is finished. The build starts with a
+cheaper test airframe (printed pod + EPP panels), then the composite one; the
+sectioned bill of materials with every project cost is [bom.md](docs/bom.md).
 
 ## Running it
 
