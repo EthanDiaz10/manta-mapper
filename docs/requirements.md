@@ -93,6 +93,7 @@ pipeline prediction for the as-built aircraft (as-built mass and CG).
 | VAL-7 | Hand-launch speed and climb-out | airspeed + GPS after release | speed ≥ 1.1 Vs; climb gradient within 25 % |
 | VAL-8 | Coverage rate and endurance | log, flight plan | ha/min within 15 %; endurance within 15 % |
 | VAL-9 | Achieved GSD | WebODM report | within 10 % of planned |
+| VAL-10 | Dutch roll mode (yaw doublets, elevons only) | IMU yaw and roll rate | damping ratio ≥ 0.06 (VSPAERO pessimistic); compare with 0.095 (pipeline) |
 | VAL-10 | Map accuracy | tape-measured distances between ≥ 5 ground markers vs map | every distance within 2 × GSD |
 | VAL-11 | Trigger rate | photo count and timestamps | no gaps > 1.5 × planned interval |
 

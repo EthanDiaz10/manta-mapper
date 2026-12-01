@@ -1,5 +1,21 @@
 # VSPAERO check of the optimizer finalists (milestone M1.7)
 
+## Update 2: the composite re-run optimum (1.92 m, M1.6b), checked in VSPAERO
+
+The M1.6b top 3 (F1 1.916 m, F2 1.935 m, F3 1.936 m) were run in VSPAERO VLM
+on the laptop (2026-12-01, OpenVSP 3.57.1, panel runs skipped), the same way
+as below.
+
+| Question | Answer |
+|---|---|
+| Lift and drag? | **Agree.** CL_alpha -2.5 to -2.9 %, cruise CD +8.0 to +8.9 % (PIPE-4 passes) |
+| Neutral point? | 2.6 to 2.9 % MAC forward (7 mm), **inside** the 3 % limit this time. Static margin at the planned CG is about 5 % on VSPAERO's NP: still positive, at the bottom of the 5 to 10 % band, so first flights go at the forward end of the CG band |
+| Yaw stability? | **Better than the pipeline says:** Cn_beta 0.0046 (AeroSandbox 0.0028), the same as the 1.84 m design. Dihedral effect Cl_beta -0.033 vs -0.027 |
+| Dutch roll damping? | **Marginal.** Pipeline 0.095 to 0.101. F2, whose VSPAERO run is clean, gets 0.079 with VSPAERO's own derivatives. Keeping AeroSandbox's yaw-rate terms (the pessimistic row) gives 0.062 to 0.072 on all three, against the 1.84 m design's 0.069. That means a lightly damped wobble, not an instability |
+| VSPAERO stab files | F1's (and more mildly F3's) stability-derivative run is unreliable: every perturbed case sits at the same offset from the base solve, so the rate derivatives come out wrong (F1 Cm_q +0.86, Cl_p half the expected value). It reproduces exactly on a re-run. Its 0.450 Dutch roll value is discarded. Its sideslip terms come from separate ±4° runs and its NP from the alpha sweep, so both still stand |
+| Can the geometry buy damping back? | Only with fin droop. On the 1.92 m F1: 110 mm fins 0.097, 2° more sweep no gain, fins drooped 15° 0.125, but that brings back the tip clearance and spiral problems M1.6b removed |
+| Decision (Ethan, 2026-12-01) | **Keep the 1.92 m design** and measure the real damping with rudderless yaw doublets on the first flights (VAL-10) |
+
 ## Update: the re-run optimum (1.84 m), checked in VSPAERO
 
 After the rate-derivative fix and the span bound raise, the optimizer moved to
