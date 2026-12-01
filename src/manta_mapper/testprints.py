@@ -287,7 +287,7 @@ def check_rows(st: CadSettings) -> list[dict]:
         r("P-KERF", "3 coupons", "EPP test cut", "hot-wire kerf (template assumes 1.0 mm)",
           "cut a 50 mm block between templates; kerf = template width - foam width", "range", st.hotwire_kerf_mm, 0.6, 1.4, "mm"),
         r("T-FIN", "4 tests", "fin on scrap EPP", "fin tape release force (2 pegs + tape as planned)",
-          "luggage scale at the fin tip, pull sideways, peak", "range", 30, 10, 40, "N"),
+          "luggage scale at the fin tip, pull sideways, peak", "range", 20, 10, 24, "N"),
         r("T-MAG", "4 tests", "C2 + EPP root scrap", "panel magnet pull-off along the spar", "luggage scale, peak",
           "range", 30, 19, 50, "N"),
         r("C2-E", "4 tests", "C2_root_face_R", "sleeve offcut bonded in the root rib boss (24 h cure) holds a push-out load",
@@ -319,18 +319,24 @@ def weigh_rows(lay, part_stats: dict, cstats: dict) -> list[dict]:
     """Every line of the build: printed parts from the CAD volumes, the rest from weights.py.
     ``target_g`` is the CAD / paper mass, ``budget_g`` what the 1295 g as-built estimate allows."""
     from . import weights as W
-    from .cad import REPLACED_WEIGHT_LINES
+    from .cad import counts_as_printed, replaced_weight_lines
 
+    from .cad import cad_build_choices
+
+    ch = cad_build_choices()
+    REPLACED_WEIGHT_LINES = replaced_weight_lines(ch)
     rows = []
     for name, s in part_stats.items():
-        if not s.get("airframe"):
+        if not s.get("airframe") or not counts_as_printed(name, ch):
             continue
         n = s["count"]
         rows.append(dict(id=name, kind="printed", item=name, material=s["material"], count=n,
                          target_g=round(s["mass_g"] * n, 1), budget_g=round(s["mass_g"] * n * (1 + GROWTH_PRINTED), 1),
                          x_mm=round(s["centroid"][0], 1), volume_cm3=round(s["volume_cm3"] * n, 2), measured_g="", notes=""))
     pay = {p.name: (p.lo[0] + p.hi[0]) / 2 for p in lay.payload}
-    bu = W.build_up(lay.geom, W.default_propulsion())
+    from .cad import cad_build_choices
+
+    bu = W.build_up(lay.geom, W.default_propulsion(), cad_build_choices())
     for k, it in enumerate(bu.items):
         if it.name.startswith(REPLACED_WEIGHT_LINES):
             continue
@@ -476,7 +482,7 @@ def _range_advice(i: str, v, lo, hi) -> str:
         "C2-D": "warped root face: chamber hotter, brim, slower cooling",
         "C2-E": "bond slipped: sand and degrease both faces, thicker epoxy, more boss length",
         "P-KERF": f"set hotwire_kerf_mm = {v} and regenerate the templates",
-        "T-FIN": "fin falls off too easily: more tape" if low else "tape too strong for the spar (sized for 30 N): less tape",
+        "T-FIN": "fin falls off too easily: more tape" if low else "tape too strong for the glass skin (M2.6: 20 N breakaway): less tape",
         "T-MAG": "catch weak: magnets closer to flush" if low else "catch strong: a layer of tape over the magnets, or smaller magnets",
         "T-CG": "nose heavy: slide the battery aft" if low else "tail heavy: slide the battery forward",
     }.get(i, "out of range")

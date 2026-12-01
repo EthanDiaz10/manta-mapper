@@ -760,9 +760,15 @@ def printed_masses(R: Recipe, lay: Layout) -> list[tuple[float, float]] | None:
     except ImportError:  # pragma: no cover
         return None
     stats = cad_mesh.part_stats(R, built, lay.st)
+    from . import weights as W
+    from .cad import counts_as_printed
+
+    from .cad import cad_build_choices
+
+    ch = cad_build_choices()
     out = []
     for name, st_ in stats.items():
-        if not st_["airframe"]:
+        if not st_["airframe"] or not counts_as_printed(name, ch):
             continue
         x = st_["centroid"][0]
         if name == "battery_stop":  # modelled at the origin; they sit at the ends of the pack
@@ -775,9 +781,12 @@ def cg_check(lay: Layout, placed: list[Placed], routes: list[Route], printed=Non
     """Aircraft CG with the datasheet masses at the CAD positions and, given ``printed``, the printed parts'
     CAD masses in place of the weights.py lines they replace (everything else as built from weights.py)."""
     from . import weights as W
-    from .cad import REPLACED_WEIGHT_LINES
+    from .cad import replaced_weight_lines
 
-    bu = W.build_up(lay.geom, W.default_propulsion())
+    from .cad import cad_build_choices
+
+    bu = W.build_up(lay.geom, W.default_propulsion(), cad_build_choices())
+    REPLACED_WEIGHT_LINES = replaced_weight_lines(bu.choices)
     rows = []  # (mass g, x mm, label, replaced?)
     used = set()
     for p in placed:

@@ -1,9 +1,9 @@
 # Manta Mapper
 
 A tailless blended-wing-body (BWB) flying-wing UAV for autonomous aerial
-mapping, designed by an automated concept-design pipeline, checked with CFD,
-drawn by script in Fusion 360, 3D printed, flown, and then compared against
-its own predictions.
+mapping. An automated pipeline designs it from the mission requirements, the
+airframe is designed as a fiberglass composite structure, and then it is
+built, flown and compared against its own predictions.
 
 **Mission:** map 25 ha (stretch: 50 ha) per flight at 3 cm/px with a Raspberry
 Pi Zero 2 W + Camera Module 3, land with 30 % battery left, hand launch, belly
@@ -12,57 +12,66 @@ orthomosaic, elevation model and 3D model.
 
 ![Manta Mapper in Fusion 360](docs/img/fusion/m23_hero.png)
 
-## How the design is made
+The project is told in three stages. See [docs/requirements.md](docs/requirements.md)
+for the numbered requirements and validation targets and
+[docs/plan.md](docs/plan.md) for every milestone.
+
+## Stage 1: Concept design and analysis
+
+An automated pipeline sizes the aircraft from the mission, then each result is
+checked one step up a fidelity ladder.
 
 ```
-mission requirements ─▶ constraint analysis ─▶ parametric BWB geometry
-                                                    │
-     ┌──────────────── design-to-cost optimizer ◀───┤
+mission requirements ─▶ constraint analysis ─▶ airfoils ─▶ parametric BWB geometry
+                                                                │
+     ┌──────────────────── design-to-cost optimizer ◀──────────┤
      │   aero (NeuralFoil ▶ AeroSandbox VLM), weights, propulsion, stability
      ▼
- VSPAERO on top 2–3 ─▶ CFD on the final design ─▶ Fusion 360 CAD by script
-                                                    │
-                     print pod, hot-wire panels  ◀──┘ ─▶ fly ─▶ predicted vs measured
+ VSPAERO panel/VLM check ─▶ OpenFOAM CFD ─▶ load cases and spar sizing
 ```
 
-See [docs/requirements.md](docs/requirements.md) for the numbered requirements
-and validation targets, and [docs/plan.md](docs/plan.md) for phases and
-milestones.
+| Step | What it found | Doc |
+|---|---|---|
+| Requirements and constraints (M1.1) | survey geometry for 3 cm/px, wing and power loading design point | [requirements.md](docs/requirements.md) |
+| Airfoils (M1.2) | S5010 outer panels, MH 78 centre body, chosen at the real Reynolds numbers | [airfoils.md](docs/airfoils.md) |
+| Geometry (M1.3) | 14-variable parametric BWB: pod, swept panels, drooped tip fins | [geometry.md](docs/geometry.md) |
+| Aero and stability (M1.4) | neutral point, CG band 261–275 mm, stall starts inboard, camera tilt | [aero_stability.md](docs/aero_stability.md) |
+| Weights and propulsion (M1.5) | every part weighed and placed; X2216 + 10x6 + 3S1P P45B | [weights_propulsion.md](docs/weights_propulsion.md) |
+| Optimizer (M1.6) | 1.84 m span, AR 8.0; fixes the baseline's weak Dutch roll | [optimizer.md](docs/optimizer.md) |
+| VSPAERO (M1.7) | found and fixed a rate-derivative bug; neutral point cross-check | [vspaero.md](docs/vspaero.md) |
+| CFD (M2.1) | OpenFOAM k-ω SST settles the neutral point; the CG band holds | [cfd.md](docs/cfd.md) |
+| Structure (M2.2) | gusts and fin tip strikes, not 4 g, size a telescoping carbon spar | [structures.md](docs/structures.md) |
 
-## Status
+![Constraint diagram](docs/img/constraint_diagram.png)
 
-Phase 1: requirements and constraint analysis (M1.1), airfoil selection
-(M1.2), the parametric geometry (M1.3), the aero and stability analysis
-(M1.4), the weights and propulsion (M1.5) and the design-to-cost optimizer (M1.6) are working. The airfoils are S5010
-on the outer panels and MH 78 on the centre body; [docs/airfoils.md](docs/airfoils.md)
-explains why. [docs/geometry.md](docs/geometry.md) explains every shape
-parameter and the baseline: 1.53 m span, 0.40 m² wing, 5° washout.
-[docs/aero_stability.md](docs/aero_stability.md) covers aerodynamics and
-stability (M1.4): neutral point, CG range, trim, drag, where the stall starts,
-flight modes and the camera tilt.
-[docs/weights_propulsion.md](docs/weights_propulsion.md) covers weights and
-propulsion (M1.5): what every part weighs and where it goes, the motor, prop
-and battery, and whether the 25 ha and 50 ha flights make it home with 30 %.
-[docs/optimizer.md](docs/optimizer.md) covers the design-to-cost optimizer
-(M1.6): ten shape variables, 24 constraints, and an optimum that fixes the
-baseline's one weak spot (Dutch roll damping) with margin, 32 g lighter.
-[docs/cfd.md](docs/cfd.md) covers the RANS CFD check (M2.1): OpenFOAM on the
-real thick shape, which settles the neutral point and brackets cruise drag.
-[docs/structures.md](docs/structures.md) covers the spar and the panel joint
-(M2.2): load cases from gusts, hand launch, catapult, belly landings and fin
-tip strikes, and a telescoping carbon spar sized from off-the-shelf tubes.
-[docs/cad.md](docs/cad.md) covers the scripted CAD (M2.3): the pod split into four
-half-sections that fit the 300 mm printer, the spar sleeve mounts, hatches,
-battery tray, camera, motor nacelle and twin skid rails, automatic payload
-packing, EPP hot-wire templates, and a Fusion 360 script that builds it all
-from one recipe.
-[docs/electronics.md](docs/electronics.md) covers the detailed electronics (M2.5):
-every bought part modelled from its datasheet (or a STEP file you drop in), the
-wiring routed and checked, the elevons cut free with horns and pushrods, and the
-CG with real masses.
-[docs/test_prints.md](docs/test_prints.md) is the test-print plan (M2.4): coupons
-cut from the real pod parts, fit gauges, slicer settings per material, pass/fail
-checks and a weigh-in log that a script judges against the mass budget.
+## Stage 2: Composite design
+
+The airframe is fiberglass over foam: XPS wing panels with a vacuum-bagged
+±45° glass skin, a pod molded in printed molds with a sandwich belly, and the
+carbon spar from stage 1. The CAD, molds and ply book come out of the same
+pipeline.
+
+| Step | What it found | Doc |
+|---|---|---|
+| Composite skins (M2.6) | laminate theory, face wrinkling sets the core (XPS 250) and a 20 N fin breakaway; elevon reversal 45 → 123 m/s; sandwich pod belly | [composites.md](docs/composites.md) |
+| Scripted CAD (M2.3) | Fusion 360 script and mesh build from one recipe; parts split for the 300 mm printer | [cad.md](docs/cad.md) |
+| Detailed electronics (M2.5) | every bought part from its datasheet, wiring routed, CG with real masses | [electronics.md](docs/electronics.md) |
+| Test prints and coupons (M2.4) | fit gauges, pod slices, weigh-in log checked by script | [test_prints.md](docs/test_prints.md) |
+| Molded pod CAD and molds (M2.7) | next: OML surfaces, parting lines, mold tiles, battery tray forward | |
+| Ply book, shell FEA, sandwich coupon (M2.8–M2.10) | planned | [plan.md](docs/plan.md) |
+
+![Skin strain against face wrinkling](docs/img/composites_strain.png)
+
+## Stage 3: Manufacture and flight
+
+Vacuum bag the panels, mold the pod, assemble and weigh, then fly: glide
+tests, the drag polar, cruise power, stall, pitch doublets and an autonomous
+survey, each compared with the prediction from stages 1 and 2 (plan
+milestones M3.1–M3.6). On hold until the design work is finished; the
+shopping lists are [bom.md](docs/bom.md) and the composite add-on
+[bom_composites.md](docs/bom_composites.md).
+
+## Running it
 
 ```bash
 pip install -e ".[dev]"
@@ -73,6 +82,7 @@ python -m manta_mapper.stability config/mission.toml --plots docs/img --report d
 python -m manta_mapper.weights config/mission.toml --plots docs/img --report docs/weights_report.txt
 python -m manta_mapper.optimize config/mission.toml --report docs/optimizer_report.txt --json docs/optimizer_result.json --plots docs/img
 python -m manta_mapper.structures config/mission.toml --report docs/structures_report.txt --json docs/structures_result.json --plots docs/img
+python -m manta_mapper.composites config/mission.toml --report docs/composites_report.txt --json docs/composites_result.json --plots docs/img
 python -m manta_mapper.cad --json cad/manta_cad.json --dxf cad/templates --stl cad/stl --render docs/img/cad_parts.png --report docs/cad_report.txt --plots docs/img
 pytest
 ```
@@ -81,8 +91,6 @@ The report gives the survey geometry (altitude for 3 cm/px, photo footprint,
 trigger interval, flight-line length), the constraint-chart design point
 (wing loading and power loading), and a first-cut size for a guessed take-off
 mass.
-
-![Constraint diagram](docs/img/constraint_diagram.png)
 
 ![Baseline geometry](docs/img/geometry_views.png)
 
@@ -104,6 +112,7 @@ src/manta_mapper/
   weights.py            weight build-up, CG placement, inertia, M1.5 report (M1.5)
   optimize.py           design-to-cost optimizer: screen + COBYLA, coarse/full VLM (M1.6)
   structures.py         load cases, telescoping spar sizing, sleeve and carry-through (M2.2)
+  composites.py         laminate theory, skin wrinkling, panel torsion, pod sandwich belly (M2.6)
   cad.py                scripted CAD: print split, sleeve mounts, hatches, tray, packing, checks, recipe (M2.3)
   cad_mesh.py           builds the CAD recipe as meshes (manifold3d): STLs, masses, fit checks (M2.3)
   cad_templates.py      DXF hot-wire templates for the EPP panels, fins and skid (M2.3)

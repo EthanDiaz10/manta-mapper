@@ -109,6 +109,6 @@ def test_weights_use_the_m22_spar(geom):
     assert any(n.startswith("Spar carry-through") for n in names)
     assert 0.0 < new.mass_kg() - old.mass_kg() < 0.06
     assert not new.fit_problems
-    # legacy path keeps the M1.5 numbers for the baseline
-    b = W.build_up(BWBGeometry(), W.default_propulsion(), W.BuildChoices(spar_layout=None))
+    # legacy path keeps the M1.5 numbers for the baseline (M1.5 build: EPP under film, printed pod)
+    b = W.build_up(BWBGeometry(), W.default_propulsion(), W.BuildChoices(spar_layout=None, **W.FOAM_PRINTED))
     assert b.mass_kg() == pytest.approx(1.195, abs=0.005)

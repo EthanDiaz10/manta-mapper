@@ -1,9 +1,17 @@
 # Manta Mapper plan
 
-Four phases. Each ends with something that runs or flies, so progress is
-visible and mistakes surface early.
+Three stages, the way the project is told in the README and the portfolio:
+the concept is designed and analysed by an automated pipeline, the airframe
+is designed as a composite structure, then it is built and flown and every
+prediction is checked. Each milestone ends with something that runs, builds
+or flies, so mistakes surface early. Milestone numbers are historical (M2.x
+started as "CFD and generated CAD"), so a stage can hold M1, M2 and M3 numbers.
 
-## Phase 1: concept-design pipeline (through VSPAERO)
+## Stage 1: concept design and analysis
+
+The pipeline from mission to a sized, checked aircraft, and the fidelity
+ladder: NeuralFoil and VLM inside the optimizer, then VSPAERO, CFD and the
+structure on the final design.
 
 | Milestone | Done when |
 |---|---|
@@ -14,29 +22,38 @@ visible and mistakes surface early.
 | M1.5 Weights + propulsion | 1.20 kg as built (EPP panels, LW-ASA pod), CG on 261 mm with no ballast, real inertia; X2216 1100KV + 10x6 folding + 3S1P P45B; 25 ha lands with ≥ 51 %, 50 ha with ≥ 33 % except at 1.5 kg and L/D 10; ~$470 ([weights_propulsion.md](weights_propulsion.md)) (done) |
 | M1.6 Optimizer | design-to-cost optimizer returns a feasible lowest-cost/lightest design. Re-run after the M1.7 rate fix, span bound raised to 2.4 m: 1.84 m span, AR 8.0, 1182 g as built, $470, Dutch roll 0.093, stall 8.71 m/s ([optimizer.md](optimizer.md)) (done) |
 | M1.7 VSPAERO check | top 3 designs run in VSPAERO 3.57 (VLM; panel mesh broken). Lift and drag agree, neutral point 3 % MAC forward (borderline PIPE-4). Found and fixed a rate-derivative bug: Dutch roll is really ~0.07, below the 0.09 margin. Re-checked on the 1.84 m re-run optimum: Dutch roll 0.11 with VSPAERO derivatives (0.07 pessimistic), NP still 3 % MAC forward, so CG band moves 8 mm forward ([vspaero.md](vspaero.md)) (done) |
+| M2.1 CFD | final design run in OpenFOAM (or ANSYS Student) at cruise and near stall; compared with VSPAERO. OpenFOAM v2406, k-ω SST, 0° to 14°: NP 279 mm (34.8 % MAC), between AeroSandbox and VSPAERO, so the M1.4 CG band holds; cruise CD 0.028 fully turbulent (upper bound); fin junction clean; stall starts inboard as predicted, CL_max not resolvable by SST at this Re ([cfd.md](cfd.md)) (done) |
+| M2.2 Structure | spar sized for AC-10 and AC-13: telescoping pultruded 12x10 > 10x8 > 8x6 tubes in a 14x12 roll-wrapped sleeve, carbon strip carry-through; set by fin tip strikes and gusts (+5.7 g), not the 4 g manoeuvre; +32 g, +$27 ([structures.md](structures.md)) (done, analytic; joint FEA replaced by the M2.4 pull test and the AC-10 wingtip load test) |
 
-## Phase 2: CFD and generated CAD
+## Stage 2: composite design
+
+The airframe as a fiberglass composite structure: laminate sizing, surfaces
+and scripted CAD, molds, ply book, FEA of the skins and coupons that check
+the numbers before anything is built.
 
 | Milestone | Done when |
 |---|---|
-| M2.1 CFD | final design run in OpenFOAM (or ANSYS Student) at cruise and near stall; compared with VSPAERO. OpenFOAM v2406, k-ω SST, 0° to 14°: NP 279 mm (34.8 % MAC), between AeroSandbox and VSPAERO, so the M1.4 CG band holds; cruise CD 0.028 fully turbulent (upper bound); fin junction clean; stall starts inboard as predicted, CL_max not resolvable by SST at this Re ([cfd.md](cfd.md)) (done) |
-| M2.2 Structure | spar sized for AC-10 and AC-13: telescoping pultruded 12x10 > 10x8 > 8x6 tubes in a 14x12 roll-wrapped sleeve, carbon strip carry-through; set by fin tip strikes and gusts (+5.7 g), not the 4 g manoeuvre; +32 g, +$27 ([structures.md](structures.md)) (done, analytic; joint FEA replaced by the M2.4 pull test and the AC-10 wingtip load test) |
+| M2.6 Composite skins | laminate theory for the skins; face wrinkling sets the core (XPS 250) and a 20 N fin breakaway; elevon reversal 45 → 123 m/s; sandwich pod belly; weights.py defaults to the composite build (1185 g model, battery 53 mm further forward) ([composites.md](composites.md)) (done) |
 | M2.3 Scripted CAD | Fusion 360 Python script builds the printable sections from the pipeline output. The layout, cut search, payload packing and checks are in `cad.py`; one recipe drives the Fusion script and a manifold3d mesh build. Four LW-ASA half-sections + TPU nose fit the K2 Pro with 22 mm spare; 23 of 23 checks pass; printed parts +67 g on M1.5 ([cad.md](cad.md)) (Fusion script ran first time on the laptop, 2026-11-28) |
 | M2.5 Detailed electronics | every bought part modelled from its datasheet (STEP files swap in when present), wiring routed, elevons cut free with horns and pushrods; 29 of 29 checks pass. Found: camera lens 10.5 mm (mount +5 mm), servos must lie on their side, 200 mm camera cable and motor-lead extension needed, M2.3 CG bookkeeping bug (pack is 2.4 mm forward of nominal, not 15 mm aft) ([electronics.md](electronics.md)) (done; Fusion run pending) |
 | M2.4 Test prints | calibration box, fit gauge, joint-gap ladder and five slices of the real pod parts generated from the CAD recipe; slicer settings per material; 35 pass/fail checks and a weigh-in log that `testprints check` judges against the budget (mass, foamed density, battery position for the CG) ([test_prints.md](test_prints.md)) (plan ready; printing next) |
+| M2.7 Molded pod CAD and molds | CAD regenerated for the molded pod (battery tray forward for the composite CG, camera clear of the pack, hatch cut lines, bonded internals); OML surfaces with curvature checks; mold tiles with parting line, flanges, draft and registration keys, split for the 300 mm printer; Fusion script builds them |
+| M2.8 Ply book | flat patterns for every ply (orientation, overlaps, drop-offs, areal mass) generated from the surfaces; doubles as the layup instructions |
+| M2.9 Shell FEA | layered-shell FEA of a panel and the pod (Ansys Student with ACP, or CalculiX) agrees with M2.6, in particular wrinkling and shear lag at the root and at the spar tube steps |
+| M2.10 Sandwich coupon | glass on XPS 250 in four-point bend measures the wrinkling strain; first panel weighed against the ply book |
 
-## Phase 3: build, fly, validate
+## Stage 3: manufacture and flight
 
 | Milestone | Done when |
 |---|---|
-| M3.1 Build | pod printed, panels hot-wired and laminated, assembled; mass and CG measured (VAL-4) |
+| M3.1 Build | panels hot-wired from XPS 250 and vacuum bagged with the ply book; pod laid up in the M2.7 molds; assembled; mass and CG measured (VAL-4) |
 | M3.2 Bench tests | camera trigger at ≥ 1 Hz for 40 min (CAM-1) and distance triggering (CAM-1b); failsafes (REG-5); Remote ID |
 | M3.3 Glide test | manual hand-launched glide, trim and CG confirmed |
 | M3.4 Manual flights | stall, glides for the drag polar, cruise power, pitch doublets (VAL-1 to VAL-7) |
 | M3.5 Autonomous survey | 25 ha survey in AUTO, WebODM products (MIS-1, MIS-6) |
 | M3.6 Correlation report | predicted vs measured for every VAL target, with what was learned |
 
-## Phase 4: stretch
+## Stretch goals
 
 - Bungee catapult (design, build, launch-load check)
 - 50 ha in one flight
