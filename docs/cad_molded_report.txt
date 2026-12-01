@@ -113,4 +113,4 @@ Tip fins: pegged (2 x 3 mm) and taped; fin root trimmed 2.3 deg to meet the pane
   weights.py had 198 g for these (pod shell + frames, nose cap, motor plate, camera mount): +99 g. Aircraft as built ~1308 g with the 20 % structure allowance.
   CG with every CAD mass (glass, printed parts, datasheet electronics at their CAD positions): 261.5 mm with the pack at its nominal 145 mm slot (target 261); the whole +-20 mm tray travel is left for the build
 
-Recipe: 639 solids, 74 parts (26 printed)
+Recipe: 633 solids, 74 parts (26 printed)

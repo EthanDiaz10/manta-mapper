@@ -913,7 +913,8 @@ def add_to_recipe(R: Recipe, lay: Layout, placed: list[Placed], routes: list[Rou
                 items.append(R.box(f"{nm}_{i}", lo - half, hi + half + (np.eye(3)[ax] * 1e-3)))
         else:
             rad = WIRE[r.kind][0]
-            for i, (a, b) in enumerate(zip(r.pts, r.pts[1:])):
+            pts = _merge_kinks(r.pts) if lay.st.build == "molded" else r.pts  # printed (v2) stays frozen
+            for i, (a, b) in enumerate(zip(pts, pts[1:])):
                 if np.linalg.norm(b - a) < 1e-6:
                     continue
                 items.append(R.cyl(f"{nm}_{i}", a, b, rad))
@@ -922,6 +923,24 @@ def add_to_recipe(R: Recipe, lay: Layout, placed: list[Placed], routes: list[Rou
                                        a + (b - a) / np.linalg.norm(b - a) * rad, rad))
         R.part(nm, R.union(nm, items), f"wire: {r.kind}", printed=False, note=r.note or f"{r.length:.0f} mm")
         R.parts[-1].update(group="wiring", colour=colours.get(r.kind, "#888888"))
+
+
+def _merge_kinks(pts: list[np.ndarray], tol_mm: float = 0.3) -> list[np.ndarray]:
+    """Drop route corners that bend the wire by almost nothing (within ``tol_mm`` of the straight line).
+
+    Two wire cylinders meeting at a fraction of a degree overlap along a sliver Fusion's kernel can't
+    union (ASM_INCONS_GRAPH_VERTEX). The wire moves by less than ``tol_mm``, well inside the clearance
+    checks' 0.5 mm margin."""
+    out = [pts[0]]
+    for p, q in zip(pts[1:-1], pts[2:]):
+        a = out[-1]
+        ab = q - a
+        L = np.linalg.norm(ab)
+        if L > 1e-9 and np.linalg.norm(np.cross(p - a, ab)) / L < tol_mm and 0 < np.dot(p - a, ab) < L * L:
+            continue
+        out.append(p)
+    out.append(pts[-1])
+    return out
 
 
 def build(lay: Layout, R: Recipe | None = None) -> Electronics:

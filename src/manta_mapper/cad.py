@@ -240,10 +240,29 @@ def offset_loop(P: np.ndarray, d: float) -> np.ndarray:
     return P + d * nv / cos[:, None]
 
 
-def _resample_halves(P: np.ndarray, n: int, gap_min: float) -> np.ndarray:
-    """Split an (offset) airfoil loop into its halves, trim the trailing edge where
-    the halves come closer than ``gap_min``, and resample both on a cosine grid."""
-    m = (len(P) + 1) // 2
+def _drop_folds(Q: np.ndarray, P: np.ndarray, d: float) -> tuple[np.ndarray, int | None]:
+    """Drop the points of the offset loop ``Q`` that sit closer than ``d`` to the original loop ``P``.
+
+    Where the leading-edge radius is smaller than the offset, a plain normal offset folds back on itself
+    (a swallowtail). The polyline survives that, but the fitted spline a CAD loft puts through it kinks and
+    the loft self-intersects. Returns the cleaned loop and the index of its leading edge (leftmost point),
+    or ``(Q, None)`` when nothing folds, so loops that never fold come out exactly as before."""
+    a, b = P, np.roll(P, -1, 0)
+    ab = b - a
+    t = np.clip(np.einsum("ijk,jk->ij", Q[:, None, :] - a[None], ab) / np.maximum(np.sum(ab * ab, 1), 1e-12), 0, 1)
+    dist = np.linalg.norm(Q[:, None, :] - (a[None] + t[..., None] * ab[None]), axis=2).min(axis=1)
+    front = Q[:, 0] < P[:, 0].min() + 0.25 * np.ptp(P[:, 0])  # the trailing edge is trimmed by _resample_halves
+    keep = (dist >= d * (1 - 1e-3)) | ~front
+    if keep.all():
+        return Q, None
+    Q = Q[keep]
+    return Q, int(np.argmin(Q[:, 0]))
+
+
+def _resample_halves(P: np.ndarray, n: int, gap_min: float, le: int | None = None) -> np.ndarray:
+    """Split an (offset) airfoil loop into its halves at ``le`` (default: the middle point), trim the
+    trailing edge where the halves come closer than ``gap_min``, and resample both on a cosine grid."""
+    m = (len(P) + 1) // 2 if le is None else le + 1
     up = P[:m][::-1]  # LE -> TE
     lo = P[m - 1:]
     x_le = float(min(up[0, 0], lo[0, 0]))
@@ -332,7 +351,10 @@ class PodShape:
         t = 0.5 * self.st.te_thickness_mm * self.xc
         P = _loop(x, zu * s.chord + t, x, zl * s.chord - t)
         if inset_mm > 0:
-            P = _resample_halves(offset_loop(P, inset_mm), self.st.n_airfoil, self.st.min_cavity_gap_mm)
+            Q, le = offset_loop(P, inset_mm), None
+            if self.molded:  # the printed pod (v2) stays frozen as Ethan ran it in Fusion
+                Q, le = _drop_folds(Q, P, inset_mm)
+            P = _resample_halves(Q, self.st.n_airfoil, self.st.min_cavity_gap_mm, le)
         return P
 
     def loop3d(self, y_mm: float, inset_mm: float = 0.0) -> np.ndarray:
