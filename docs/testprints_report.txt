@@ -43,20 +43,20 @@
 
 == Mass ==
 LW-ASA density: no coupon weighed yet, using 0.70 g/cm3
-Printed airframe parts: 344 g measured/forecast vs 344 g from the CAD
+Printed airframe parts: 351 g measured/forecast vs 351 g from the CAD
   part                 CAD g forecast measured   diff
-  pod_front_L           31.7     31.7                
-  pod_front_R           32.7     32.7                
-  pod_rear_L            90.4     90.4                
-  pod_rear_R            90.7     90.7                
-  nose_cap              20.0     20.0                
-  hatch_front_lid        8.6      8.6                
-  hatch_rear_lid         7.1      7.1                
+  pod_front_L           34.9     34.9                
+  pod_front_R           36.1     36.1                
+  pod_rear_L            88.1     88.1                
+  pod_rear_R            88.4     88.4                
+  nose_cap              21.3     21.3                
+  hatch_front_lid        9.2      9.2                
+  hatch_rear_lid         6.5      6.5                
   nacelle               35.4     35.4                
-  camera_mount           7.2      7.2                
+  camera_mount          10.7     10.7                
   battery_stop          20.5     20.5                
 Lines weighed: 0 of 35 (the rest count at their as-built budget)
-Aircraft estimate: 1296 g
+Aircraft estimate: 1303 g
   green <= 1275 g (optimizer cap), amber <= 1425 g (95 % of the 1500 g design mass), red above: [AMBER]
-Battery centre for CG 261 mm: x = 221 mm; tray stops reach 191-231 mm [OK]
+Battery centre for CG 261 mm: x = 203 mm; tray stops reach 191-231 mm [OK]
   Levers (docs/cad.md): 0.6 mm skin on the front sections, lightening holes in the root ribs, LW-ASA nacelle cone with a solid firewall, a lower print flow

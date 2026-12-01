@@ -107,13 +107,13 @@ def test_printer_size_drives_the_cuts(geom):
 def test_spar_line_and_joint_follow_m22(lay):
     # the sleeve's inner end (spar end) lands where structures.py put the carry-through
     c = lay.inner_rib["centre"]
-    assert c[0] == pytest.approx(205, abs=3)
-    assert c[1] == pytest.approx(74, abs=2)
+    assert c[0] == pytest.approx(216, abs=3)  # 205 on the M1.7 1.84 m wing
+    assert c[1] == pytest.approx(82, abs=2)  # 74 on the M1.7 wing
     assert lay.strip["x"] == pytest.approx(c[0])
     assert lay.strip["half"] - c[1] >= lay.st.strip_bond_mm - 1e-6 or lay.strip["half"] == pytest.approx(
         lay.pod.root_y - lay.st.end_plate_mm - 1)
     sweep = math.degrees(math.atan2(lay.spar_dir[0], lay.spar_dir[1]))
-    assert sweep == pytest.approx(13.8, abs=0.3)
+    assert sweep == pytest.approx(14.2, abs=0.3)  # 13.8 on the M1.7 wing
     top, bot, _ = cad.spar_cover(lay)
     assert min(top, bot) >= 2.0
     # spar sits halfway between the skins at the root (not on the chord line)

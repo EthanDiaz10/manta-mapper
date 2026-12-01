@@ -19,19 +19,19 @@ comparison, costs and process steps that led here are in the
 |---|---|
 | **Outer panels** | Hot-wired **XPS 250** cores, **one ply of 2 oz E-glass at ±45°**, vacuum bagged under Mylar. The M2.2 carbon spar stays: the tube carries bending, the skin carries torsion and dings |
 | **Pod** | **Molded** in printed PETG molds: topside 4 oz glass at ±45° + 2 oz at 0/90; belly a **sandwich** of 4 oz glass faces on 3 mm PVC foam; printed LW-ASA ribs, sleeve bosses, battery tray and hatch lips bonded in. Hatches are cut out of the cured shell and become their own lids |
-| **Fins** | Still EPP, pegged and taped, but the tape is set to let go at **20 N** (was 30 N). The M2.4 fin pull test sets it |
-| **Mass** | weights.py model: 1214 g → **1185 g** as built (skin +79 g, molded pod −101 g, XPS core −8 g) |
+| **Fins** | Still EPP, pegged and taped, but the tape is set to let go at **18 N** (30 N in M2.2, 20 N on the 1.84 m wing; 18 N since the M1.6b 1.92 m re-run). The M2.4 fin pull test sets it |
+| **Mass** | weights.py model on the 1.84 m wing: 1214 g → **1185 g** as built (skin +79 g, molded pod −101 g, XPS core −8 g). On the M1.6b 1.92 m wing: 1224 g → 1189 g |
 | **Parts cost** | $498 → **$554** in the aircraft (cloth, cores, epoxy share). Tooling and consumables are in [bom_composites.md](bom_composites.md) |
 
-Checks, all at ultimate (1.5 × limit) with the same robust cap of 0.8 as M2.2:
+Checks on the M1.6b 1.92 m optimum, all at ultimate (1.5 × limit), with the same robust cap of 0.8 as M2.2. The M2.6 numbers were for the 1.84 m wing, where a 20 N breakaway sat exactly at the cap. The longer wing took it to 0.82, so the breakaway is now 18 N:
 
 | Check | Value | Limit |
 |---|---|---|
-| Skin wrinkling, tip strike at the 20 N breakaway | 0.80 of the wrinkling strain | ≤ 0.80 |
-| Skin wrinkling, every flight, launch and landing case | 0.56 (hard landing) | ≤ 0.80 |
-| Skin strain vs design allowable (0.5 %) | 0.65 | ≤ 0.80 |
-| Elevon reversal speed | **123 m/s** (film over EPP: 45) | ≥ 36 m/s |
-| Spar utilisation, skin sharing bending (tip strike kept at 30 N for the spar) | 0.38 (was 0.56) | ≤ 0.80 |
+| Skin wrinkling, tip strike at the 18 N breakaway | 0.74 of the wrinkling strain (1.84 m wing at 20 N: 0.80) | ≤ 0.80 |
+| Skin wrinkling, every flight, launch and landing case | 0.58 (hard landing) | ≤ 0.80 |
+| Skin strain vs design allowable (0.5 %) | 0.60 | ≤ 0.80 |
+| Elevon reversal speed | **113 m/s** (film over EPP: 43) | ≥ 36 m/s |
+| Spar utilisation, skin sharing bending (tip strike kept at 30 N for the spar) | 0.41 | ≤ 0.80 |
 | Pod belly face stress, 27 g hard landing | 0.15 | ≤ 0.80 |
 | Pod belly core shear, 27 g hard landing | 0.14 | ≤ 0.80 |
 
@@ -75,7 +75,7 @@ changes fix it:
 
 1. **XPS 250 instead of EPS or EPP.** XPS also hot-wires cleanly and takes
    epoxy; epoxy barely sticks to EPP.
-2. **A 20 N fin breakaway instead of 30 N.** The fins were already meant to be
+2. **A 20 N fin breakaway instead of 30 N** (18 N on the M1.6b 1.92 m wing). The fins were already meant to be
    the part that lets go. The spar stays sized for 30 N, which becomes its
    margin on the release force.
 

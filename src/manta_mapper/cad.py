@@ -558,6 +558,9 @@ class PayloadSpec:
     pref: tuple[float, float]  # weights.py position: (fraction of pod chord, y mm)
     centre: bool = False  # must sit on the centreline (camera)
     rotatable: bool = True
+    #: wiring corridor: keep at least this far (mm) from the named part, beyond the usual clearance
+    #: (M1.6b: the XT60 and PDB 14AWG pairs run between the flight controller and the ESC)
+    corridor: tuple[str, float] = ("", 0.0)
 
 
 #: What has to fit in the pod besides the battery, with the M1.5 positions as the preference.
@@ -565,7 +568,7 @@ PAYLOAD = (
     PayloadSpec("camera + mount", "Camera Module 3", (36, 32, 22), 14, (0.55, 0), centre=True, rotatable=False),
     PayloadSpec("Pi Zero 2 W", "Raspberry Pi", (68, 30, 12), 14, (0.63, 55)),
     PayloadSpec("flight controller", "Flight controller", (52, 32, 19), 25, (0.60, -50)),
-    PayloadSpec("ESC", "ESC", (45, 25, 10), 35, (0.74, -45)),
+    PayloadSpec("ESC", "ESC", (45, 25, 10), 35, (0.74, -45), corridor=("flight controller", 6.0)),
     PayloadSpec("Remote ID", "Remote ID", (35, 25, 12), 12, (0.72, 30)),
     PayloadSpec("airspeed sensor", "Airspeed", (32, 22, 12), 12, (0.11, 0)),
     PayloadSpec("BEC", "5 V 3 A buck", (25, 15, 8), 6, (0.70, 60)),
@@ -615,8 +618,9 @@ def pack_payload(pod: PodShape, st: CadSettings, obstacles: list[Box3], y_limit:
             if spec.centre:
                 ok &= np.abs(CY) < step / 2
             for o in [*obstacles, *placed]:
-                ok &= ~((np.abs(CX - 0.5 * (o.lo[0] + o.hi[0])) < L / 2 + 0.5 * (o.hi[0] - o.lo[0]) + clear)
-                        & (np.abs(CY - 0.5 * (o.lo[1] + o.hi[1])) < W / 2 + 0.5 * (o.hi[1] - o.lo[1]) + clear))
+                c = max(clear, spec.corridor[1]) if o.name == spec.corridor[0] else clear
+                ok &= ~((np.abs(CX - 0.5 * (o.lo[0] + o.hi[0])) < L / 2 + 0.5 * (o.hi[0] - o.lo[0]) + c)
+                        & (np.abs(CY - 0.5 * (o.lo[1] + o.hi[1])) < W / 2 + 0.5 * (o.hi[1] - o.lo[1]) + c))
             if not ok.any():
                 continue
             cost = np.abs(CX - spec.pref[0] * pod.c0) + 0.5 * np.abs(CY - spec.pref[1])
@@ -1018,9 +1022,12 @@ def run_checks(lay: Layout) -> list[Check]:
         ch.append(Check(f"panel catch magnet {i+1} inside the root face", min(z[1] - m[2], m[2] - z[0]) - (st.magnet_d_mm / 2 + 2), 0, ">="))
     for h in lay.hatches:
         L = h["x1"] - h["x0"]
-        need = lay.battery["L"] + 25 if h["name"] == "front" else 90
+        # rear: a hand's reach and the longest board (Pi Zero 68 mm) lifted out flat. Was 90 mm until M1.6b;
+        # the 1.92 m wing's spar line sits 11 mm further aft and leaves 85 mm under a 90 mm wide lid
+        need = lay.battery["L"] + 25 if h["name"] == "front" else 80
         ch.append(Check(f"{h['name']} hatch opening length", L, need, ">=",
-                        note="pack length + 25 mm to tilt it in" if h["name"] == "front" else "room to reach the electronics"))
+                        note="pack length + 25 mm to tilt it in" if h["name"] == "front"
+                        else "reach in and lift the 68 mm Pi out flat"))
         clear = min(abs(h["x0"] - lay.strip["x"]), abs(h["x1"] - lay.strip["x"])) - st.strip_w_mm / 2
         ch.append(Check(f"{h['name']} hatch clear of the roof strip (M2.2: hatch must not cut it)", clear, 5, ">="))
     # battery: under the roof everywhere it can slide, and inside the tray

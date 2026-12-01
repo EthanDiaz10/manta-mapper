@@ -37,7 +37,7 @@ mission requirements ─▶ constraint analysis ─▶ airfoils ─▶ parametri
 | Geometry (M1.3) | 14-variable parametric BWB: pod, swept panels, drooped tip fins | [geometry.md](docs/geometry.md) |
 | Aero and stability (M1.4) | neutral point, CG band 261–275 mm, stall starts inboard, camera tilt | [aero_stability.md](docs/aero_stability.md) |
 | Weights and propulsion (M1.5) | every part weighed and placed; X2216 + 10x6 + 3S1P P45B | [weights_propulsion.md](docs/weights_propulsion.md) |
-| Optimizer (M1.6) | 1.84 m span, AR 8.0; fixes the baseline's weak Dutch roll | [optimizer.md](docs/optimizer.md) |
+| Optimizer (M1.6, M1.6b) | 1.92 m span, AR 8.6, re-run for the glass build; fixes the baseline's weak Dutch roll; raising the fins for tip clearance costs too much damping | [optimizer.md](docs/optimizer.md) |
 | VSPAERO (M1.7) | found and fixed a rate-derivative bug; neutral point cross-check | [vspaero.md](docs/vspaero.md) |
 | CFD (M2.1) | OpenFOAM k-ω SST settles the neutral point; the CG band holds | [cfd.md](docs/cfd.md) |
 | Structure (M2.2) | gusts and fin tip strikes, not 4 g, size a telescoping carbon spar | [structures.md](docs/structures.md) |
@@ -53,7 +53,7 @@ pipeline.
 
 | Step | What it found | Doc |
 |---|---|---|
-| Composite skins (M2.6) | laminate theory, face wrinkling sets the core (XPS 250) and a 20 N fin breakaway; elevon reversal 45 → 123 m/s; sandwich pod belly | [composites.md](docs/composites.md) |
+| Composite skins (M2.6) | laminate theory, face wrinkling sets the core (XPS 250) and an 18 N fin breakaway; elevon reversal 43 → 113 m/s; sandwich pod belly | [composites.md](docs/composites.md) |
 | Scripted CAD (M2.3) | Fusion 360 script and mesh build from one recipe; parts split for the 300 mm printer | [cad.md](docs/cad.md) |
 | Detailed electronics (M2.5) | every bought part from its datasheet, wiring routed, CG with real masses | [electronics.md](docs/electronics.md) |
 | Test prints and coupons (M2.4) | fit gauges, pod slices, weigh-in log checked by script | [test_prints.md](docs/test_prints.md) |

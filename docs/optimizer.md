@@ -1,6 +1,48 @@
 # Design-to-cost optimizer (milestone M1.6)
 
-> **Re-run after M1.7 (2026-11-28).** The VSPAERO check found that AeroSandbox
+> **Re-run for the composite build (M1.6b, 2026-12-01).** M2.6 made the
+> fiberglass build the default. The glass skins put more mass out at the
+> panel tips, so the roll and yaw inertia went up. That pulled the 1.84 m
+> design's Dutch roll damping down from 0.093 to 0.082, under the robust 0.09.
+> This run also lets the fins point up as well as down (bound -50° to 60°) and
+> adds a check on the bank angle at which a fin or wing tip first touches the
+> ground in a belly landing.
+>
+> Raising the fins clears the ground but adds effective dihedral, and that
+> costs Dutch roll damping. On the 1.84 m design:
+>
+> | Fins | Bank before a tip touches | Dutch roll |
+> |---|---|---|
+> | 29° drooped (M1.7) | 1.5° | 0.082 |
+> | 15° drooped | 2.8° | 0.059 |
+> | Flat | 4.7° (the wing tip now touches first) | 0.036 |
+> | Flat, 5° dihedral | 6.2° | 0.018 |
+>
+> Ethan chose to keep breakaway fins and protect Dutch roll damping. The
+> bank-angle floor is therefore only "no worse than M1.7": 1.0° standard,
+> 1.5° robust. **New optimum: span 1.92 m, AR 8.6, LE sweep 16°, no dihedral,
+> fins 94 mm at 2° droop, washout 2.6°, pod 423 x 197 mm. Dutch roll 0.095,
+> stall 8.74 m/s, tips touch at 1.8° of bank, fins 33 mm off the ground,
+> 1189 g as built, $554 in parts.** The optimizer moved the damping from fin
+> droop to zero dihedral: a flat wing with nearly flat fins damps Dutch roll
+> better than a dihedral wing with drooped fins.
+>
+> Cn_beta is lower: 0.0027 /rad, against 0.0045 on the M1.7 design, with
+> yaw stiffness now coming from the sweep. Of the 3 finalists, 1.92 to
+> 1.94 m, all are feasible and within $1. The 1.92 m wing needs these
+> follow-on changes:
+>
+> - an 18 N fin breakaway (was 20 N), so the glass skin stays under its
+>   wrinkling cap ([composites.md](composites.md));
+> - a 6 mm wiring corridor between the flight controller and the ESC in the CAD packer;
+> - a rear hatch rule of 80 mm, since the spar line moved 11 mm aft and left
+>   85 mm of opening under the 90 mm wide lid.
+>
+> VSPAERO has not checked this run yet, and it runs on the laptop.
+> [optimizer_report.txt](optimizer_report.txt) and
+> [optimizer_result.json](optimizer_result.json) are from this run.
+
+> **Earlier re-run after M1.7 (2026-11-28).** The VSPAERO check found that AeroSandbox
 > applied pitch and yaw rates about the pod nose instead of the CG, so the
 > original optimum's Dutch roll damping (0.092) was really about 0.07 (see
 > [vspaero.md](vspaero.md)). With the fix, the optimizer was re-run with the

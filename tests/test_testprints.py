@@ -48,7 +48,7 @@ def _weigh():
 def test_blank_log_reproduces_the_cad_estimate():
     mr = tp.mass_rollup(_weigh())
     assert mr["density"] is None
-    assert mr["aircraft_g"] == pytest.approx(1295, abs=3)
+    assert mr["aircraft_g"] == pytest.approx(1303, abs=3)  # printed CAD layout on the M1.6b 1.92 m wing (1295 on 1.84 m)
     assert 191 <= mr["battery_x_mm"] <= 231
 
 

@@ -4,6 +4,11 @@
 it plugs into in the pod, and the carry-through that joins the two sleeves. It
 runs on the merged 1.84 m optimum (`docs/optimizer_result.json`).
 
+> **M1.6b (2026-12-01):** the report and plots are now from the 1.92 m
+> composite re-run. It picks the same telescoping 12x10 > 10x8 > 8x6 spar,
+> with the outer tube running to 804 mm. The text below still quotes the
+> 1.84 m numbers.
+
 ```bash
 python -m manta_mapper.structures config/mission.toml --report docs/structures_report.txt --json docs/structures_result.json --plots docs/img
 ```

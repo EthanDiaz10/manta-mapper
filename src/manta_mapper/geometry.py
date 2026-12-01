@@ -114,7 +114,7 @@ class BWBGeometry:
 
     # --- tip fins (drooped, swept winglets) -------------------------------
     fin_length_m: float = 0.065  # length along the fin, root to tip
-    fin_droop_deg: float = 45.0  # angle below horizontal: 0 = flat, 90 = straight down
+    fin_droop_deg: float = 45.0  # angle below horizontal: 0 = flat, 90 = straight down, negative = points up
     fin_sweep_le_deg: float = 35.0  # leading-edge sweep of the fin
     fin_taper: float = 0.6  # fin tip chord / wing tip chord
 
@@ -165,8 +165,8 @@ class BWBGeometry:
             p.append("outer root chord must not exceed the pod chord")
         if self.tip_chord_m > self.root_chord_m:
             p.append("tip chord must not exceed root chord (reverse taper)")
-        if not 0 <= self.fin_droop_deg <= 90:
-            p.append("fin_droop_deg must be 0-90")
+        if not -90 <= self.fin_droop_deg <= 90:
+            p.append("fin_droop_deg must be -90 (up) to 90 (down)")
         if not 0 < self.elevon_chord_fraction < 0.5:
             p.append("elevon_chord_fraction must be in (0, 0.5)")
         if not 0 <= self.elevon_start < self.elevon_end <= 1:
@@ -473,16 +473,23 @@ class BWBGeometry:
 
         Positive means a level belly landing touches the skid first (AC-13).
         """
+        return self._lowest_tip_point()[1] - self.skid_bottom_z_m
+
+    def _lowest_tip_point(self) -> tuple[float, float]:
+        """(y, z) of the lowest point out at the tip: the fin tip if the fin droops, else the wing tip's
+        lower surface (upturned fins, M1.6b)."""
         r, t = self.fin_stations()
         half_t = airfoil_max_thickness(self.fin_airfoil) * t["chord"] / 2
-        lowest = min(r["le"][2], t["le"][2] - half_t * math.cos(math.radians(self.fin_droop_deg)))
-        return lowest - self.skid_bottom_z_m
+        half_root = airfoil_max_thickness(self.outer_airfoil) * r["chord"] / 2
+        z_root = r["le"][2] - half_root
+        z_tip = t["le"][2] - half_t * math.cos(math.radians(self.fin_droop_deg))
+        return (t["le"][1], z_tip) if z_tip < z_root else (r["le"][1], z_root)
 
     @property
     def roll_to_fin_strike_deg(self) -> float:
-        """Bank angle on the ground (resting on the skid) at which a fin tip touches."""
-        r, t = self.fin_stations()
-        return math.degrees(math.atan2(self.fin_ground_clearance_m, t["le"][1]))
+        """Bank angle on the ground (resting on the skid) at which the tip (fin or wing tip) touches."""
+        y, _ = self._lowest_tip_point()
+        return math.degrees(math.atan2(self.fin_ground_clearance_m, y))
 
     # ------------------------------------------------------------------
     # AeroSandbox model
