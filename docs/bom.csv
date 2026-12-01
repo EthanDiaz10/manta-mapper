@@ -20,7 +20,7 @@ shared,Camera,"microSD card, 32 GB",Pi OS + photos,1,9.00,9.00,Amazon,https://ww
 shared,Wiring,XT60 male/female with 10 cm 14 AWG leads (2 pairs),pack to FC,1,6.99,6.99,Amazon,https://www.amazon.com/dp/B07BF8154S,checked 2026-11-28,,
 shared,Wiring,"3.5 mm bullet motor extension leads, 16 AWG (6-pack)",100 mm motor-lead extension,1,7.99,7.99,Amazon,https://www.amazon.com/dp/B08GG7QX8J,checked 2026-11-28,,
 shared,Wiring,Heat-shrink tubing kit (580 pcs),,1,8.49,8.49,Amazon,https://www.amazon.com/dp/B01MFA3OFA,checked 2026-11-28,,
-shared,Wiring,"Nylon standoff + screw kit, M2/M2.5",camera (M2) and Pi (M2.5),1,5.03,5.03,AliExpress,https://www.aliexpress.us/item/3256805077157781.html,estimate,,Amazon M2-only kit $11.99
+shared,Wiring,Lystaii M2 nylon standoff + screw kit,camera and Pi Zero mounts,1,11.99,11.99,Amazon,https://www.amazon.com/dp/B0BYSHZ2TD,checked 2026-11-28,,M2 screws also fit the Pi Zero's 2.75 mm holes with a nut; no M2.5 kit needed
 shared,Radio and charging,RadioMaster Pocket ELRS (Mode 2),transmitter; pick the ELRS version,1,79.99,79.99,Amazon,https://www.amazon.com/dp/B0CJ1YKGQX,checked 2026-11-28,,
 shared,Radio and charging,Samsung 25R 18650 cells (4-pack),"2 for the Pocket, 2 spares",1,28.89,28.89,Amazon,https://www.amazon.com/dp/B0BSLT62K6,checked 2026-11-28,,
 shared,Radio and charging,ToolkitRC M7 200 W DC charger,"Li-ion mode, runs from the bench supply",1,39.99,39.99,GetFPV,https://www.getfpv.com/toolkitrc-m7-200w-10a-2-6s-multifunctional-balance-charger.html,checked 2026-11-28,,
@@ -44,9 +44,10 @@ tools,Filament,"TPU 95A, 0.5 kg","nose cap, battery strap",1,15.00,15.00,Amazon,
 tools,Glue and hardware,"Bob Smith BSI-205 30 min epoxy, 4.5 oz","sleeve/rib bonds, spar overlaps",1,12.85,12.85,Amazon,https://www.amazon.com/dp/B0166FFFS4,checked 2026-11-28,,
 tools,Glue and hardware,"Beacon Foam-Tac, 2 oz","EPP joints, horns, fin roots (EPP fins on both builds)",1,10.94,10.94,Amazon,https://www.amazon.com/dp/B0052RUL28,checked 2026-11-28,,
 tools,Glue and hardware,M3 stainless socket-head screw + nut kit,"nacelle, motor",1,9.99,9.99,Amazon,https://www.amazon.com/dp/B0FS1QY335,checked 2026-11-28,,
-tools,Glue and hardware,"N52 metric disc magnets, 10x3 and 6x2 mm",panel and hatch catches,2,5.00,10.00,AliExpress,https://www.aliexpress.us/item/3256813465118467.html,estimate,,one pack of each size covers both builds
+tools,Glue and hardware,Metric disc magnets 10x3 mm (100-pack),"panel catches, both builds",1,11.99,11.99,Amazon,https://www.amazon.com/dp/B0FDQJ3WR6,checked 2026-11-28,,grade not stated; the T-MAG pull test confirms; N52 60-pack B0GF7RLFXR $23.99 if it fails
+tools,Glue and hardware,N52 disc magnets 6x2 mm (50-pack),"hatch catches, both builds",1,7.99,7.99,Amazon,https://www.amazon.com/dp/B0H55FXL9W,checked 2026-11-28,,
 tools,Glue and hardware,Carbon rod 3 mm x 500 mm (5-pack),"anti-rotation pins + fin pegs, both builds",1,22.39,22.39,Amazon,https://www.amazon.com/dp/B0CSM5BR1F,checked 2026-11-28,,
-tools,Glue and hardware,"Filament (strapping) tape, 2 in, 50 m","fin tape, skid wear face",1,4.99,4.99,AliExpress,https://www.aliexpress.us/item/3256812533416060.html,estimate,,any hardware-store strapping tape works (~$6)
+tools,Glue and hardware,"BOMEI filament (strapping) tape, 2 in x 35 yd (2 rolls)","fin tape, skid wear face",1,10.00,10.00,Amazon,https://www.amazon.com/dp/B09PRBZ3KS,estimate,,any hardware-store strapping tape works (~$6)
 tools,Glue and hardware,VELCRO Extreme 1 in x 10 ft,"skid rails, battery pad",1,9.19,9.19,Amazon,https://www.amazon.com/dp/B00JJPPYF8,checked 2026-11-28,,
 epp,Pod,"colorFabb LW-ASA Natural 1.75 mm, 650 g","printed pod, lids, camera mount, nacelle, coupons",1,28.35,28.35,Amazon,https://www.amazon.com/dp/B09CHCWMBF,checked 2026-11-28,,~460 g used; leftover for the composite build's printed internals
 epp,Spar,Carbon tube 12x10 x 1000 mm,"root spar, 2 x 403 mm",1,19.99,19.99,Amazon,https://www.amazon.com/dp/B0CF1NCXBR,checked 2026-11-28,,
