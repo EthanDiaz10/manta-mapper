@@ -1,5 +1,9 @@
 # Scripted CAD (milestone M2.3)
 
+> **M2.7:** this page describes the **printed pod**, which is now the EPP test build (CAD iteration v2,
+> `--build printed`). The composite build's molded fiberglass pod and its molds are in
+> [molded_pod.md](molded_pod.md); the iterations are listed in [cad/iterations](../cad/iterations/README.md).
+
 The CAD is generated from the pipeline geometry, the same way as everything
 else here. `cad.py` does the design work in plain Python: where the pod
 splits, where the spar sleeves, hatches, battery tray, camera and motor go,
@@ -17,7 +21,7 @@ geometry:
 
 ```bash
 pip install -e ".[dev]"     # includes manifold3d
-python -m manta_mapper.cad --json cad/manta_cad.json --dxf cad/templates --stl cad/stl \
+python -m manta_mapper.cad --build printed --json cad/manta_cad.json --dxf cad/templates --stl cad/stl \
     --render docs/img/cad_parts.png --report docs/cad_report.txt --plots docs/img
 ```
 
@@ -46,7 +50,7 @@ Full numbers: [cad_report.txt](cad_report.txt).
 
 ## Running it in Fusion 360
 
-1. `python -m manta_mapper.cad --json cad/manta_cad.json` (the committed file
+1. `python -m manta_mapper.cad --build printed --json cad/manta_cad.json` (the committed file
    is current for the merged design; rerun it after any geometry change).
 2. In Fusion: **Utilities > Add-Ins > Scripts and Add-Ins**, then **+** next
    to My Scripts, pick `cad/fusion/MantaMapperCAD`, then **Run**. No repo

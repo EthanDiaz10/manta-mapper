@@ -105,9 +105,9 @@ is what stops the pod floor cracking after many of them.
   panels gain mass behind the CG and the pod loses mass ahead of it: the pack
   centre goes from 205 mm to 152 mm (still inside its 51 to 235 mm reach, no
   ballast). The M2.3 tray and camera don't allow that, so **M2.7 regenerates
-  the CAD for the molded pod** (tray forward, camera clear of the pack). Until
-  then `cad.py`, `electronics.py` and `testprints.py` keep laying out the M2.5
-  printed build through `cad.cad_build_choices()`.
+  the CAD for the molded pod** (tray forward, camera clear of the pack). Done:
+  see [molded_pod.md](molded_pod.md). With the CAD's own masses the pack ends
+  up at 145 mm (about 50 mm forward of the printed build), not 128 mm.
 - **structures.py:** `reversal_speed` takes the skin stiffness as an argument.
   The M2.2 spar search still uses film over EPP for reversal, which is the
   conservative case.

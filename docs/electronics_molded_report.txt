@@ -1,0 +1,93 @@
+== M2.5: detailed electronics, wiring, fit and CG ==
+Every part is a detailed model built from its datasheet (recipe ops, so Fusion and manifold3d both draw it).
+STEP models dropped into cad/electronics_step/ replace them in Fusion (see the STEP list below).
+
+-- Parts and where they sit (world bounding box, mm) --
+  pi_zero_2w            14 g  centre (  268,   +57,    -7)  x 252-283  Raspberry Pi Zero 2 W + heatsink + microSD
+  flight_controller     35 g  centre (  254,   -47,    -4)  x 238-270  SpeedyBee F405 WING (FC + PDB stack)
+  esc                   35 g  centre (  312,   -46,    -4)  x 290-335  40 A BLHeli_S ESC (shrink-wrapped)
+  remote_id             12 g  centre (  305,   +36,    -4)  x 288-322  Remote ID broadcast module
+  airspeed              12 g  centre (   46,    +0,    -6)  x 30-62  Matek ASPD-4525 airspeed sensor + pitot
+  bec                    6 g  centre (  298,   +59,    -7)  x 285-310  5 V 3 A buck BEC
+  receiver               2 g  centre (  308,   -67,    -8)  x 298-316  RadioMaster RP2 ELRS receiver
+  battery              226 g  centre (  145,    +0,    +1)  x 108-183  3S1P Molicel P45B 21700 pack (shrink-wrapped, 14 AWG leads)
+  camera_module_3        4 g  centre (  253,    +3,    -6)  x 240-266  Raspberry Pi Camera Module 3 (standard lens)
+  gps                    9 g  centre (   60,    +0,   +35)  x 50-70  Matek M10Q-5883 GPS + compass
+  xt60                   8 g  centre (  225,    +0,    -5)  x 217-233  XT60 pair, mated
+  motor                 68 g  centre (  449,    +0,    +0)  x 427-471  SunnySky X2216 1100KV + collet prop adapter
+  prop                  19 g  centre (  486,    +0,    +0)  x 471-501  Folding 10x6 prop, 40 mm yoke, 30 mm spinner
+  servo_right           12 g  centre (  327,  +347,    +2)  x 311-344  Emax ES08MD II digital metal-gear servo
+  servo_left            12 g  centre (  327,  -347,    +2)  x 311-344  Emax ES08MD II digital metal-gear servo
+
+-- Wiring routes --
+  battery lead               14AWG pair        35 mm, supplied 100 mm
+  XT60 to FC power pads      14AWG pair        58 mm
+  FC PDB to ESC              14AWG pair        28 mm
+  ESC to motor               16AWG x3         189 mm, supplied 210 mm
+  servo extension left       servo lead       143 mm, supplied 300 mm
+  servo lead left            servo lead       186 mm, supplied 250 mm
+  servo extension right      servo lead       222 mm, supplied 300 mm
+  servo lead right           servo lead       191 mm, supplied 250 mm
+  GPS lead                   signal           238 mm
+  airspeed lead              signal           231 mm
+  receiver lead              signal            37 mm
+  Remote ID lead             signal            74 mm
+  BEC in                     5V pair           91 mm
+  BEC to Pi 5 V              5V pair           59 mm
+  camera ribbon              ribbon            31 mm, supplied 200 mm
+  pitot tube                 silicone 2 mm     63 mm
+  pitot line static          silicone 2 mm     14 mm, supplied 150 mm
+  pitot line total           silicone 2 mm     14 mm, supplied 150 mm
+  modelled harness about 24 g (weights.py allows 37 g for wiring)
+
+-- Checks --
+  [OK ] wiring clear of parts, structure and the skin (tightest route): 1.2 mm (limit >= 0.5 mm)  Remote ID lead by the camera + mount
+  [OK ] battery lead: lead long enough: 30.3 mm (limit >= 0 mm)  route 35 mm + allowances; 100 mm = build the pack with 100 mm leads
+  [OK ] ESC to motor: lead long enough: 6.2 mm (limit >= 0 mm)  route 189 mm + allowances; 210 mm = ESC 60 mm + motor 50 mm + a 100 mm 16 AWG extension set with 3.5 mm bullets
+  [OK ] servo extension left: lead long enough: 141.7 mm (limit >= 0 mm)  route 143 mm + allowances; 300 mm = 300 mm servo extension, root plug to the flight controller
+  [OK ] servo lead left: lead long enough: 49.1 mm (limit >= 0 mm)  route 186 mm + allowances; 250 mm = the servo's own lead, servo to the plug at the panel root
+  [OK ] servo extension right: lead long enough: 62.7 mm (limit >= 0 mm)  route 222 mm + allowances; 300 mm = 300 mm servo extension, root plug to the flight controller
+  [OK ] servo lead right: lead long enough: 43.9 mm (limit >= 0 mm)  route 191 mm + allowances; 250 mm = the servo's own lead, servo to the plug at the panel root
+  [OK ] camera ribbon: lead long enough: 153.7 mm (limit >= 0 mm)  route 31 mm + allowances; 200 mm = Raspberry Pi Standard-Mini camera cable, 200 mm (the 150 mm Zero ribbon is too short)
+  [OK ] pitot line static: lead long enough: 121.3 mm (limit >= 0 mm)  route 14 mm + allowances; 150 mm = Matek kit silicone line
+  [OK ] pitot line total: lead long enough: 121.3 mm (limit >= 0 mm)  route 14 mm + allowances; 150 mm = Matek kit silicone line
+  [OK ] GPS under the front lid clears the parts below it: 29.1 mm (limit >= 3 mm)
+  [OK ] compass to the nearest battery/motor current wire: 128.2 mm (limit >= 100 mm)  keeps the compass error from motor current small; calibrate with the motor running (compassmot)
+  [OK ] pi_zero_2w goes in through the rear hatch: 16.6 mm (limit >= 2 mm)  then slides 46 mm under the skin
+  [OK ] flight_controller goes in through the rear hatch: 33.1 mm (limit >= 2 mm)  then slides 28 mm under the skin
+  [OK ] esc goes in through the rear hatch: 40.1 mm (limit >= 2 mm)  then slides 21 mm under the skin
+  [OK ] remote_id goes in through the rear hatch: 50.1 mm (limit >= 2 mm)  then slides 9 mm under the skin
+  [OK ] airspeed goes in through the front hatch: 68.0 mm (limit >= 2 mm)  then slides 15 mm under the skin
+  [OK ] bec goes in through the rear hatch: 60.1 mm (limit >= 2 mm)  then slides 21 mm under the skin
+  [OK ] receiver goes in through the rear hatch: 67.1 mm (limit >= 2 mm)  then slides 28 mm under the skin
+  [OK ] battery goes in through the front hatch: 24.0 mm (limit >= 2 mm)  then slides 8 mm under the skin
+  [OK ] xt60 goes in through the rear hatch: 55.1 mm (limit >= 2 mm)  then slides 12 mm under the skin
+  [OK ] servo (on its side) inside the panel: EPP left over it: 4.2 mm (limit >= 2 mm)  panel 16.2 mm deep over the pocket, servo 11.5 mm thick; upright (24 mm) it would stick out
+  [OK ] servo pocket clear of the spar: 21.3 mm (limit >= 8 mm)
+  [OK ] prop blades clear the pod trailing edge: 49.1 mm (limit >= 15 mm)  axial gap; also keeps the blades out of the thickest TE wake
+  [OK ] camera lens tip recessed above the outer skin (datasheet lens length): 5.8 mm (limit >= 3 mm)
+  [OK ] camera lens housing inside the mount's lens hole: 1.0 mm (limit >= 0.5 mm)
+  [OK ] motor-lead bundle through the nacelle bore: 6.9 mm (limit >= 3 mm)  room left round the bundle at the narrow front of the bore
+  [OK ] CG inside the 261-275 mm band with the pack at its nominal slot: 0.5 mm (limit >= 0 mm)  M1.4/M2.1 band: static margin about 9 % at the forward end, 5 % at the aft end
+  [OK ] pack shift that puts the CG on the 261 mm target, inside the tray travel: 17.0 mm (limit >= 0 mm)  CG 261.5 mm with datasheet masses at the CAD positions and the printed parts' CAD masses; the pack moves -3.0 mm of its +-20 mm to sit on 261 mm
+
+-- Bought-part changes --
+  Raspberry Pi Standard-Mini camera cable 200 mm, replaces the 150 mm Zero ribbon: $2
+  16 AWG motor-lead extension set, 100 mm, 3.5 mm bullets: $4
+  Emax ES08MD II servos now lie on their side at 45 % chord (pocket moves; no cost): $0
+
+-- CG --
+  electronics at datasheet masses: 466 g (weights.py had 468 g for the same parts)
+  aircraft 1294 g, CG x = 261.5 mm (target 261, band 261-275)
+  pack centre now 145 mm; -3.0 mm puts the CG back on 261 mm (tray travel +-20 mm)
+
+-- Notes --
+  battery lead: pack lead; 20 mm of slack so the pack can slide 20 mm aft
+  ESC to motor: through the nacelle bore and the 10 mm firewall hole to the motor's leads
+  servo extension left: plugs into the servo lead at the root plate, so the panel comes off
+  servo lead left: in a channel cut in the EPP
+  servo extension right: plugs into the servo lead at the root plate, so the panel comes off
+  servo lead right: in a channel cut in the EPP
+  GPS lead: +100 mm service loop so the lid can be set beside the aircraft
+  camera ribbon: short ribbon straight across to the Pi beside the camera
+  pitot tube: 4 mm brass pitot-static through the TPU nose, 45 mm ahead of it
