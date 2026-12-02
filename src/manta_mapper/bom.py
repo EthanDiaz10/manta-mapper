@@ -75,7 +75,28 @@ SECTIONS = {
     "epp": "3. EPP test airframe",
     "composite": "4. Composite airframe: materials in the aircraft",
     "comp_tools": "5. Composite tooling and consumables",
+    "spares": "6. Flight spares and crash replacements",
+    "survey": "7. Map-accuracy survey: ground markers and measuring",
 }
+
+#: Sections bought for the test build and its flight campaign (spares and survey gear carry over).
+TEST_SECTIONS = ("shared", "tools", "epp", "spares", "survey")
+COMPOSITE_SECTIONS = ("composite", "comp_tools")
+
+#: Las Cruces combined gross receipts (sales) tax, 2026 (Avalara, checked 2026-12-02). Online sellers
+#: charge New Mexico GRT at the delivery address.
+TAX_RATE = 0.0839
+#: Contingency on everything still to buy (parts + shipping + tax): the professor's review, 2026-12-02.
+CONTINGENCY = 0.15
+#: Shipping per order, by seller (estimates). Amazon assumes free shipping on orders over $35; in-store
+#: and fee lines ship nothing. Resin, foam sheet and batteries carry hazmat or oversize charges.
+SHIPPING_USD = {
+    "Amazon": 0.0, "FAA": 0.0, "Hardware store": 0.0, "Home Depot": 0.0, "Home Depot / Lowe's": 0.0,
+    "Craft / hardware store": 0.0, "Art store": 0.0, "Any US hobby or electronics shop": 0.0, "": 0.0,
+    "US Composites": 25.0, "Fibre Glast / US Composites": 0.0, "Fibre Glast": 15.0, "FoamByMail": 25.0,
+    "Defiance RC": 12.0,
+}
+DEFAULT_SHIPPING_USD = 9.0
 
 AZ = "Amazon"
 
@@ -103,7 +124,12 @@ ITEMS: list[Item] = [
          notes="sale price (regular $149); FAA approval RID000000058 on the page. 48 x 38 x 28 mm, 25 g with its own "
                "600 mAh battery, standalone (no lead to the FC). Fits beside the battery at x 172, y -66 mm in CAD v2.1 / v3.1 "
                "(PR 26)"),
-    Item("shared", "Avionics", "5 V 3 A UBEC (2-pack)", "Pi + camera rail", 1, 11.99, AZ, _amz("B09WKCBXKK"), C1128),
+    Item("shared", "Avionics", "Holybro SiK Telemetry Radio V3, 915 MHz 100 mW (pair: air + ground)",
+         "MAVLink telemetry to Mission Planner (professor's review: ELRS telemetry alone is too thin)", 1, 58.99,
+         "Holybro", "https://holybro.com/products/sik-telemetry-radio-v3", C1202,
+         notes="air module 28 x 53 x 10.7 mm, 23.5 g with antenna; needs a free UART on the F405 WING (it has six). "
+               "NOT in the CAD yet: needs a spot in the pod and an antenna exit (pod-volume study). 915 MHz is a US "
+               "ISM band and does not clash with the 2.4 GHz ELRS link"),
     Item("shared", "Avionics", "Emax ES08MD II 12 g digital metal-gear servo", "elevons", 2, 10.85, "ReadyMadeRC",
          "https://www.readymaderc.com/products/details/emax-es08mdii-12g-digital-metal-gear-servo", C1202,
          notes="in stock; JR plug, servo arms and screws included"),
@@ -114,6 +140,10 @@ ITEMS: list[Item] = [
          "elevon horns (the CAD's bought nylon horn); one pack per airframe", 2, 1.77, "ReadyMadeRC",
          "https://www.readymaderc.com/products/details/dubro-1-2a-control-horns-number-107-2pcs", C1202,
          notes="was missing from the BOM; low stock (6 left), Motion RC also stocks #107"),
+    Item("shared", "Avionics", "3M Blenderm hinge tape, 1 in x 15 ft", "elevon hinges: the CAD hinges each elevon on "
+         "the top skin with tape (both builds), one roll per airframe plus a spare", 3, 2.15, "Aloft Hobbies",
+         "https://alofthobbies.com/3m-blenderm-1-tape.html", C1202,
+         notes="was missing (professor's review): tape top hinge along the hinge line, 45 deg bevel underneath"),
     Item("shared", "Avionics", "Servo extension leads 300 mm (10-pack)", "FC to panel-root plugs", 1, 7.59, AZ,
          _amz("B01LA9YDEI"), C1128),
     Item("shared", "Propulsion", "SunnySky X2216 V3 1100 KV, LONG shaft", "motor (also checks the nacelle coupon)", 1,
@@ -135,15 +165,20 @@ ITEMS: list[Item] = [
          C1202, notes="still sold out 2026-12-02 (listing also mentions XT30; buy the XT60 version). The other ready-made "
                       "3S 21700 packs at GetFPV are out of stock too. Fallback: P45B cells (GetFPV, in stock) welded 3S1P "
                       "by a battery shop with a JST-XH balance lead and 100 mm XT60 leads. Not needed until the test build"),
-    Item("shared", "Camera", "Raspberry Pi Zero 2 W", "camera computer", 1, 16.35, "CanaKit / any RPi reseller",
-         "https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/", C1128,
-         notes="ships with no GPIO header: solder the BEC and FC wires straight to the pads (or buy the 'WH' with headers)"),
     Item("shared", "Camera", "Raspberry Pi Camera Module 3, standard lens (not Wide)", "3 cm/px survey camera", 1, 32.95,
          "SparkFun", "https://sparkfun.com/products/21331", C1202),
-    Item("shared", "Camera", "Camera cable Mini-to-Standard (22 to 15 pin), 200 mm", "the 150 mm ribbon is too short", 1,
+    Item("shared", "Camera", "Camera cable Mini-to-Standard (22 to 15 pin), 200 mm", "Camera Module 3 to the Pi 5 (same 22-pin connector as the Zero)", 1,
          7.29, AZ, _amz("B0CNDBGTBZ"), C1128),
-    Item("shared", "Camera", "Geekworm C296 Pi Zero 2 W heatsink", "closed pod in summer", 1, 7.00, AZ, _amz("B09QMBCXLB"),
-         C1128),
+    Item("shared", "Camera", "Raspberry Pi 5, 4 GB", "camera computer (Ethan, 2026-12-02: the only one; replaces the "
+         "Pi Zero 2 W). 12 MP full-res stills at ~1 Hz with headroom for a better sensor later", 1,
+         110.00, "SparkFun", "https://www.sparkfun.com/raspberry-pi-5-4gb.html", C1202,
+         notes="out of stock at SparkFun and Adafruit ($130) 2026-12-02; prices are up after the 2025-26 memory "
+               "rises. The AMD camera kit is compared against it when it arrives. 85 x 56 mm: the pod is being "
+               "resized for it"),
+    Item("shared", "Camera", "Raspberry Pi 5 Active Cooler", "Pi 5 throttles without one in a closed pod", 1, 5.00,
+         "SparkFun", "https://www.raspberrypi.com/products/active-cooler/", EST),
+    Item("shared", "Camera", "5 V 5 A UBEC", "Pi 5 + camera rail: the Pi 5 wants 5 A to run peripherals at full current "
+         "(replaces the 3 A UBEC)", 1, 15.00, AZ, "https://www.amazon.com/s?k=5v+5a+ubec", EST),
     Item("shared", "Camera", "microSD card, 32 GB", "Pi OS + photos", 1, 9.00, AZ,
          "https://www.amazon.com/s?k=sandisk+32gb+microsd", EST, owned="owned"),
     Item("shared", "Wiring", "XT60 male/female with 10 cm 14 AWG leads (2 pairs)", "pack to FC", 1, 6.99, AZ,
@@ -154,8 +189,8 @@ ITEMS: list[Item] = [
     Item("shared", "Wiring", "Silicone hookup wire, 22 + 26 AWG, a few colours", "BEC in/out, Pi 5 V, Pi-FC UART for "
          "camera trigger and geotags", 1, 10.00, "Any US hobby or electronics shop", "", EST,
          notes="was missing: nothing on the list connected the Pi to the FC"),
-    Item("shared", "Wiring", "Lystaii M2 nylon standoff + screw kit", "camera and Pi Zero mounts", 1, 11.99, AZ,
-         _amz("B0BYSHZ2TD"), C1128, notes="M2 screws also fit the Pi Zero's 2.75 mm holes with a nut; no M2.5 kit needed"),
+    Item("shared", "Wiring", "Lystaii M2 nylon standoff + screw kit", "camera and Pi 5 mounts", 1, 11.99, AZ,
+         _amz("B0BYSHZ2TD"), C1128, notes="M2 screws also fit the Pi 5's 2.7 mm holes with a nut; no M2.5 kit needed"),
     Item("shared", "Radio and charging", "RadioMaster Pocket ELRS (Mode 2)", "transmitter; pick the ELRS version", 1, 79.99,
          AZ, _amz("B0CJ1YKGQX"), C1128),
     Item("shared", "Radio and charging", "Samsung 25R 18650 cells (4-pack)", "2 for the Pocket, 2 spares", 1, 28.89, AZ,
@@ -234,8 +269,42 @@ ITEMS: list[Item] = [
          "FoamByMail", "https://www.foambymail.com/EPP15/expanded-polypropylene-foam-1-5lb.html", EST,
          notes="price in their configurator; save the offcuts for the composite build's fins and skids"),
     Item("epp", "Wing", "Laminating film 1.5-1.7 mil, by the foot", "skin over the EPP panels and fins", 15, 1.25,
-         "RaceDayQuads (WREKD)", "https://www.racedayquads.com/products/laminating-film-by-the-foot-choose-your-thickness",
-         EST),
+         "RaceDayQuads", "https://www.racedayquads.com/products/laminating-film-by-the-foot-choose-your-thickness",
+         EST, notes="WREKD film"),
+    # ------------------------------------------------------------------ 6. flight spares + crash replacements
+    Item("spares", "Flight spares", "Emax ES08MD II 12 g servo (spares)", "a stripped or crushed elevon servo", 2, 10.85,
+         "ReadyMadeRC", "https://www.readymaderc.com/products/details/emax-es08mdii-12g-digital-metal-gear-servo", C1202),
+    Item("spares", "Flight spares", "Aeronaut CAM Carbon Z 10x6 folding blades (spare pairs)", "blades break on belly "
+         "landings that catch the prop", 2, 12.20, "Aloft Hobbies",
+         "https://alofthobbies.com/products/aeronaut-cam-10x6-25-5x15-cm", C1202),
+    Item("spares", "Flight spares", "Second 3S1P P45B 21700 pack", "back-to-back flights and a spare if a pack is "
+         "damaged", 1, 39.99, "Defiance RC",
+         "https://www.defiancerc.com/products/flywoo-explorer-molicell-p45b-21700-3s1p-4500mah-lionpack-battery", C1202,
+         notes="same pack and same stock caveat as section 1"),
+    Item("spares", "Flight spares", "Du-Bro #107 control horns (spare 2-pack)", "", 1, 1.77, "ReadyMadeRC",
+         "https://www.readymaderc.com/products/details/dubro-1-2a-control-horns-number-107-2pcs", C1202),
+    Item("spares", "Crash spar set", "Carbon tube 12x10 x 1000 mm", "replacement root spar after a crash", 1, 19.99,
+         AZ, _amz("B0CF1NCXBR"), C1128),
+    Item("spares", "Crash spar set", "Carbon tube 10x8 x 500 mm (2-pack)", "replacement mid spar", 1, 20.98, AZ,
+         _amz("B0FD9ZDGCY"), C1128),
+    Item("spares", "Crash spar set", "Carbon tube 8x6 x 500 mm (2-pack)", "replacement tip spars (the most likely to "
+         "break: they carry the tips into the ground)", 1, 25.45, AZ, _amz("B0CGXLXH6F"), C1128,
+         notes="the composite build's second spar set is section 4; this set is only for crashes"),
+    # ------------------------------------------------------------------ 7. map-accuracy survey
+    Item("survey", "Ground markers", "Ground control targets, 24 x 24 in, black and white checkerboard (10)",
+         "markers the map is checked against", 10, 4.00, "Hardware store", "", EST,
+         notes="DIY: 2 ft squares of corrugated plastic sign board, flat black and white spray paint, numbered 0-9. "
+               "Commercial 10-packs cost ~$100 (ArduSimple, ships from Spain) to ~$950 (Hoodman); DIY keeps US "
+               "sellers and is as good for 3 cm/px"),
+    Item("survey", "Ground markers", "Landscape staples / survey stakes and marking flags", "pin the targets down "
+         "in wind", 1, 12.00, "Hardware store", "", EST),
+    Item("survey", "Measuring", "Open-reel fibreglass tape measure, 100 m / 330 ft", "tape-measured distances "
+         "between markers vs the same distances on the map (relative accuracy)", 1, 35.00, AZ,
+         "https://www.amazon.com/s?k=100m+open+reel+fiberglass+tape+measure", EST),
+    Item("survey", "Measuring", "Phone GNSS + free logging app", "rough absolute marker positions (~2-5 m)", 1, 0.00,
+         "", "", EST, owned="owned",
+         notes="for absolute accuracy at the cm level, borrow an RTK GNSS rover from NMSU (Surveying Engineering) or "
+               "see the RTK option below the totals"),
     # ------------------------------------------------------------------ 4. composite airframe materials
     Item("composite", "Laminate", "US Composites 635 thin epoxy 2:1, 24 oz kit", "panel and pod layups", 2, 20.20,
          "US Composites", "https://uscomposites.com/prices.html", C1202, notes="16 oz resin + 8 oz hardener; list dated 2026-11-12"),
@@ -335,17 +404,69 @@ AUDIT_FINDINGS: list[tuple[str, str]] = [
 ]
 
 
+#: The professor's review of the BOM and one-pager (2026-12-02), and what each comment changed here.
+REVIEW_CHANGES: list[tuple[str, str]] = [
+    ("Shipping and tax are real", "Added per-seller shipping estimates and Las Cruces GRT (8.39 %) on everything "
+     "still to buy, per phase."),
+    ("Contingency at 15 %", "Added on top of parts, shipping and tax."),
+    ("Flight spares: servos, blades, a spare battery", "Section 6: two servos, two pairs of folding blades, a second "
+     "3S1P pack and spare horns."),
+    ("Reused test-airframe tubes: what if we crash?", "Section 6: a full crash spar set (12x10, 10x8, 8x6), separate "
+     "from the composite build's second set."),
+    ("Hinges for the elevons", "The CAD hinges each elevon on the top skin with tape; added 3M Blenderm hinge tape."),
+    ("Ground markers and GPS for map accuracy", "Section 7: ten DIY 24 in checkerboard targets, stakes, a 100 m tape "
+     "and phone GNSS; RTK noted as an option (borrow from NMSU first)."),
+    ("I want telemetry", "Added a Holybro SiK V3 915 MHz pair for full MAVLink telemetry. Not yet placed in the pod."),
+    ("Pi Zero is uneasy at full res and 1 Hz: buy a Pi 4 and a Pi 5 and test", "Ethan settled on the Pi 5 (4 GB) "
+     "as the only camera computer, since the AMD kit arrives for the comparison anyway. Why: the Zero 2 W has 512 MB "
+     "of RAM and a slow CPU, so capturing, encoding and saving 12 MP (4608 x 2592) frames at ~1 Hz while logging "
+     "geotags leaves it no margin, and none for a better sensor later. The Pi 5 is several times faster with 4 GB. "
+     "The Pi 4 costs about the same ($120 vs $110) and is slower, so there is no reason to buy both. The price: "
+     "~45 g and ~5 W more than the Zero, and an 85 x 56 mm board, so the pod is being resized and the pack sized "
+     "for it. The Pi Zero 2 W, its heatsink and the 3 A UBEC are out; the Pi 5, its Active Cooler and a 5 A UBEC "
+     "are in."),
+    ("Expensive tools only on the final design", "Software is not a cost item (university partnership); only "
+     "physical tools are counted."),
+]
+
+
 def subtotal(items, section=None, exclude_owned=False) -> float:
     return round(sum(i.total for i in items if (section is None or i.section == section)
                      and not (exclude_owned and i.owned)), 2)
 
 
+def shipping(items, sections) -> float:
+    """Shipping estimate: one order per seller per phase, for the lines still to buy."""
+    vendors = {i.vendor for i in items if i.section in sections and not i.owned and i.total > 0}
+    return round(sum(SHIPPING_USD.get(v, DEFAULT_SHIPPING_USD) for v in vendors), 2)
+
+
+def tax(items, sections) -> float:
+    """New Mexico GRT on the goods still to buy (FAA fees are not taxed)."""
+    base = sum(i.total for i in items if i.section in sections and not i.owned and i.vendor != "FAA")
+    return round(base * TAX_RATE, 2)
+
+
+def phase_budget(items, sections) -> dict:
+    """Parts to buy, shipping, tax, 15 % contingency and the budget to plan on for one phase."""
+    parts = round(sum(subtotal(items, k, exclude_owned=True) for k in sections), 2)
+    ship = shipping(items, sections)
+    tx = tax(items, sections)
+    cont = round((parts + ship + tx) * CONTINGENCY, 2)
+    return {"parts_to_buy": parts, "shipping": ship, "tax": tx, "contingency": cont,
+            "budget": round(parts + ship + tx + cont, 2)}
+
+
 def totals(items=ITEMS) -> dict:
     s = {k: subtotal(items, k) for k in SECTIONS}
     s_new = {k: subtotal(items, k, exclude_owned=True) for k in SECTIONS}
-    test = ("shared", "tools", "epp")
-    comp = ("composite", "comp_tools")
+    test = TEST_SECTIONS
+    comp = COMPOSITE_SECTIONS
+    bt, bc = phase_budget(items, test), phase_budget(items, comp)
     out = {
+        "budget_test": bt,
+        "budget_composite": bc,
+        "budget_whole_project": round(bt["budget"] + bc["budget"], 2),
         "sections": s,
         "sections_without_owned": s_new,
         "test_only": round(sum(s[k] for k in test), 2),
@@ -456,15 +577,39 @@ def render_md(items=ITEMS) -> str:
     L.append("|---|---:|---:|")
     for k, name in SECTIONS.items():
         L.append(f"| {name} | {_money(s[k])} | {_money(sn[k])} |")
-    L.append(f"| **Test airframe only (1 + 2 + 3)** | **{_money(t['test_only'])}** | "
+    L.append(f"| **Test airframe and flight tests (1 + 2 + 3 + 6 + 7)** | **{_money(t['test_only'])}** | "
              f"**{_money(t['test_only_without_owned'])}** |")
     L.append(f"| Composite add-on (4 + 5) | {_money(t['composite_add_on'])} | {_money(t['composite_add_on'])} |")
-    L.append(f"| **Test, then composite (1-5)** | **{_money(t['test_then_composite'])}** | "
+    L.append(f"| **Test, then composite (1-7)** | **{_money(t['test_then_composite'])}** | "
              f"**{_money(t['test_then_composite_without_owned'])}** |")
     L.append("")
     L.append(f"Owned or borrowed items are worth about {_money(t['owned_value'])}. "
              f"Of the full test-then-composite total, {_money(t['checked_value'])} is checked prices and "
-             f"{_money(t['estimate_value'])} is estimates. Shipping and sales tax are not included.\n")
+             f"{_money(t['estimate_value'])} is estimates.\n")
+    L.append("## Budget to plan on: shipping, tax and 15 % contingency\n")
+    L.append("Parts still to buy, plus shipping (one order per seller per phase: Amazon free over $35, hobby "
+             "and electronics shops ~$9, hazmat resin and oversize foam more), New Mexico gross receipts tax at "
+             f"the Las Cruces rate ({TAX_RATE*100:.2f} %), and a {CONTINGENCY*100:.0f} % contingency on all of it.\n")
+    bt, bc = t["budget_test"], t["budget_composite"]
+    L.append("| | Test build + flight tests | Composite add-on | Whole project |")
+    L.append("|---|---:|---:|---:|")
+    for key, name in (("parts_to_buy", "Parts to buy"), ("shipping", "Shipping (estimate)"),
+                      ("tax", f"Tax ({TAX_RATE*100:.2f} %)"), ("contingency", f"Contingency ({CONTINGENCY*100:.0f} %)")):
+        L.append(f"| {name} | {_money(bt[key])} | {_money(bc[key])} | {_money(bt[key] + bc[key])} |")
+    L.append(f"| **Budget** | **{_money(bt['budget'])}** | **{_money(bc['budget'])}** | "
+             f"**{_money(t['budget_whole_project'])}** |")
+    L.append("")
+    L.append("**RTK option (not in the totals).** Tape-measured distances check the map's relative accuracy, "
+             "which is what the validation plan claims. Absolute (georeferenced) accuracy at the centimetre level "
+             "needs the markers surveyed with RTK GNSS: first ask NMSU's surveying engineering program to lend a "
+             "rover for an afternoon (free). Buying a hobby base + rover pair (two RTK boards, antennas and a "
+             "radio link) runs roughly $500-700, and a survey-grade rover $2,000 or more.\n")
+    L.append("## Changes from the professor's review, 2026-12-02\n")
+    L.append("| Comment | What changed |")
+    L.append("|---|---|")
+    for f, c in REVIEW_CHANGES:
+        L.append(f"| {f} | {c} |")
+    L.append("")
     L.append("## Sized for the 1.92 m baseline\n")
     L.append("The quantities were checked against the merged optimum (`docs/optimizer_result.json`):\n")
     nl, nw = sc["epp_nest_m"]
@@ -508,7 +653,7 @@ def render_md(items=ITEMS) -> str:
     L.append("")
     L.append("Checked and fine as listed: spar tube lengths and pack counts (table above), 2 servos with 300 mm "
              "extensions, 200 mm camera cable and 100 mm motor-lead extension (M2.5 route lengths), XT60 pack-to-FC "
-             "pigtail, 5 V UBEC for the Pi (the FC's 5 V rail is left for the FC), ELRS receiver matching the "
+             "pigtail, 5 V 5 A UBEC for the Pi (the FC's 5 V rail is left for the FC), ELRS receiver matching the "
              "ELRS Pocket radio, airspeed sensor kit includes its pitot and tubing, 8 + 8 magnets per airframe, 3 mm "
              "carbon rod for the pins and fin pegs, one EPP sheet for both panels plus fins and skids, glass and "
              "Kevlar yardage. Spar tubes telescope on nominal sizes (12 OD into 12 ID etc.): dry-fit them on "
@@ -525,10 +670,10 @@ def render_md(items=ITEMS) -> str:
     L.append("- **Hot-wire rig** cuts the EPP panels first, then the XPS cores.\n")
     L.append("## Not in the totals\n")
     L.append("- Laptop (Mission Planner, SITL, WebODM) and the 3D printer.")
-    L.append("- Shipping and sales tax.")
     L.append("- AMA membership (~$85/year, optional; includes liability insurance).")
     L.append("- Catapult parts (hand launch is the baseline; the catapult is a stretch goal).")
-    L.append("- Spares beyond the lean order (props, servos, skids): reorder as needed.")
+    L.append("- Software (Ansys, SolidWorks and the like): it comes through the university partnership.")
+    L.append("- The RTK survey option above, and the AMD camera kit (lent by the professor).")
     return "\n".join(L) + "\n"
 
 
