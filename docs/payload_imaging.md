@@ -286,7 +286,12 @@ The sweep runs the full chain on the M1.6b outer wing at a 1.5 kg design mass
 * **The KV260 does not fit at 14.5 %.** It needs twice the floor that is
   there, and even at 23 % the total floor is still marginal (0.98 of needed).
   Its assumed 320 g sits forward of the CG, so the pack cannot balance it
-  (45–97 mm short). It is a 1.8 kg-class aircraft.
+  (45–97 mm short). It is a 1.8 kg-class aircraft. A first optimizer run at
+  1.8 kg (`--camera-kit kv260 --pod-thickness 1.4 --design-mass 1.8 --sik`)
+  stopped at calibration: **no motor, prop and pack in the catalogue gives
+  0.6 static thrust-to-weight at 1.8 kg on a hot day**. The AMD kit would
+  also need a bigger motor (a 2814-class motor would have to be added to the
+  catalogue).
 * **Every point misses one energy rule by a hair.** Even the baseline with
   only the SiK radio added lands the 50 ha planning case with 29.6 % against a
   30 % rule. That is section 6's finding: the pack is the next thing to grow.
