@@ -101,8 +101,8 @@ ITEMS: list[Item] = [
     Item("shared", "Avionics", "BlueMark DroneBeacon db120 standalone Remote ID", "FAA Remote ID", 1, 59.99,
          "DSLRPros", "https://www.dslrpros.com/dronebeacon-db120-remoteid-broadcast-module-with-battery.html", C1202,
          notes="sale price (regular $149); FAA approval RID000000058 on the page. 48 x 38 x 28 mm, 25 g with its own "
-               "600 mAh battery. DOES NOT FIT the CAD yet: the CAD placeholder is 35 x 25 x 12 mm, and at its real size the right "
-               "servo extension runs through it (both pods). Needs a CAD move before ordering; see the audit notes"),
+               "600 mAh battery, standalone (no lead to the FC). Fits beside the battery at x 172, y -66 mm in CAD v2.1 / v3.1 "
+               "(PR 26)"),
     Item("shared", "Avionics", "5 V 3 A UBEC (2-pack)", "Pi + camera rail", 1, 11.99, AZ, _amz("B09WKCBXKK"), C1128),
     Item("shared", "Avionics", "Emax ES08MD II 12 g digital metal-gear servo", "elevons", 2, 10.85, "ReadyMadeRC",
          "https://www.readymaderc.com/products/details/emax-es08mdii-12g-digital-metal-gear-servo", C1202,
@@ -304,7 +304,8 @@ AUDIT_FINDINGS: list[tuple[str, str]] = [
      "The BlueMark db120 is 48 x 38 x 28 mm and 25 g; the CAD reserves 35 x 25 x 12 mm and 12 g. Dropped into the CAD "
      "at its real size, the right servo extension runs through it in both pods (-14 mm printed, -12 mm molded). "
      "Even the smaller Dronetag Beacon (37 x 26 x 16 mm, ~$190-220) misses by a few mm. It has its own battery, "
-     "so it can sit anywhere: the module needs a new spot in the CAD before it is ordered."),
+     "so CAD v2.1 / v3.1 (PR 26) pins it beside the battery at x 172, y -66 mm in both pods, with no printed-part or "
+     "mold changes. Kept: the $60 db120 (Ethan, 2026-12-02)."),
     ("Elevon control horns were missing",
      "The CAD glues a bought nylon horn into each elevon, but nothing on the BOM supplied one. Added Du-Bro #107 "
      "horns, one 2-pack per airframe."),
