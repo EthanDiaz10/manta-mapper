@@ -58,6 +58,7 @@ pipeline.
 | Detailed electronics (M2.5) | every bought part from its datasheet, wiring routed, CG with real masses | [electronics.md](docs/electronics.md) |
 | Test prints and coupons (M2.4) | fit gauges, pod slices, weigh-in log checked by script | [test_prints.md](docs/test_prints.md) |
 | Molded pod CAD and molds (M2.7) | glass shell + printed internals, pack about 50 mm forward, camera behind the spar strip; flat parting plane, eight PETG mold tiles; printed pod kept as the test build | [molded_pod.md](docs/molded_pod.md) |
+| Remote ID in both pods (M2.7b) | BlueMark db120 (48 x 38 x 28 mm) pinned beside the battery; tray, camera, printed parts and molds unchanged; CAD v2.1 / v3.1 kept beside v2 / v3 | [remote_id.md](docs/remote_id.md) |
 | Ply book, shell FEA, sandwich coupon (M2.8–M2.10) | planned | [plan.md](docs/plan.md) |
 
 ![Skin strain against face wrinkling](docs/img/composites_strain.png)

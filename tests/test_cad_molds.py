@@ -26,7 +26,7 @@ def lay(geom):
 
 @pytest.fixture(scope="module")
 def printed(geom):
-    return cad.layout(geom, cad.CadSettings(build="printed"))
+    return cad.layout(geom, cad.iteration_settings("v2"))
 
 
 @pytest.fixture(scope="module")
@@ -59,7 +59,7 @@ def test_printed_build_is_unchanged(printed):
     """The printed pod is the EPP test build's iteration: its recipe is byte for byte the M1.6b one."""
     rec = cad.build_recipe(printed)
     now = json.dumps(cad.to_json(printed, rec)["recipe"], sort_keys=True)
-    for f in (ROOT / "cad" / "manta_cad.json", ROOT / "cad" / "iterations" / "v2_printed_1p92m" / "manta_cad.json"):
+    for f in (ROOT / "cad" / "iterations" / "v2_printed_1p92m" / "manta_cad.json",):
         assert now == json.dumps(json.loads(f.read_text())["recipe"], sort_keys=True), f
 
 

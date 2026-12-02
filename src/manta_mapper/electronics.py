@@ -97,6 +97,8 @@ PARTS: dict[str, Part] = {p.key: p for p in (
          "RadioMaster RP2 in heat shrink (ceramic antenna)"),
     Part("remote_id", "Remote ID broadcast module", (35, 25, 12), 12, "#8a1a1a", ("Remote ID",),
          "envelope of the DoC-listed modules of this class (re-check once one is bought)"),
+    Part("remote_id_db120", "BlueMark DroneBeacon db120 standalone Remote ID (own GPS + 600 mAh battery)", (48, 38, 28), 25,
+         "#8a1a1a", ("Remote ID",), "DSLRPros db120 listing (checked 2026-12-02): 48 x 38 x 28 mm, 25 g with battery"),
     Part("bec", "5 V 3 A buck BEC", (25, 15, 8), 6, "#555555", ("5 V 3 A buck",), "typical 3 A buck in heat shrink"),
     Part("motor", "SunnySky X2216 1100KV + collet prop adapter", (34, 28, 28), 68, "#b0b0b0", ("Motor",),
          "SunnySky X2216: 27.8 mm can, 34 mm long, 16/19 mm M3 mount",
@@ -113,6 +115,13 @@ PARTS: dict[str, Part] = {p.key: p for p in (
 PAYLOAD_KEYS = {"camera + mount": "camera_module_3", "Pi Zero 2 W": "pi_zero_2w", "flight controller": "flight_controller",
                 "ESC": "esc", "Remote ID": "remote_id", "airspeed sensor": "airspeed", "BEC": "bec",
                 "receiver": "receiver", "battery": "battery"}
+#: Remote ID part for each ``CadSettings.remote_id`` (the component keeps the name ``elec_remote_id`` either way).
+REMOTE_ID_KEYS = {"generic": "remote_id", "db120": "remote_id_db120"}
+
+
+def payload_key(name: str, st) -> str:
+    """Part key for a packed payload item under these CAD settings."""
+    return REMOTE_ID_KEYS[st.remote_id] if name == "Remote ID" else PAYLOAD_KEYS[name]
 
 #: Wire, by gauge: radius of the modelled bundle (mm) and mass per metre of bundle (g).
 WIRE = {
@@ -279,6 +288,14 @@ def m_small_box(k: Kit, p: Part, antenna: float = 0.0):
         k.cyl("antenna", (L / 2 - 2, 0, H / 2), (L / 2 + antenna, 0, H / 2), 0.6)
 
 
+def m_db120(k: Kit, p: Part):
+    """Sealed case with the GPS patch on top and the USB-C charge port on one short end (internal antennas)."""
+    L, W, H = p.size_mm
+    k.box("case", (-L / 2, -W / 2, 0), (L / 2, W / 2, H))
+    k.box("patch", (-9, -9, H), (9, 9, H + 0.4))
+    k.box("usb_c", (-L / 2 - 0.4, -4.5, H / 2 - 1.6), (-L / 2, 4.5, H / 2 + 1.6))
+
+
 def m_motor(k: Kit, p: Part):
     """Axis along +x from the firewall face (x = 0)."""
     k.box("mount_a", (0, -17.5, -3), (3, 17.5, 3))
@@ -322,6 +339,7 @@ def m_xt60(k: Kit, p: Part):
 BUILDERS = {"battery": m_battery, "flight_controller": m_flight_controller, "pi_zero_2w": m_pi_zero_2w,
             "camera_module_3": m_camera_module_3, "gps": m_gps, "airspeed": m_airspeed, "esc": m_esc,
             "receiver": lambda k, p: m_small_box(k, p), "remote_id": lambda k, p: m_small_box(k, p, antenna=22),
+            "remote_id_db120": lambda k, p: m_db120(k, p),
             "bec": lambda k, p: m_small_box(k, p), "motor": m_motor, "prop": m_prop, "servo": m_servo, "xt60": m_xt60}
 
 #: Local envelope of each model (lo, hi), for fitting STEP files in Fusion.
@@ -398,7 +416,7 @@ def place_all(lay: Layout) -> list[Placed]:
 
     # packed payload: the box from cad.py, the model centred in it on the floor
     for b in lay.payload:
-        key = PAYLOAD_KEYS[b.name]
+        key = payload_key(b.name, st)
         if key == "camera_module_3":
             continue
         L, W, _ = PARTS[key].size_mm
@@ -411,7 +429,7 @@ def place_all(lay: Layout) -> list[Placed]:
             rot = [((0, 0, 1), 90.0 if turned else 180.0)]
         if key == "airspeed":
             rot = []  # ports forward, to the pitot
-        add(key, f"elec_{key}", rot, (c[0], c[1], b.lo[2]))
+        add(key, "elec_remote_id" if b.name == "Remote ID" else f"elec_{key}", rot, (c[0], c[1], b.lo[2]))
 
     # camera: on the tilted mount face, lens down through the window, ribbon connector to the right (Pi side)
     cam = lay.camera
@@ -545,8 +563,10 @@ def route_all(lay: Layout, placed: list[Placed]) -> list[Route]:
         pts = [a]
         if s * sgn_fc < 0:  # cross the centreline over the XT60 and behind the battery travel
             # M2.7 molded build: the XT60 sits on the floor, not on the nacelle tongue: cross over the Remote ID too
-            zc = max(xt.hi[2], rid.hi[2] if lay.st.build == "molded" else -99.0) + 3
             xc = min(x_cor, fc.hi[0] + 3)  # hug the FC's aft edge, clear of whatever sits aft of the corridor
+            # M2.7b: only when the Remote ID actually sits under the crossing (the db120 is up beside the battery)
+            under = lay.st.build == "molded" and rid.hi[0] > xc - 5
+            zc = max(xt.hi[2], rid.hi[2] if under else -99.0) + 3
             pts += [_P(xc, a[1], zc), _P(xc + 6, 0, zc), _P(xc + 12, s * 22, zc)]
             # stay at crossing height over the parts on the far side, then drop to the root hole
             pts += [_P(0.5 * (xc + 12 + sh[0] - 10), s * 0.5 * (22 + lay.pod.root_y - 30), zc)]
@@ -562,13 +582,18 @@ def route_all(lay: Layout, placed: list[Placed]) -> list[Route]:
                        exempt=(f"elec_servo_{side}",), inside_pod=(0, 0), supplied="servo lead",
                        note="in a channel cut in the EPP"))
     # GPS: lid underside -> FC, with a service loop so the lid lifts off
-    R.append(Route("GPS lead", "signal", [_P(gps.lo[0] + 2, sgn_fc * 6, gps.lo[2] + 2), _P(gps.lo[0] + 10, sgn_fc * lane, 4),
-                                          _P(fc.lo[0] - 8, sgn_fc * lane, 4), _P(fc.lo[0] + 3, sgn_fc * (fc_in * sgn_fc + 6), zt)],
+    # M2.7b: the db120 stands in the lane beside the battery on the FC side: the GPS and airspeed leads lie over its top
+    zg = 4.0
+    if lay.st.remote_id != "generic" and rid.lo[1] < sgn_fc * lane < rid.hi[1]:
+        zg = max(zg, rid.hi[2] + 2.5)
+    R.append(Route("GPS lead", "signal", [_P(gps.lo[0] + 2, sgn_fc * 6, gps.lo[2] + 2), _P(gps.lo[0] + 10, sgn_fc * lane, zg),
+                                          _P(fc.lo[0] - 8, sgn_fc * lane, zg), _P(fc.lo[0] + 3, sgn_fc * (fc_in * sgn_fc + 6), zt)],
                    exempt=("elec_gps", "elec_flight_controller"), inside_pod=(0, 3),
                    note="+100 mm service loop so the lid can be set beside the aircraft"))
     # airspeed (I2C) -> FC, along the floor outside the battery rails
-    R.append(Route("airspeed lead", "signal", [_P(asp.hi[0] - 2, 0, asp.lo[2] + 4), _P(asp.hi[0] + 8, sgn_fc * lane, 1),
-                                               _P(fc.lo[0] - 6, sgn_fc * lane, 1), _P(fc.lo[0] + 2, sgn_fc * (fc_in * sgn_fc + 6), zf)],
+    za = 1.0 if zg == 4.0 else zg + 2.5  # M2.7b: over the db120 too, on top of the GPS lead
+    R.append(Route("airspeed lead", "signal", [_P(asp.hi[0] - 2, 0, asp.lo[2] + 4), _P(asp.hi[0] + 8, sgn_fc * lane, za),
+                                               _P(fc.lo[0] - 6, sgn_fc * lane, za), _P(fc.lo[0] + 2, sgn_fc * (fc_in * sgn_fc + 6), zf)],
                    exempt=("elec_airspeed", "elec_flight_controller"), inside_pod=(0, 3)))
     # receiver and Remote ID -> FC
     R.append(Route("receiver lead", "signal", [_P(rx.lo[0] + 1, 0.5 * (rx.lo[1] + rx.hi[1]), rx.lo[2] + 2),
@@ -576,9 +601,10 @@ def route_all(lay: Layout, placed: list[Placed]) -> list[Route]:
                                                _P(fc.hi[0] - 3, 0.5 * (rx.lo[1] + rx.hi[1]), zt)],
                    exempt=("elec_receiver", "elec_flight_controller"), inside_pod=(0, 2)))
     zc = xt.hi[2] + 3
-    R.append(Route("Remote ID lead", "signal", [_P(rid.lo[0] + 2, 0.5 * (rid.lo[1] + rid.hi[1]), rid.hi[2] - 2),
-                                                _P(x_cor + 6, 10, zc), _P(x_cor, sgn_fc * 20, zc), _P(fc.hi[0] - 6, fc_in - sgn_fc * 4, zt)],
-                   exempt=("elec_remote_id", "elec_flight_controller"), inside_pod=(0, 3)))
+    if lay.st.remote_id == "generic":  # the db120 is standalone (own battery and GPS): no lead to the FC
+        R.append(Route("Remote ID lead", "signal", [_P(rid.lo[0] + 2, 0.5 * (rid.lo[1] + rid.hi[1]), rid.hi[2] - 2),
+                                                    _P(x_cor + 6, 10, zc), _P(x_cor, sgn_fc * 20, zc), _P(fc.hi[0] - 6, fc_in - sgn_fc * 4, zt)],
+                       exempt=("elec_remote_id", "elec_flight_controller"), inside_pod=(0, 3)))
     # BEC: in from the XT60's aircraft side, out to the Pi's 5 V pins
     R.append(Route("BEC in", "5V pair", [_P(xt.hi[0] - 4, -sgn_fc * 12, xt.hi[2] - 1), _P(xt.hi[0] - 4, -sgn_fc * 30, pi.hi[2] + 3),
                                          _P(bec.lo[0] + 4, 0.5 * (bec.lo[1] + bec.hi[1]), pi.hi[2] + 3),
@@ -841,8 +867,12 @@ def cg_check(lay: Layout, placed: list[Placed], routes: list[Route], printed=Non
     target = bu.choices.cg_target_x_m * 1000
     shift = (target - x) * m / m_bat
     e_new = sum(r[0] for r in rows if r[3])
+    b = lay.battery
+    # room left at the tighter end once the pack sits on target (= travel - |shift| when the tray is centred on the pack)
+    room = (lay.st.tray_travel_mm - abs(shift) if "x_tray" not in b
+            else min(b["x_max"] - (b["x"] + shift), (b["x"] + shift) - b["x_min"]))
     return dict(mass_g=m, cg_x=x, target=target, battery_shift=shift, battery_x=lay.battery["x"],
-                travel=lay.st.tray_travel_mm, elec_new_g=e_new, elec_old_g=sum(o[0] for o in old_e),
+                travel=lay.st.tray_travel_mm, travel_room=room, elec_new_g=e_new, elec_old_g=sum(o[0] for o in old_e),
                 harness_g=harness, harness_allow_g=next(it.mass_kg for it in bu.items if it.name.startswith("Wiring")) * 1000,
                 printed_g=sum(mg for mg, _ in printed) if printed else None)
 
@@ -978,10 +1008,11 @@ def build(lay: Layout, R: Recipe | None = None) -> Electronics:
                           min(c["cg_x"] - lo_band, hi_band - c["cg_x"]), 0.0, ">=",
                           note="M1.4/M2.1 band: static margin about 9 % at the forward end, 5 % at the aft end"))
     e.checks.append(Check("pack shift that puts the CG on the 261 mm target, inside the tray travel",
-                          c["travel"] - abs(c["battery_shift"]), 0.0, ">=",
+                          c["travel_room"], 0.0, ">=",
                           note=f"CG {c['cg_x']:.1f} mm with datasheet masses at the CAD positions"
                                + (" and the printed parts' CAD masses" if c["printed_g"] else "") + "; the pack moves "
-                               f"{c['battery_shift']:+.1f} mm of its +-{c['travel']:.0f} mm to sit on {c['target']:.0f} mm"))
+                               f"{c['battery_shift']:+.1f} mm of its +-{c['travel']:.0f} mm to sit on {c['target']:.0f} mm"
+                               + (f" (tray held at {lay.battery['x_tray']:.0f} mm)" if "x_tray" in lay.battery else "")))
     return e
 
 
