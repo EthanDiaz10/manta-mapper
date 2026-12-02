@@ -905,6 +905,8 @@ def layout(geom: BWBGeometry, st: CadSettings | None = None, battery_x_mm: float
             battery_x = new_x
             break
         battery_x = new_x
+    if tray_x_mm is not None:  # the pack slides on a held tray: 0.01 mm is plenty, and keeps the CAD-mass closure's
+        battery_x = round(float(battery_x), 2)  # last-digit float noise (it varies by platform) out of the recipe
     tray_c = battery_x if tray_x_mm is None else tray_x_mm
     tray_x0 = tray_c - st.tray_travel_mm - bat_L / 2 - st.stop_len_mm
     tray_x1 = tray_c + st.tray_travel_mm + bat_L / 2 + st.stop_len_mm
