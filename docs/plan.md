@@ -49,7 +49,7 @@ the numbers before anything is built.
 | M3.1 Build | panels hot-wired from XPS 250 and vacuum bagged with the ply book; pod laid up in the M2.7 molds; assembled; mass and CG measured (VAL-4) |
 | M3.2 Bench tests | camera trigger at ≥ 1 Hz for 40 min (CAM-1) and distance triggering (CAM-1b); failsafes (REG-5); Remote ID |
 | M3.3 Glide test | manual hand-launched glide, trim and CG confirmed |
-| M3.4 Manual flights | stall, glides for the drag polar, cruise power, pitch doublets (VAL-1 to VAL-7) |
+| M3.4 Manual flights | stall, glides for the drag polar, cruise power, pitch doublets, yaw doublets for Dutch roll (VAL-1 to VAL-7, VAL-10) |
 | M3.5 Autonomous survey | 25 ha survey in AUTO, WebODM products (MIS-1, MIS-6) |
 | M3.6 Correlation report | predicted vs measured for every VAL target, with what was learned |
 

@@ -38,7 +38,7 @@ mission requirements ─▶ constraint analysis ─▶ airfoils ─▶ parametri
 | Aero and stability (M1.4) | neutral point, CG band 261–275 mm, stall starts inboard, camera tilt | [aero_stability.md](docs/aero_stability.md) |
 | Weights and propulsion (M1.5) | every part weighed and placed; X2216 + 10x6 + 3S1P P45B | [weights_propulsion.md](docs/weights_propulsion.md) |
 | Optimizer (M1.6, M1.6b) | 1.92 m span, AR 8.6, re-run for the glass build; fixes the baseline's weak Dutch roll; raising the fins for tip clearance costs too much damping | [optimizer.md](docs/optimizer.md) |
-| VSPAERO (M1.7) | found and fixed a rate-derivative bug; neutral point cross-check | [vspaero.md](docs/vspaero.md) |
+| VSPAERO (M1.7) | found and fixed a rate-derivative bug; neutral point cross-check; 1.92 m design: stable, Dutch roll marginal (flight-tested as VAL-10) | [vspaero.md](docs/vspaero.md) |
 | CFD (M2.1) | OpenFOAM k-ω SST settles the neutral point; the CG band holds | [cfd.md](docs/cfd.md) |
 | Structure (M2.2) | gusts and fin tip strikes, not 4 g, size a telescoping carbon spar | [structures.md](docs/structures.md) |
 

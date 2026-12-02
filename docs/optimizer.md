@@ -38,7 +38,9 @@
 > - a rear hatch rule of 80 mm, since the spar line moved 11 mm aft and left
 >   85 mm of opening under the 90 mm wide lid.
 >
-> VSPAERO has not checked this run yet, and it runs on the laptop.
+> VSPAERO (laptop, 2026-12-01) agrees on lift, drag and the neutral point. It gives yaw
+> stiffness 0.0046 and Dutch roll damping 0.06 to 0.08, against the pipeline's 0.095; see
+> [vspaero.md](vspaero.md). Ethan kept the design and moved the damping check to flight test (VAL-10).
 > [optimizer_report.txt](optimizer_report.txt) and
 > [optimizer_result.json](optimizer_result.json) are from this run.
 

@@ -917,6 +917,7 @@ def main(argv: list[str] | None = None) -> None:  # pragma: no cover - CLI
     if a.json:
         Path(a.json).write_text(json.dumps(to_json(results), indent=1, default=float))
     if a.plots:
+        Path(a.plots).mkdir(parents=True, exist_ok=True)
         plot_comparison(results, str(Path(a.plots) / "vspaero_comparison.png"))
 
 
