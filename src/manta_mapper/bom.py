@@ -94,7 +94,7 @@ SHIPPING_USD = {
     "Amazon": 0.0, "FAA": 0.0, "Hardware store": 0.0, "Home Depot": 0.0, "Home Depot / Lowe's": 0.0,
     "Craft / hardware store": 0.0, "Art store": 0.0, "Any US hobby or electronics shop": 0.0, "": 0.0,
     "US Composites": 25.0, "Fibre Glast / US Composites": 0.0, "Fibre Glast": 15.0, "FoamByMail": 25.0,
-    "Defiance RC": 12.0,
+    "Defiance RC": 12.0, "18650BatteryStore": 12.0, "Local battery shop": 0.0,
 }
 DEFAULT_SHIPPING_USD = 9.0
 
@@ -146,25 +146,32 @@ ITEMS: list[Item] = [
          notes="was missing (professor's review): tape top hinge along the hinge line, 45 deg bevel underneath"),
     Item("shared", "Avionics", "Servo extension leads 300 mm (10-pack)", "FC to panel-root plugs", 1, 7.59, AZ,
          _amz("B01LA9YDEI"), C1128),
-    Item("shared", "Propulsion", "SunnySky X2216 V3 1100 KV, LONG shaft", "motor (also checks the nacelle coupon)", 1,
-         24.99, "BuddyRC", "https://www.buddyrc.com/products/sunnysky-x2216-v3-brushless-motors-long-shaft-version", C1202,
-         notes="was the short-shaft version, whose listing says no shaft for a collet: a folding-prop spinner needs one. "
-               "Same 34 A / 480 W motor, comes with X mount and prop adapter. Measure the shaft before buying the collet"),
-    Item("shared", "Propulsion", "Hobbywing Skywalker 40A V2 ESC", "pull the red wire from its signal plug", 1, 22.50, AZ,
-         _amz("B0DQD224P9"), C1128),
+    Item("shared", "Propulsion", "SunnySky X2814 1100 KV", "motor (v4 design, PR 30: 2.0 kg design mass)", 1, 29.99,
+         "ReadyMadeRC", "https://www.readymaderc.com/products/details/sunny-sky-x2814-1100kv", C1202,
+         notes="113 g, 55 A for 30 s; design peak 32 A. Replaces the X2216 (too little thrust at 2.0 kg). Fallback: "
+               "X2814 900 KV ($29.99, only 1 left, 4 mm shaft) with a 12x6 and a 40 A ESC. Measure the shaft "
+               "before buying the collet"),
+    Item("shared", "Propulsion", "32-bit 60 A 2-6S plane ESC with 5 A BEC (V-Good RC)", "60 A ESC per the v4 design; "
+         "pull the red wire from its signal plug", 1, 23.99, "GetFPV",
+         "https://www.getfpv.com/v-good-rc-32-bit-60a-2-6s-brushless-esc-for-rc-airplane.html", C1202,
+         notes="in stock; 58 g. The design names BLHeli_32, which is discontinued as single plane ESCs; this one is "
+               "32-bit and programmable but the page doesn't name the firmware. ArduPilot drives it with plain PWM, "
+               "so nothing depends on BLHeli_32. Replaces the Skywalker 40A"),
     Item("shared", "Propulsion", "Aloft 30 mm folding-prop spinner (8 mm yoke, 3 mm pins)", "pusher prop hub (CAD: 30 mm spinner)",
          1, 10.25, "Aloft Hobbies", "https://alofthobbies.com/collections/spinners-for-folding-props", C1202),
     Item("shared", "Propulsion", "Aloft folding-spinner collet, bore = motor shaft (5 mm listed)", "clamps the spinner to the shaft",
          1, 5.25, "Aloft Hobbies", "https://alofthobbies.com/products/folding-prop-spinner-collet-5mm-fits-30mm", C1202,
-         notes="order after measuring the shaft with calipers; low stock"),
-    Item("shared", "Propulsion", "Aeronaut CAM Carbon Z 10x6 folding blades (8 mm root)", "pusher prop; fit the blades for "
-         "pusher rotation", 1, 12.20, "Aloft Hobbies", "https://alofthobbies.com/products/aeronaut-cam-10x6-25-5x15-cm", C1202,
-         notes="replaces an Amazon spinner set whose shaft fit couldn't be confirmed; low stock (7 left)"),
-    Item("shared", "Propulsion", "Flywoo Explorer Molicel P45B 21700 3S1P 4500 mAh, XT60", "the design pack", 1, 39.99,
-         "Defiance RC", "https://www.defiancerc.com/products/flywoo-explorer-molicell-p45b-21700-3s1p-4500mah-lionpack-battery",
-         C1202, notes="still sold out 2026-12-02 (listing also mentions XT30; buy the XT60 version). The other ready-made "
-                      "3S 21700 packs at GetFPV are out of stock too. Fallback: P45B cells (GetFPV, in stock) welded 3S1P "
-                      "by a battery shop with a JST-XH balance lead and 100 mm XT60 leads. Not needed until the test build"),
+         notes="order after measuring the X2814 shaft with calipers; low stock"),
+    Item("shared", "Propulsion", "Aeronaut CAM Carbon Z 11x6 folding blades", "pusher prop (v4: 11x6); fit the blades for "
+         "pusher rotation", 1, 12.45, "Aloft Hobbies", "https://alofthobbies.com/products/aeronaut-cam-11x6-28x15-cm", C1202,
+         notes="low stock (4 left); root not stated on the page: confirm it fits the 8 mm spinner yoke"),
+    Item("shared", "Propulsion", "Samsung 50S 21700 5000 mAh 25 A cells", "3S2P design pack (v4: 91.8 Wh usable, "
+         "~455 g)", 6, 4.99, "18650BatteryStore",
+         "https://18650batterystore.com/products/samsung-50s-21700-5000mah-25a-battery", C1202,
+         notes="in stock, ships from Georgia. No ready-made 3S2P 50S pack from a US seller, so the cells are welded"),
+    Item("shared", "Propulsion", "3S2P pack build: spot-welded nickel, JST-XH balance lead, XT60 leads, fish paper, "
+         "heat-shrink", "a battery shop builds the 3S2P pack", 1, 30.00, "Local battery shop", "", EST,
+         notes="never solder directly to 21700 cells"),
     Item("shared", "Camera", "Raspberry Pi Camera Module 3, standard lens (not Wide)", "3 cm/px survey camera", 1, 32.95,
          "SparkFun", "https://sparkfun.com/products/21331", C1202),
     Item("shared", "Camera", "Camera cable Mini-to-Standard (22 to 15 pin), 200 mm", "Camera Module 3 to the Pi 5 (same 22-pin connector as the Zero)", 1,
@@ -274,13 +281,14 @@ ITEMS: list[Item] = [
     # ------------------------------------------------------------------ 6. flight spares + crash replacements
     Item("spares", "Flight spares", "Emax ES08MD II 12 g servo (spares)", "a stripped or crushed elevon servo", 2, 10.85,
          "ReadyMadeRC", "https://www.readymaderc.com/products/details/emax-es08mdii-12g-digital-metal-gear-servo", C1202),
-    Item("spares", "Flight spares", "Aeronaut CAM Carbon Z 10x6 folding blades (spare pairs)", "blades break on belly "
-         "landings that catch the prop", 2, 12.20, "Aloft Hobbies",
-         "https://alofthobbies.com/products/aeronaut-cam-10x6-25-5x15-cm", C1202),
-    Item("spares", "Flight spares", "Second 3S1P P45B 21700 pack", "back-to-back flights and a spare if a pack is "
-         "damaged", 1, 39.99, "Defiance RC",
-         "https://www.defiancerc.com/products/flywoo-explorer-molicell-p45b-21700-3s1p-4500mah-lionpack-battery", C1202,
-         notes="same pack and same stock caveat as section 1"),
+    Item("spares", "Flight spares", "Aeronaut CAM Carbon Z 11x6 folding blades (spare pairs)", "blades break on belly "
+         "landings that catch the prop", 2, 12.45, "Aloft Hobbies",
+         "https://alofthobbies.com/products/aeronaut-cam-11x6-28x15-cm", C1202),
+    Item("spares", "Flight spares", "Samsung 50S 21700 cells for a second 3S2P pack", "back-to-back flights and a spare "
+         "if a pack is damaged", 6, 4.99, "18650BatteryStore",
+         "https://18650batterystore.com/products/samsung-50s-21700-5000mah-25a-battery", C1202),
+    Item("spares", "Flight spares", "Second 3S2P pack build", "built with the first pack", 1, 30.00, "Local battery shop",
+         "", EST),
     Item("spares", "Flight spares", "Du-Bro #107 control horns (spare 2-pack)", "", 1, 1.77, "ReadyMadeRC",
          "https://www.readymaderc.com/products/details/dubro-1-2a-control-horns-number-107-2pcs", C1202),
     Item("spares", "Crash spar set", "Carbon tube 12x10 x 1000 mm", "replacement root spar after a crash", 1, 19.99,
@@ -406,6 +414,9 @@ AUDIT_FINDINGS: list[tuple[str, str]] = [
 
 #: The professor's review of the BOM and one-pager (2026-12-02), and what each comment changed here.
 REVIEW_CHANGES: list[tuple[str, str]] = [
+    ("Weight: state the margin, analyse at ~1.5 kg+", "The v4 design (PR 30) is sized at 2.0 kg. Propulsion moved to an "
+     "X2814 1100 KV, 11x6 folding prop, 60 A ESC and a 3S2P Samsung 50S pack (91.8 Wh usable); the spare pack is "
+     "3S2P too. Hand launch stays; a bungee hi-start is an optional backup (below the totals)."),
     ("Shipping and tax are real", "Added per-seller shipping estimates and Las Cruces GRT (8.39 %) on everything "
      "still to buy, per phase."),
     ("Contingency at 15 %", "Added on top of parts, shipping and tax."),
@@ -671,7 +682,10 @@ def render_md(items=ITEMS) -> str:
     L.append("## Not in the totals\n")
     L.append("- Laptop (Mission Planner, SITL, WebODM) and the 3D printer.")
     L.append("- AMA membership (~$85/year, optional; includes liability insurance).")
-    L.append("- Catapult parts (hand launch is the baseline; the catapult is a stretch goal).")
+    L.append("- **Optional launch backup, ~$40:** a bungee hi-start (ground stake, 10-15 m latex tubing, 30-45 m "
+             "braided line, small parachute or streamer, steel ring) plus a small steel tow hook in a flush, "
+             "replaceable belly hard point. Hand launch is the baseline; buy it for calm, hot days or if the "
+             "as-built mass grows (docs/design_v4.md).")
     L.append("- Software (Ansys, SolidWorks and the like): it comes through the university partnership.")
     L.append("- The RTK survey option above, and the AMD camera kit (lent by the professor).")
     return "\n".join(L) + "\n"

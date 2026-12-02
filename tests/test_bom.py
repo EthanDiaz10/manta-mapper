@@ -37,7 +37,7 @@ def test_budget_adds_shipping_tax_and_contingency():
 def test_review_items_are_on_the_list():
     names = " ".join(i.item for i in bom.ITEMS)
     for word in ("SiK Telemetry", "Raspberry Pi 5", "Blenderm", "Ground control targets",
-                 "tape measure", "Second 3S1P"):
+                 "tape measure", "Samsung 50S", "X2814 1100", "11x6"):
         assert word in names, word
     assert "Raspberry Pi 4" not in names and "Pi Zero 2 W" not in names  # Pi 5 only (Ethan, 2026-12-02)
     assert sum(1 for i in bom.ITEMS if i.section == "spares" and i.group == "Crash spar set") == 3
