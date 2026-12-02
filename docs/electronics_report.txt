@@ -3,14 +3,14 @@ Every part is a detailed model built from its datasheet (recipe ops, so Fusion a
 STEP models dropped into cad/electronics_step/ replace them in Fusion (see the STEP list below).
 
 -- Parts and where they sit (world bounding box, mm) --
+  remote_id             25 g  centre (  172,   -66,    -2)  x 153-191  BlueMark DroneBeacon db120 standalone Remote ID (own GPS + 600 mAh battery)
   pi_zero_2w            14 g  centre (  270,   +57,    -5)  x 236-304  Raspberry Pi Zero 2 W + heatsink + microSD
   flight_controller     35 g  centre (  261,   -57,    -3)  x 235-287  SpeedyBee F405 WING (FC + PDB stack)
   esc                   35 g  centre (  312,   -46,    -4)  x 300-325  40 A BLHeli_S ESC (shrink-wrapped)
-  remote_id             12 g  centre (  320,   +41,    -3)  x 308-332  Remote ID broadcast module
   airspeed              12 g  centre (   46,    +0,    -5)  x 30-62  Matek ASPD-4525 airspeed sensor + pitot
   bec                    6 g  centre (  295,   +81,    -7)  x 282-308  5 V 3 A buck BEC
   receiver               2 g  centre (  308,   -77,    -8)  x 298-316  RadioMaster RP2 ELRS receiver
-  battery              226 g  centre (  194,    +0,    +0)  x 156-231  3S1P Molicel P45B 21700 pack (shrink-wrapped, 14 AWG leads)
+  battery              226 g  centre (  207,    +0,    +0)  x 169-244  3S1P Molicel P45B 21700 pack (shrink-wrapped, 14 AWG leads)
   camera_module_3        4 g  centre (  106,    +3,    -9)  x 93-119  Raspberry Pi Camera Module 3 (standard lens)
   gps                    9 g  centre (   93,    +0,   +35)  x 83-103  Matek M10Q-5883 GPS + compass
   xt60                   8 g  centre (  273,    +0,    -2)  x 265-281  XT60 pair, mated
@@ -20,7 +20,7 @@ STEP models dropped into cad/electronics_step/ replace them in Fusion (see the S
   servo_left            12 g  centre (  327,  -347,    +2)  x 311-344  Emax ES08MD II digital metal-gear servo
 
 -- Wiring routes --
-  battery lead               14AWG pair        34 mm, supplied 100 mm
+  battery lead               14AWG pair        21 mm, supplied 100 mm
   XT60 to FC power pads      14AWG pair        62 mm
   FC PDB to ESC              14AWG pair        20 mm
   ESC to motor               16AWG x3         179 mm, supplied 210 mm
@@ -28,21 +28,20 @@ STEP models dropped into cad/electronics_step/ replace them in Fusion (see the S
   servo lead left            servo lead       186 mm, supplied 250 mm
   servo extension right      servo lead       236 mm, supplied 300 mm
   servo lead right           servo lead       191 mm, supplied 250 mm
-  GPS lead                   signal           194 mm
-  airspeed lead              signal           219 mm
+  GPS lead                   signal           192 mm
+  airspeed lead              signal           238 mm
   receiver lead              signal            22 mm
-  Remote ID lead             signal            85 mm
   BEC in                     5V pair           78 mm
   BEC to Pi 5 V              5V pair           42 mm
   camera ribbon              ribbon           174 mm, supplied 200 mm
   pitot tube                 silicone 2 mm     63 mm
   pitot line static          silicone 2 mm     13 mm, supplied 150 mm
   pitot line total           silicone 2 mm     13 mm, supplied 150 mm
-  modelled harness about 23 g (weights.py allows 37 g for wiring)
+  modelled harness about 22 g (weights.py allows 37 g for wiring)
 
 -- Checks --
-  [OK ] wiring clear of parts, structure and the skin (tightest route): 0.7 mm (limit >= 0.5 mm)  servo extension right by the elec_remote_id
-  [OK ] battery lead: lead long enough: 31.0 mm (limit >= 0 mm)  route 34 mm + allowances; 100 mm = build the pack with 100 mm leads
+  [OK ] wiring clear of parts, structure and the skin (tightest route): 1.6 mm (limit >= 0.5 mm)  GPS lead by the elec_remote_id
+  [OK ] battery lead: lead long enough: 43.9 mm (limit >= 0 mm)  route 21 mm + allowances; 100 mm = build the pack with 100 mm leads
   [OK ] ESC to motor: lead long enough: 16.1 mm (limit >= 0 mm)  route 179 mm + allowances; 210 mm = ESC 60 mm + motor 50 mm + a 100 mm 16 AWG extension set with 3.5 mm bullets
   [OK ] servo extension left: lead long enough: 152.4 mm (limit >= 0 mm)  route 133 mm + allowances; 300 mm = 300 mm servo extension, root plug to the flight controller
   [OK ] servo lead left: lead long enough: 49.1 mm (limit >= 0 mm)  route 186 mm + allowances; 250 mm = the servo's own lead, servo to the plug at the panel root
@@ -52,15 +51,15 @@ STEP models dropped into cad/electronics_step/ replace them in Fusion (see the S
   [OK ] pitot line static: lead long enough: 121.8 mm (limit >= 0 mm)  route 13 mm + allowances; 150 mm = Matek kit silicone line
   [OK ] pitot line total: lead long enough: 121.8 mm (limit >= 0 mm)  route 13 mm + allowances; 150 mm = Matek kit silicone line
   [OK ] GPS under the front lid clears the parts below it: 29.6 mm (limit >= 3 mm)
-  [OK ] compass to the nearest battery/motor current wire: 143.5 mm (limit >= 100 mm)  keeps the compass error from motor current small; calibrate with the motor running (compassmot)
+  [OK ] compass to the nearest battery/motor current wire: 156.0 mm (limit >= 100 mm)  keeps the compass error from motor current small; calibrate with the motor running (compassmot)
+  [OK ] remote_id goes in through the front hatch: 52.0 mm (limit >= 2 mm)  then slides 45 mm under the skin
   [OK ] pi_zero_2w goes in through the rear hatch: 16.6 mm (limit >= 2 mm)  then slides 27 mm under the skin
   [OK ] flight_controller goes in through the rear hatch: 33.1 mm (limit >= 2 mm)  then slides 28 mm under the skin
   [OK ] esc goes in through the rear hatch: 40.1 mm (limit >= 2 mm)  then slides 24 mm under the skin
-  [OK ] remote_id goes in through the rear hatch: 50.1 mm (limit >= 2 mm)  then slides 19 mm under the skin
   [OK ] airspeed goes in through the front hatch: 68.0 mm (limit >= 2 mm)  then slides 15 mm under the skin
   [OK ] bec goes in through the rear hatch: 60.1 mm (limit >= 2 mm)  then slides 44 mm under the skin
   [OK ] receiver goes in through the rear hatch: 67.1 mm (limit >= 2 mm)  then slides 38 mm under the skin
-  [OK ] battery goes in through the front hatch: 24.0 mm (limit >= 2 mm)  then slides 60 mm under the skin
+  [OK ] battery goes in through the front hatch: 24.0 mm (limit >= 2 mm)  then slides 73 mm under the skin
   [OK ] xt60 goes in through the rear hatch: 55.1 mm (limit >= 2 mm)  sits right under it
   [OK ] servo (on its side) inside the panel: EPP left over it: 4.2 mm (limit >= 2 mm)  panel 16.2 mm deep over the pocket, servo 11.5 mm thick; upright (24 mm) it would stick out
   [OK ] servo pocket clear of the spar: 21.3 mm (limit >= 8 mm)
@@ -68,8 +67,8 @@ STEP models dropped into cad/electronics_step/ replace them in Fusion (see the S
   [OK ] camera lens tip recessed above the outer skin (datasheet lens length): 5.8 mm (limit >= 3 mm)
   [OK ] camera lens housing inside the mount's lens hole: 1.0 mm (limit >= 0.5 mm)
   [OK ] motor-lead bundle through the nacelle bore: 6.9 mm (limit >= 3 mm)  room left round the bundle at the narrow front of the bore
-  [OK ] CG inside the 261-275 mm band with the pack at its nominal slot: 0.9 mm (limit >= 0 mm)  M1.4/M2.1 band: static margin about 9 % at the forward end, 5 % at the aft end
-  [OK ] pack shift that puts the CG on the 261 mm target, inside the tray travel: 15.1 mm (limit >= 0 mm)  CG 261.9 mm with datasheet masses at the CAD positions and the printed parts' CAD masses; the pack moves -4.9 mm of its +-20 mm to sit on 261 mm
+  [OK ] CG inside the 261-275 mm band with the pack at its nominal slot: 1.1 mm (limit >= 0 mm)  M1.4/M2.1 band: static margin about 9 % at the forward end, 5 % at the aft end
+  [OK ] pack shift that puts the CG on the 261 mm target, inside the tray travel: 13.4 mm (limit >= 0 mm)  CG 262.1 mm with datasheet masses at the CAD positions and the printed parts' CAD masses; the pack moves -6.3 mm of its +-20 mm to sit on 261 mm (tray held at 194 mm)
 
 -- Bought-part changes --
   Raspberry Pi Standard-Mini camera cable 200 mm, replaces the 150 mm Zero ribbon: $2
@@ -77,9 +76,9 @@ STEP models dropped into cad/electronics_step/ replace them in Fusion (see the S
   Emax ES08MD II servos now lie on their side at 45 % chord (pocket moves; no cost): $0
 
 -- CG --
-  electronics at datasheet masses: 466 g (weights.py had 468 g for the same parts)
-  aircraft 1287 g, CG x = 261.9 mm (target 261, band 261-275)
-  pack centre now 194 mm; -4.9 mm puts the CG back on 261 mm (tray travel +-20 mm)
+  electronics at datasheet masses: 479 g (weights.py had 468 g for the same parts)
+  aircraft 1300 g, CG x = 262.1 mm (target 261, band 261-275)
+  pack centre now 207 mm; -6.3 mm puts the CG back on 261 mm (tray travel +-20 mm)
 
 -- Notes --
   battery lead: pack lead; 20 mm of slack so the pack can slide 20 mm aft

@@ -139,7 +139,9 @@ def test_payload_packing_is_clear_and_holds_the_cg(lay, geom):
         for b in names[i + 1:]:
             assert not p[a].overlaps(p[b]), (a, b)
     # moving items and the battery keeps the CG where weights.py put it
-    moment = sum(s.mass_g * (0.5 * (p[s.name].lo[0] + p[s.name].hi[0]) - s.pref[0] * lay.pod.c0) for s in cad.PAYLOAD)
+    xt = cad.cad_build_choices(lay.st.build).cg_target_x_m * 1000
+    moment = sum(s.mass_g * (0.5 * (p[s.name].lo[0] + p[s.name].hi[0]) - s.pref[0] * lay.pod.c0)
+                 + (s.mass_g - (s.weights_mass_g or s.mass_g)) * (s.pref[0] * lay.pod.c0 - xt) for s in cad.payload_specs(lay.st))
     bat = lay.battery
     assert moment + bat["mass_g"] * (bat["x"] - bat["x_weights"]) == pytest.approx(0, abs=0.6 * bat["mass_g"])
 

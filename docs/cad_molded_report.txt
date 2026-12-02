@@ -29,7 +29,7 @@ Anti-rotation pin 3 mm at 60% chord; panel catch: 2 x 10x3 mm magnets per side a
 -- Hatches, tray, camera, motor, skid --
 Front hatch x 45-175 mm, 90 mm wide: cut from the cured shell; lid frame tab in a slot under the front rim, lid on a ledge, 2 x 6x2 mm magnets at the back
 Rear hatch x 229-314 mm, 90 mm wide: cut from the cured shell; lid frame tab in a slot under the front rim, lid on a ledge, 2 x 6x2 mm magnets at the back
-Battery tray x 78-213 mm, stops every 5 mm: pack centre 125-165 mm (nominal 145 for the CG target)
+Battery tray x 78-213 mm, stops every 5 mm: pack centre 125-165 mm (nominal 156 for the CG target)
 Camera at x = 254 mm, lens tilted 6 deg forward, recessed 5.7 mm; window 17 x 14 mm
 Nacelle x 322-427 mm, 24 -> 34 mm, firewall 4 mm with the X2216 16/19 mm M3 pattern; tongue bolted through the floor
 Skid: twin EPP rails x 59-411 mm at y = +-30-60 mm, flat bottom at z = -40 mm (one centre skid would cover the camera window)
@@ -70,16 +70,17 @@ Tip fins: pegged (2 x 3 mm) and taped; fin root trimmed 2.3 deg to meet the pane
   [OK ] every tile has its clamp bolts: 1.0 (limit >= 1)  aftL 1, aftR 1, fwdL 2, fwdR 2
 
 -- Payload, packed automatically (nearest free spot to its weights.py position) --
+  Remote ID          at (  172,  -66) mm:  -132 mm along,  -96 mm across, turned 90 deg
   camera + mount     at (  254,   +0) mm:   +21 mm along,   +0 mm across
   Pi Zero 2 W        at (  268,  +56) mm:    +1 mm along,   +1 mm across, turned 90 deg
   flight controller  at (  254,  -47) mm:    +0 mm along,   +3 mm across, turned 90 deg
   ESC                at (  312,  -46) mm:    -0 mm along,   -1 mm across
-  Remote ID          at (  305,  +36) mm:    +1 mm along,   +6 mm across
   airspeed sensor    at (   46,   +0) mm:    -0 mm along,   +0 mm across
-  BEC                at (  298,  +59) mm:    +2 mm along,   -1 mm across
+  BEC                at (  295,  +59) mm:    -1 mm along,   -1 mm across, turned 90 deg
   receiver           at (  308,  -67) mm:    -1 mm along,  -27 mm across
-  battery centre 145 mm (weights.py 147 mm) keeps the CG on 261 mm
-  pack nominal set from the CAD masses: weights.py seed 128 mm -> 145 mm
+  battery centre 156 mm (weights.py 145 mm) keeps the CG on 261 mm
+  battery tray held at its earlier slot, 145 mm: the pack slides inside it (125-165 mm)
+  pack nominal set from the CAD masses: weights.py seed 128 mm -> 156 mm (tray held at 145 mm: travel -31/+9 mm from there)
 
 -- Parts (built by cad_mesh from the same recipe) --
   rib_inner_R            LW-ASA                     x1    14.1 cm3    9.9 g  bbox 40 x 20 x 48 mm  fits
@@ -111,6 +112,6 @@ Tip fins: pegged (2 x 3 mm) and taped; fin root trimmed 2.3 deg to meet the pane
   (mold tile masses above are solid PETG; printed with 1.6 mm walls and 15% gyroid infill all eight weigh about 3.7 kg)
   printed internals + nose cap, nacelle, camera mount, stops: 179 g; glass (shell, belly, seam tape, flox): 118 g
   weights.py had 198 g for these (pod shell + frames, nose cap, motor plate, camera mount): +99 g. Aircraft as built ~1308 g with the 20 % structure allowance.
-  CG with every CAD mass (glass, printed parts, datasheet electronics at their CAD positions): 261.5 mm with the pack at its nominal 145 mm slot (target 261); the whole +-20 mm tray travel is left for the build
+  CG with every CAD mass (glass, printed parts, datasheet electronics at their CAD positions): 261.5 mm with the pack at its nominal 156 mm slot (target 261); the whole +-20 mm tray travel is left for the build
 
-Recipe: 602 solids, 74 parts (26 printed)
+Recipe: 599 solids, 73 parts (26 printed)

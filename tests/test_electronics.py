@@ -37,7 +37,9 @@ def test_every_electronics_check_passes(lay, recipe):
 def test_every_bought_part_is_placed_and_in_the_recipe(lay, recipe):
     names = {p["name"] for p in recipe.parts}
     placed = {p.name for p in lay.electronics.placed}
-    for key in E.PARTS:
+    keys = {key for key in E.PARTS if key not in E.REMOTE_ID_KEYS.values()} | {"remote_id"}  # one Remote ID, either module
+    assert {p.key for p in lay.electronics.placed if p.name == "elec_remote_id"} == {E.REMOTE_ID_KEYS[lay.st.remote_id]}
+    for key in sorted(keys):
         if key == "servo":
             assert {"elec_servo_left", "elec_servo_right"} <= placed
         else:
@@ -52,7 +54,8 @@ def test_every_bought_part_is_placed_and_in_the_recipe(lay, recipe):
 
 def test_payload_models_sit_in_the_packed_boxes(lay):
     boxes = {b.name: b for b in lay.payload}
-    for pname, key in E.PAYLOAD_KEYS.items():
+    for pname in E.PAYLOAD_KEYS:
+        key = E.payload_key(pname, lay.st)
         if key == "camera_module_3":
             continue
         b = boxes[pname]

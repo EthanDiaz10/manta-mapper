@@ -128,8 +128,8 @@ used.
 - **Fusion run**: done on the laptop on 2026-11-28. It built 56 of 56 parts
   with no errors and the colours came through. The STEP import path hasn't run
   yet, because no STEP files were in the folder.
-- **Remote ID module**: its envelope is generic until a specific DoC-listed
-  module is chosen.
+- **Remote ID module**: now the BlueMark db120 at its real size, beside the
+  battery (M2.7b, CAD v2.1/v3.1): see [remote_id.md](remote_id.md).
 - **Pitot exit**: through the nose cap is simplest, but a nose-in landing will
   bend the tube. Keep a spare, or move it to a panel leading edge later.
 - Elevon throws against the bevel, horn geometry and servo arm length are left
