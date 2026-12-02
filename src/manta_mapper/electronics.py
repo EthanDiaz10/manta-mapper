@@ -406,7 +406,9 @@ def place_all(lay: Layout) -> list[Placed]:
         c = 0.5 * (b.lo + b.hi)
         rot = [((0, 0, 1), 90.0)] if turned else []
         if key == "pi_zero_2w":
-            rot = [((0, 0, 1), 180.0)]  # SD card aft, camera connector forward (towards the camera)
+            # SD card aft, camera connector forward (towards the camera); turned by the packer (M2.7 molded
+            # build, camera beside it): connector inboard, towards the camera
+            rot = [((0, 0, 1), 90.0 if turned else 180.0)]
         if key == "airspeed":
             rot = []  # ports forward, to the pitot
         add(key, f"elec_{key}", rot, (c[0], c[1], b.lo[2]))
@@ -417,7 +419,8 @@ def place_all(lay: Layout) -> list[Placed]:
 
     # GPS: patch up, glued under the front hatch lid at its weights.py station
     fh = next(h for h in lay.hatches if h["name"] == "front")
-    xg = float(np.clip(93.0, fh["x0"] + 15, fh["x1"] - 15))
+    # molded build: the pack sits 50 mm further forward, so the GPS goes to the front of the lid (compass)
+    xg = float(np.clip(st.gps_x_mm if st.build == "printed" else fh["x0"] + 15, fh["x0"] + 15, fh["x1"] - 15))
     roof = pod.z_in(xg, 0)[1]
     add("gps", "elec_gps", [], (xg, 0.0, roof - PARTS["gps"].size_mm[2] - 0.5))
 
@@ -504,6 +507,8 @@ def route_all(lay: Layout, placed: list[Placed]) -> list[Route]:
     zt = fc.hi[2] - 2  # top-board header height
     x_cor = 0.5 * (fc.hi[0] + esc.lo[0])  # corridor between the FC and the ESC
     lane = side_corridor(lay)  # lanes along both sides of the battery bay
+    cb = next(b for b in lay.payload if b.name == "camera + mount")
+    lane_cam = lay.st.build == "molded" and cb.lo[0] < x_cor and cb.hi[0] > xt.hi[0]
     R = []
     # battery lead: from the pack's aft face to the XT60 (slack for +-20 mm of tray travel)
     R.append(Route("battery lead", "14AWG pair", [_P(bat.hi[0], 11, bat.lo[2] + 10), _P(bat.hi[0] + 12, 11, xt.lo[2] + 4),
@@ -512,10 +517,13 @@ def route_all(lay: Layout, placed: list[Placed]) -> list[Route]:
                    supplied="battery lead",
                    note="pack lead; 20 mm of slack so the pack can slide 20 mm aft"))
     # XT60 -> FC power pads
-    R.append(Route("XT60 to FC power pads", "14AWG pair",
-                   [_P(xt.lo[0] + 4, sgn_fc * 15, xt.lo[2] + 4), _P(x_cor, sgn_fc * 22, xt.lo[2] + 4),
-                    _P(x_cor, fc_in + sgn_fc * 6, zf), _P(fc.hi[0] - 4, fc_in + sgn_fc * 6, zf)],
-                   exempt=("elec_xt60", "elec_flight_controller", "nacelle tongue")))
+    if lane_cam:  # M2.7 molded build: the camera sits right behind the XT60, so the pair runs out to the FC's front edge
+        pts = [_P(xt.lo[0] + 4, sgn_fc * 15, xt.lo[2] + 4), _P(xt.lo[0] + 4, fc_in + sgn_fc * 6, xt.lo[2] + 4),
+               _P(fc.lo[0] + 4, fc_in + sgn_fc * 6, zf), _P(fc.hi[0] - 4, fc_in + sgn_fc * 6, zf)]
+    else:
+        pts = [_P(xt.lo[0] + 4, sgn_fc * 15, xt.lo[2] + 4), _P(x_cor, sgn_fc * 22, xt.lo[2] + 4),
+               _P(x_cor, fc_in + sgn_fc * 6, zf), _P(fc.hi[0] - 4, fc_in + sgn_fc * 6, zf)]
+    R.append(Route("XT60 to FC power pads", "14AWG pair", pts, exempt=("elec_xt60", "elec_flight_controller", "nacelle tongue")))
     # FC PDB -> ESC power
     R.append(Route("FC PDB to ESC", "14AWG pair", [_P(fc.hi[0] - 4, fc_in + sgn_fc * 10, zf), _P(x_cor, fc_in + sgn_fc * 10, zf),
                                                   _P(esc.lo[0] + 2, fc_in + sgn_fc * 10, esc.lo[2] + 4)],
@@ -536,7 +544,8 @@ def route_all(lay: Layout, placed: list[Placed]) -> list[Route]:
         a = _P(fc.hi[0] - 4, fc.lo[1] + 8 if s * sgn_fc > 0 else fc_in, zt)
         pts = [a]
         if s * sgn_fc < 0:  # cross the centreline over the XT60 and behind the battery travel
-            zc = xt.hi[2] + 3
+            # M2.7 molded build: the XT60 sits on the floor, not on the nacelle tongue: cross over the Remote ID too
+            zc = max(xt.hi[2], rid.hi[2] if lay.st.build == "molded" else -99.0) + 3
             xc = min(x_cor, fc.hi[0] + 3)  # hug the FC's aft edge, clear of whatever sits aft of the corridor
             pts += [_P(xc, a[1], zc), _P(xc + 6, 0, zc), _P(xc + 12, s * 22, zc)]
             # stay at crossing height over the parts on the far side, then drop to the root hole
@@ -581,12 +590,20 @@ def route_all(lay: Layout, placed: list[Placed]) -> list[Route]:
     # camera ribbon: camera connector (+y) -> along the side wall outside the battery rails -> Pi's CSI connector
     cpl = pl["elec_camera_module_3"]
     c0 = cpl.world((0, 14.54, 3.2))
-    csi = _P(pi.lo[0], 0.5 * (pi.lo[1] + pi.hi[1]), pi.lo[2] + 3.5)
-    yw = lane
-    R.append(Route("camera ribbon", "ribbon", [c0, _P(c0[0], yw, c0[2]), _P(c0[0], yw, -2), _P(csi[0] - 6, yw, -2),
-                                               _P(csi[0] - 6, csi[1], csi[2]), csi],
-                   exempt=("elec_camera_module_3", "elec_pi_zero_2w", "camera + mount"), inside_pod=(1, 5),
-                   supplied="camera ribbon", note="flat ribbon on edge along the side wall; the pack slides past it"))
+    if pl["elec_pi_zero_2w"].rot[0][1] == 90.0:  # Pi turned, connector inboard, beside the camera (M2.7 molded build)
+        sp = 1.0 if pi.lo[1] > 0 else -1.0
+        csi = _P(0.5 * (pi.lo[0] + pi.hi[0]), pi.lo[1] if sp > 0 else pi.hi[1], pi.lo[2] + 3.5)
+        R.append(Route("camera ribbon", "ribbon", [c0, _P(c0[0], c0[1] + 3, c0[2]), _P(c0[0], c0[1] + 3, csi[2]),
+                                                   _P(csi[0], csi[1] - sp * 3, csi[2]), csi],
+                       exempt=("elec_camera_module_3", "elec_pi_zero_2w", "camera + mount"), inside_pod=(1, 4),
+                       supplied="camera ribbon", note="short ribbon straight across to the Pi beside the camera"))
+    else:
+        csi = _P(pi.lo[0], 0.5 * (pi.lo[1] + pi.hi[1]), pi.lo[2] + 3.5)
+        yw = lane
+        R.append(Route("camera ribbon", "ribbon", [c0, _P(c0[0], yw, c0[2]), _P(c0[0], yw, -2), _P(csi[0] - 6, yw, -2),
+                                                   _P(csi[0] - 6, csi[1], csi[2]), csi],
+                       exempt=("elec_camera_module_3", "elec_pi_zero_2w", "camera + mount"), inside_pod=(1, 5),
+                       supplied="camera ribbon", note="flat ribbon on edge along the side wall; the pack slides past it"))
     # pitot: tube out through the nose on the centreline, two silicone lines back to the sensor ports
     z_n = 0.5 * sum(lay.pod.z_in(6.0, 0))
     R.append(Route("pitot tube", "silicone 2 mm", [_P(-45, 0, z_n), _P(18, 0, z_n)], exempt=("elec_airspeed",), inside_pod=(0, 0),
@@ -768,7 +785,7 @@ def printed_masses(R: Recipe, lay: Layout) -> list[tuple[float, float]] | None:
 
     from .cad import cad_build_choices
 
-    ch = cad_build_choices()
+    ch = cad_build_choices(lay.st.build)
     out = []
     for name, st_ in stats.items():
         if not st_["airframe"] or not counts_as_printed(name, ch):
@@ -777,6 +794,10 @@ def printed_masses(R: Recipe, lay: Layout) -> list[tuple[float, float]] | None:
         if name == "battery_stop":  # modelled at the origin; they sit at the ends of the pack
             x = lay.battery["x"]
         out.append((st_["mass_g"] * st_["count"], x))
+    if lay.pod.molded:  # M2.7: the glass shell, belly core and lid glass replace the weights.py pod line too
+        from .cad_molds import shell_masses
+
+        out += [(m, x) for _, m, x in shell_masses(lay)]
     return out
 
 
@@ -788,7 +809,7 @@ def cg_check(lay: Layout, placed: list[Placed], routes: list[Route], printed=Non
 
     from .cad import cad_build_choices
 
-    bu = W.build_up(lay.geom, W.default_propulsion(), cad_build_choices())
+    bu = W.build_up(lay.geom, W.default_propulsion(), cad_build_choices(lay.st.build))
     REPLACED_WEIGHT_LINES = replaced_weight_lines(bu.choices)
     rows = []  # (mass g, x mm, label, replaced?)
     used = set()
@@ -892,15 +913,56 @@ def add_to_recipe(R: Recipe, lay: Layout, placed: list[Placed], routes: list[Rou
                 items.append(R.box(f"{nm}_{i}", lo - half, hi + half + (np.eye(3)[ax] * 1e-3)))
         else:
             rad = WIRE[r.kind][0]
-            for i, (a, b) in enumerate(zip(r.pts, r.pts[1:])):
-                if np.linalg.norm(b - a) < 1e-6:
-                    continue
-                items.append(R.cyl(f"{nm}_{i}", a, b, rad))
-                if i:
-                    items.append(R.cyl(f"{nm}_j{i}", a - 0.01 * (b - a) / np.linalg.norm(b - a) * rad,
-                                       a + (b - a) / np.linalg.norm(b - a) * rad, rad))
+            if lay.st.build == "molded":
+                items = _wire_cylinders(R, nm, _merge_kinks(r.pts), rad)
+            else:  # the printed build (v2) stays exactly as it was
+                for i, (a, b) in enumerate(zip(r.pts, r.pts[1:])):
+                    if np.linalg.norm(b - a) < 1e-6:
+                        continue
+                    items.append(R.cyl(f"{nm}_{i}", a, b, rad))
+                    if i:
+                        items.append(R.cyl(f"{nm}_j{i}", a - 0.01 * (b - a) / np.linalg.norm(b - a) * rad,
+                                           a + (b - a) / np.linalg.norm(b - a) * rad, rad))
         R.part(nm, R.union(nm, items), f"wire: {r.kind}", printed=False, note=r.note or f"{r.length:.0f} mm")
         R.parts[-1].update(group="wiring", colour=colours.get(r.kind, "#888888"))
+
+
+def _merge_kinks(pts: list[np.ndarray], tol_mm: float = 0.3) -> list[np.ndarray]:
+    """Drop route corners that bend the wire by almost nothing (within ``tol_mm`` of the straight line).
+
+    Two wire cylinders meeting at a fraction of a degree overlap along a sliver Fusion's kernel can't
+    union (ASM_INCONS_GRAPH_VERTEX). The wire moves by less than ``tol_mm``, well inside the clearance
+    checks' 0.5 mm margin."""
+    out = [pts[0]]
+    for p, q in zip(pts[1:-1], pts[2:]):
+        a = out[-1]
+        ab = q - a
+        L = np.linalg.norm(ab)
+        if L > 1e-9 and np.linalg.norm(np.cross(p - a, ab)) / L < tol_mm and 0 < np.dot(p - a, ab) < L * L:
+            continue
+        out.append(p)
+    out.append(pts[-1])
+    return out
+
+
+def _wire_cylinders(R: Recipe, nm: str, pts: list[np.ndarray], rad: float) -> list[str]:
+    """One cylinder per segment, for a CAD kernel to union.
+
+    Two equal cylinders whose axes meet at a corner intersect in a pair of ellipses that cross at a
+    singular point, and Fusion's kernel can fail on that (ASM_INCONS_GRAPH_VERTEX), worst at shallow
+    bends. So every other segment is drawn 10 % thinner, which makes each corner a generic intersection,
+    and each segment runs one radius past an inside corner so the bend has no notch."""
+    out = []
+    n = len(pts) - 1
+    for i, (a, b) in enumerate(zip(pts, pts[1:])):
+        L = np.linalg.norm(b - a)
+        if L < 1e-6:
+            continue
+        u = (b - a) / L
+        a2 = a - u * rad if i > 0 else a
+        b2 = b + u * rad if i < n - 1 else b
+        out.append(R.cyl(f"{nm}_{i}", a2, b2, rad if i % 2 == 0 else 0.9 * rad))
+    return out
 
 
 def build(lay: Layout, R: Recipe | None = None) -> Electronics:
@@ -989,8 +1051,9 @@ def main(argv: list[str] | None = None) -> None:  # pragma: no cover - CLI
     ap.add_argument("--report", help="save the text report here")
     ap.add_argument("--steps", action="store_true", help="print the STEP download list (Markdown)")
     ap.add_argument("--render", help="PNG of the electronics, installed and exploded (needs manifold3d)")
+    ap.add_argument("--build", choices=cad.BUILDS, default="molded", help="molded (M2.7, default) or printed (test build)")
     a = ap.parse_args(argv)
-    lay = cad.layout(load_geometry())
+    lay = cad.closed_layout(load_geometry(), cad.CadSettings(build=a.build))
     rec = cad.build_recipe(lay)
     e = lay.electronics
     if a.render:

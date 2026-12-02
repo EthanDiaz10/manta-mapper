@@ -249,8 +249,8 @@ ITEMS: list[Item] = [
          "US Composites", "https://uscomposites.com/prices.html", C1201),
     Item("comp_tools", "Mold", "Filler primer (2 cans), wet sandpaper 400-1000", "mold surface", 1, 26.00,
          "Hardware store", "", EST),
-    Item("comp_tools", "Mold", "PETG 1 kg spool (4 pod mold tiles need ~1.5 kg; rest from the owned spool)",
-         "pod mold", 1, 20.00, AZ, "https://www.amazon.com/s?k=petg+1.75+1kg", EST),
+    Item("comp_tools", "Mold", "PETG 1 kg spools (M2.7: 8 pod mold tiles need ~3.7 kg at 15 % infill; rest from the "
+         "owned spool; buy one at a time as the tiles print)", "pod mold", 3, 20.00, AZ, "https://www.amazon.com/s?k=petg+1.75+1kg", EST),
     Item("comp_tools", "Consumables", "Mixing cups and sticks, nitrile gloves", "", 1, 32.00, AZ, "", EST),
     Item("comp_tools", "Safety and measuring", "0.1 g scale, P100 respirator, safety glasses, fabric shears",
          "resin ratio, sanding glass dust", 1, 59.00, AZ, "", EST),

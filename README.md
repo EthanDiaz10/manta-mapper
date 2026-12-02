@@ -57,7 +57,7 @@ pipeline.
 | Scripted CAD (M2.3) | Fusion 360 script and mesh build from one recipe; parts split for the 300 mm printer | [cad.md](docs/cad.md) |
 | Detailed electronics (M2.5) | every bought part from its datasheet, wiring routed, CG with real masses | [electronics.md](docs/electronics.md) |
 | Test prints and coupons (M2.4) | fit gauges, pod slices, weigh-in log checked by script | [test_prints.md](docs/test_prints.md) |
-| Molded pod CAD and molds (M2.7) | next: OML surfaces, parting lines, mold tiles, battery tray forward | |
+| Molded pod CAD and molds (M2.7) | glass shell + printed internals, pack about 50 mm forward, camera behind the spar strip; flat parting plane, eight PETG mold tiles; printed pod kept as the test build | [molded_pod.md](docs/molded_pod.md) |
 | Ply book, shell FEA, sandwich coupon (M2.8–M2.10) | planned | [plan.md](docs/plan.md) |
 
 ![Skin strain against face wrinkling](docs/img/composites_strain.png)
@@ -83,7 +83,7 @@ python -m manta_mapper.weights config/mission.toml --plots docs/img --report doc
 python -m manta_mapper.optimize config/mission.toml --report docs/optimizer_report.txt --json docs/optimizer_result.json --plots docs/img
 python -m manta_mapper.structures config/mission.toml --report docs/structures_report.txt --json docs/structures_result.json --plots docs/img
 python -m manta_mapper.composites config/mission.toml --report docs/composites_report.txt --json docs/composites_result.json --plots docs/img
-python -m manta_mapper.cad --json cad/manta_cad.json --dxf cad/templates --stl cad/stl --render docs/img/cad_parts.png --report docs/cad_report.txt --plots docs/img
+python -m manta_mapper.cad --build printed --json cad/manta_cad.json --dxf cad/templates --stl cad/stl --render docs/img/cad_parts.png --report docs/cad_report.txt --plots docs/img
 pytest
 ```
 

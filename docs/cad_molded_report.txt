@@ -1,0 +1,116 @@
+== M2.7 molded pod CAD: layout, glass shell, printed internals, mold tiles ==
+(the printed-pod test build is docs/cad_report.txt; electronics: docs/electronics_molded_report.txt)
+Pod + blend: 423 mm chord, 357 mm across the panel root faces, 58 mm deepest inside
+Printer: 300 x 300 x 300 mm, usable 280 mm a side (10 mm margin)
+-- Molded pod (M2.7) --
+Shell: 4 oz +-45 + 2 oz 0/90, 0.21 mm, 2677 cm^2 behind the nose cap; belly sandwich x 59-206 mm, +-65 mm (191 cm^2, 7% of the shell; M2.6 assumed 30 %), floor 3.3 mm
+  glass shell: topside layup all over (lids included)   94.6 g at x = 234 mm
+  belly sandwich: PVC core + inner 4 oz face             7.8 g at x = 132 mm
+  parting-line seam tape, 4 oz x 25 mm                   5.4 g at x = 211 mm
+  flox and resin bonding the internals                  10.0 g at x = 216 mm
+Parting plane z = -0.68 +0.00160 x mm (0.092 deg): skins clear it by >= 0.47 mm away from the LE; under 2 deg of draft only on the LE line itself
+Molds: 2 halves x 4 tiles, split at x = 211 mm and on the centreline; 25 mm flange, open ends 15 mm past each root face; back faces at z = 52 / -30 mm
+  10 cone keys, 6 M5 clamp bolts, 16 dowels; PETG about 3.84 kg (grid estimate) at 15% infill with 1.6 mm walls (10515 cm^3 solid)
+  mold_top_fwd_L     x -25-211, y -194-0 mm, bounding box 236 x 194 x 52 mm
+  mold_top_fwd_R     x -25-211, y 0-194 mm, bounding box 236 x 194 x 52 mm
+  mold_top_aft_L     x 211-448, y -194-0 mm, bounding box 236 x 194 x 52 mm
+  mold_top_aft_R     x 211-448, y 0-194 mm, bounding box 236 x 194 x 52 mm
+  mold_bot_fwd_L     x -25-211, y -194-0 mm, bounding box 236 x 194 x 30 mm
+  mold_bot_fwd_R     x -25-211, y 0-194 mm, bounding box 236 x 194 x 30 mm
+  mold_bot_aft_L     x 211-448, y -194-0 mm, bounding box 236 x 194 x 30 mm
+  mold_bot_aft_R     x 211-448, y 0-194 mm, bounding box 236 x 194 x 30 mm
+
+-- Spar joint --
+Spar line through mid-depth: root (240.3, 178.7, 5.3) mm, tip (437.9, 957.8, 4.2) mm, sweep 14.2 deg, dihedral -0.08 deg
+Sleeve 14 mm OD x 120 mm, bore +0.15 mm for epoxy; inner rib at the spar's end, (216, +-82) mm, 40 mm long; root rib 224-332 mm
+Carbon strips 10x1 mm at x = 216 mm, floor and roof, 324 mm long (bonded 80 mm past each inner rib), flox-bonded straight to the glass, through notches in the ribs
+Anti-rotation pin 3 mm at 60% chord; panel catch: 2 x 10x3 mm magnets per side at 12%, 45% chord
+
+-- Hatches, tray, camera, motor, skid --
+Front hatch x 45-175 mm, 90 mm wide: cut from the cured shell; lid frame tab in a slot under the front rim, lid on a ledge, 2 x 6x2 mm magnets at the back
+Rear hatch x 229-314 mm, 90 mm wide: cut from the cured shell; lid frame tab in a slot under the front rim, lid on a ledge, 2 x 6x2 mm magnets at the back
+Battery tray x 78-213 mm, stops every 5 mm: pack centre 125-165 mm (nominal 145 for the CG target)
+Camera at x = 254 mm, lens tilted 6 deg forward, recessed 5.7 mm; window 17 x 14 mm
+Nacelle x 322-427 mm, 24 -> 34 mm, firewall 4 mm with the X2216 16/19 mm M3 pattern; tongue bolted through the floor
+Skid: twin EPP rails x 59-411 mm at y = +-30-60 mm, flat bottom at z = -40 mm (one centre skid would cover the camera window)
+Tip fins: pegged (2 x 3 mm) and taped; fin root trimmed 2.3 deg to meet the panel's vertical tip face
+
+-- Checks --
+  [OK ] XPS over the stepped spar, tightest point (top / bottom): 2.2 mm (limit >= 2 mm)  top 2.2, bottom 2.2 mm at 804 mm out (M2.2 asks for 2 mm)
+  [OK ] inner rib boss inside the pod (room above / below): 9.1 mm (limit >= 0.5 mm)
+  [OK ] sleeve wall inside the root face (room above / below): 5.2 mm (limit >= 1 mm)
+  [OK ] panel catch magnet 1 inside the root face: 3.1 mm (limit >= 0 mm)
+  [OK ] panel catch magnet 2 inside the root face: 3.6 mm (limit >= 0 mm)
+  [OK ] front hatch opening length: 130.0 mm (limit >= 100 mm)  pack length + 25 mm to tilt it in
+  [OK ] front hatch clear of the roof strip (M2.2: hatch must not cut it): 35.8 mm (limit >= 5 mm)
+  [OK ] rear hatch opening length: 85.1 mm (limit >= 80 mm)  reach in and lift the 68 mm Pi out flat
+  [OK ] rear hatch clear of the roof strip (M2.2: hatch must not cut it): 8.0 mm (limit >= 5 mm)
+  [OK ] battery clears the roof over its whole tray travel: 15.6 mm (limit >= 3 mm)
+  [OK ] battery slides under the roof strip: 11.2 mm (limit >= 3 mm)
+  [OK ] camera lens recessed above the outer skin: 5.7 mm (limit >= 3 mm)  belly landings: the lens never touches the dirt
+  [OK ] skid rails outside the camera view: 13.0 mm (limit >= 2 mm)
+  [OK ] fins clear of the ground sitting level on the skid: 33.2 mm (limit >= 20 mm)
+  [OK ] nose-up attitude before the folded prop touches: 7.0 deg (limit >= 6 deg)  sitting on the aft end of the skid rails
+  [OK ] payload under the roof (tightest item): 6.0 mm (limit >= 2 mm)  ESC
+  [OK ] payload clashes with structure or other items: 0.0 (limit <= 0)  none
+  [OK ] belly sandwich under the pack over its whole travel (fore / aft / side): 3.0 mm (limit >= 0 mm)  29 / 3 / 32 mm; core x 59-206 mm, +-65 mm
+  [OK ] floor strip on solid laminate (core stops ahead of it): 5.0 mm (limit >= 5 mm)
+  [OK ] mold_top_fwd_L fits the printer (236 x 194 x 52 mm): 43.6 mm (limit >= 0 mm)  spare inside 280 mm
+  [OK ] mold_top_fwd_R fits the printer (236 x 194 x 52 mm): 43.6 mm (limit >= 0 mm)  spare inside 280 mm
+  [OK ] mold_top_aft_L fits the printer (236 x 194 x 52 mm): 43.6 mm (limit >= 0 mm)  spare inside 280 mm
+  [OK ] mold_top_aft_R fits the printer (236 x 194 x 52 mm): 43.6 mm (limit >= 0 mm)  spare inside 280 mm
+  [OK ] mold_bot_fwd_L fits the printer (236 x 194 x 30 mm): 43.6 mm (limit >= 0 mm)  spare inside 280 mm
+  [OK ] mold_bot_fwd_R fits the printer (236 x 194 x 30 mm): 43.6 mm (limit >= 0 mm)  spare inside 280 mm
+  [OK ] mold_bot_aft_L fits the printer (236 x 194 x 30 mm): 43.6 mm (limit >= 0 mm)  spare inside 280 mm
+  [OK ] mold_bot_aft_R fits the printer (236 x 194 x 30 mm): 43.6 mm (limit >= 0 mm)  spare inside 280 mm
+  [OK ] parting plane inside the part away from the LE (skins clear the plane): 0.5 mm (limit >= 0.2 mm)  plane z = -0.68 +0.00160 x mm, tilted 0.092 deg: top mold pulls up, bottom down, no undercuts
+  [OK ] parting plane step at the leading edge (blend LE sits off the plane): 0.0 mm (limit <= 0.2 mm)  below the print layer height: sanded out of the mold
+  [OK ] mold face with < 2 deg draft only right at the LE parting line: 0.0 mm (limit <= 4 mm)  mm behind the LE; wax + PVA release, as for any wing mold
+  [OK ] every tile has its keys: 2.0 (limit >= 1)  aftL 2, aftR 2, fwdL 3, fwdR 3
+  [OK ] every tile has its clamp bolts: 1.0 (limit >= 1)  aftL 1, aftR 1, fwdL 2, fwdR 2
+
+-- Payload, packed automatically (nearest free spot to its weights.py position) --
+  camera + mount     at (  254,   +0) mm:   +21 mm along,   +0 mm across
+  Pi Zero 2 W        at (  268,  +56) mm:    +1 mm along,   +1 mm across, turned 90 deg
+  flight controller  at (  254,  -47) mm:    +0 mm along,   +3 mm across, turned 90 deg
+  ESC                at (  312,  -46) mm:    -0 mm along,   -1 mm across
+  Remote ID          at (  305,  +36) mm:    +1 mm along,   +6 mm across
+  airspeed sensor    at (   46,   +0) mm:    -0 mm along,   +0 mm across
+  BEC                at (  298,  +59) mm:    +2 mm along,   -1 mm across
+  receiver           at (  308,  -67) mm:    -1 mm along,  -27 mm across
+  battery centre 145 mm (weights.py 147 mm) keeps the CG on 261 mm
+  pack nominal set from the CAD masses: weights.py seed 128 mm -> 145 mm
+
+-- Parts (built by cad_mesh from the same recipe) --
+  rib_inner_R            LW-ASA                     x1    14.1 cm3    9.9 g  bbox 40 x 20 x 48 mm  fits
+  rib_root_R             LW-ASA                     x1    23.6 cm3   16.5 g  bbox 242 x 18 x 29 mm  fits
+  rib_inner_L            LW-ASA                     x1    14.1 cm3    9.9 g  bbox 40 x 20 x 48 mm  fits
+  rib_root_L             LW-ASA                     x1    23.7 cm3   16.6 g  bbox 242 x 18 x 29 mm  fits
+  battery_tray           LW-ASA                     x1     6.7 cm3    4.7 g  bbox 135 x 76 x 8 mm  fits
+  hatch_front_frame      LW-ASA                     x1    14.2 cm3   10.0 g  bbox 146 x 106 x 15 mm  fits
+  hatch_front_lid_frame  LW-ASA                     x1     6.5 cm3    4.5 g  bbox 134 x 89 x 12 mm  fits
+  hatch_rear_frame       LW-ASA                     x1    11.2 cm3    7.9 g  bbox 101 x 106 x 21 mm  fits
+  hatch_rear_lid_frame   LW-ASA                     x1     5.1 cm3    3.6 g  bbox 90 x 89 x 17 mm  fits
+  nose_ring              LW-ASA                     x1    12.5 cm3    8.7 g  bbox 16 x 227 x 48 mm  fits
+  nose_cap               TPU 95A                    x1    17.6 cm3   21.3 g  bbox 25 x 220 x 44 mm  fits
+  mold_top_fwd_L         PETG                       x1  1376.8 cm3  1748.6 g  bbox 236 x 194 x 53 mm  fits
+  mold_top_fwd_R         PETG                       x1  1377.1 cm3  1748.9 g  bbox 236 x 194 x 53 mm  fits
+  mold_top_aft_L         PETG                       x1  1914.9 cm3  2431.9 g  bbox 236 x 194 x 52 mm  fits
+  mold_top_aft_R         PETG                       x1  1915.6 cm3  2432.8 g  bbox 236 x 194 x 52 mm  fits
+  mold_bot_fwd_L         PETG                       x1   873.5 cm3  1109.4 g  bbox 236 x 194 x 34 mm  fits
+  mold_bot_fwd_R         PETG                       x1   873.9 cm3  1109.8 g  bbox 236 x 194 x 34 mm  fits
+  mold_bot_aft_L         PETG                       x1   979.3 cm3  1243.8 g  bbox 236 x 194 x 34 mm  fits
+  mold_bot_aft_R         PETG                       x1   978.7 cm3  1242.9 g  bbox 236 x 194 x 34 mm  fits
+  nacelle                ASA (solid, not foamed)    x1    31.4 cm3   33.6 g  bbox 150 x 40 x 34 mm  fits
+  camera_mount           LW-ASA                     x1    15.8 cm3   11.1 g  bbox 36 x 32 x 19 mm  fits
+  battery_stop           PETG                       x2     8.1 cm3   10.2 g  bbox 10 x 80 x 12 mm  fits
+  template_panel_root    PETG                       x1    11.4 cm3   14.5 g  bbox 244 x 25 x 3 mm  fits
+  template_panel_tip     PETG                       x1     3.3 cm3    4.2 g  bbox 127 x 14 x 3 mm  fits
+  template_fin_root      PETG                       x1     3.3 cm3    4.2 g  bbox 127 x 14 x 3 mm  fits
+  template_fin_tip       PETG                       x1     1.3 cm3    1.7 g  bbox 77 x 8 x 3 mm  fits
+  (mold tile masses above are solid PETG; printed with 1.6 mm walls and 15% gyroid infill all eight weigh about 3.7 kg)
+  printed internals + nose cap, nacelle, camera mount, stops: 179 g; glass (shell, belly, seam tape, flox): 118 g
+  weights.py had 198 g for these (pod shell + frames, nose cap, motor plate, camera mount): +99 g. Aircraft as built ~1308 g with the 20 % structure allowance.
+  CG with every CAD mass (glass, printed parts, datasheet electronics at their CAD positions): 261.5 mm with the pack at its nominal 145 mm slot (target 261); the whole +-20 mm tray travel is left for the build
+
+Recipe: 602 solids, 74 parts (26 printed)

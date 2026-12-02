@@ -75,7 +75,7 @@ comp_tools,Bagging (use-once),"Peel ply (polyester fabric), breather (quilt batt
 comp_tools,Bagging (use-once),"Mylar (Dura-Lar) sheets, 0.005 in",gloss finish on the panels,1,15.00,15.00,Art store,,estimate,,
 comp_tools,Mold,Partall #2 paste wax 12 oz + PVA release 16 oz,mold release,1,15.15,15.15,US Composites,https://uscomposites.com/prices.html,checked 2026-12-01,,
 comp_tools,Mold,"Filler primer (2 cans), wet sandpaper 400-1000",mold surface,1,26.00,26.00,Hardware store,,estimate,,
-comp_tools,Mold,PETG 1 kg spool (4 pod mold tiles need ~1.5 kg; rest from the owned spool),pod mold,1,20.00,20.00,Amazon,https://www.amazon.com/s?k=petg+1.75+1kg,estimate,,
+comp_tools,Mold,PETG 1 kg spools (M2.7: 8 pod mold tiles need ~3.7 kg at 15 % infill; rest from the owned spool; buy one at a time as the tiles print),pod mold,3,20.00,60.00,Amazon,https://www.amazon.com/s?k=petg+1.75+1kg,estimate,,
 comp_tools,Consumables,"Mixing cups and sticks, nitrile gloves",,1,32.00,32.00,Amazon,,estimate,,
 comp_tools,Safety and measuring,"0.1 g scale, P100 respirator, safety glasses, fabric shears","resin ratio, sanding glass dust",1,59.00,59.00,Amazon,,estimate,,
 option,Aramid belly,"Kevlar 285/5285 5 oz, 4HS satin, 38 in, 1 yd",outer belly face in place of 4 oz glass,1,18.75,18.75,US Composites,https://uscomposites.com/kevlar.html,checked 2026-12-01,,

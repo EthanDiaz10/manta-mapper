@@ -87,7 +87,7 @@ def test_coupons_are_closed_single_pieces_that_fit():
     from manta_mapper import cad, cad_mesh
     from manta_mapper.structures import load_geometry
 
-    lay = cad.layout(load_geometry())
+    lay = cad.layout(load_geometry(), cad.CadSettings(build="printed"))
     rec = cad.build_recipe(lay)
     built = cad_mesh.build(rec)
     stats = tp.coupon_stats(tp.coupons(rec, built, lay.st))

@@ -30,8 +30,14 @@ Conventions: millimetres in the recipe (Fusion works in cm internally; the
 script converts). Same axes as the rest of the pipeline: x aft from the pod
 nose, y to the right wingtip, z up.
 
-    python -m manta_mapper.cad config/mission.toml --json cad/manta_cad.json --dxf cad/templates \
-        --report docs/cad_report.txt --plots docs/img
+    python -m manta_mapper.cad config/mission.toml --json cad/manta_cad_molded.json --stl cad/stl_molded \
+        --report docs/cad_molded_report.txt --plots docs/img                      # M2.7 composite build
+    python -m manta_mapper.cad config/mission.toml --build printed --json cad/manta_cad.json --dxf cad/templates \
+        --report docs/cad_report.txt --plots docs/img                             # printed-pod test build
+
+M2.7 adds the molded build (``CadSettings.build="molded"``, the default): see
+:mod:`manta_mapper.cad_molds` for the glass shell, the printed internals and
+the mold tiles. The printed build is unchanged.
 """
 
 from __future__ import annotations
@@ -44,7 +50,13 @@ from pathlib import Path
 
 import numpy as np
 
+from .composites import DEFAULT as COMPOSITE, POD_BELLY_FACE, POD_TOPSIDE
 from .geometry import BWBGeometry, airfoil_surfaces
+
+#: the two pod builds the CAD lays out (M2.7): "molded" = fiberglass shell laid up in printed PETG molds with
+#: printed internals bonded in (the composite build); "printed" = the M2.3-M2.5 LW-ASA shell printed in four
+#: sections (the EPP test build). Both stay buildable: see cad/iterations/README.md.
+BUILDS = ("molded", "printed")
 
 # --------------------------------------------------------------------------
 # Settings
@@ -55,6 +67,7 @@ from .geometry import BWBGeometry, airfoil_surfaces
 class CadSettings:
     """Build choices for the CAD. Defaults favour robust, forgiving parts."""
 
+    build: str = "molded"  # "molded" (composite build, M2.7) or "printed" (EPP test build, M2.3-M2.5)
     # --- printer -----------------------------------------------------------
     printer_mm: tuple[float, float, float] = (300.0, 300.0, 300.0)  # Creality K2 Pro
     printer_margin_mm: float = 10.0  # per side: brim, skirt, warping, and not printing to the very edge
@@ -107,6 +120,7 @@ class CadSettings:
     hatch_magnet_d_mm: float = 6.0  # 6 x 2 mm magnets at the aft edge
     hatch_magnet_t_mm: float = 2.0
     min_hatch_inside_mm: float = 18.0  # hand room under a hatch
+    hatch_max_len_mm: float = 130.0  # a longer opening only weakens the roof (molded: nothing else limits it)
     # --- battery tray --------------------------------------------------------
     tray_travel_mm: float = 20.0  # the end stops move the pack this far either way of nominal
     stop_pitch_mm: float = 5.0
@@ -155,6 +169,43 @@ class CadSettings:
     spar_hole_clear_mm: float = 0.3
     payload_clear_mm: float = 2.0
     item_floor_gap_mm: float = 2.5  # velcro under each item
+    gps_x_mm: float = 93.0  # printed build: weights.py station under the front lid (molded: front of the lid, away from the pack)
+    # --- molded pod (M2.7; build="molded" only) ------------------------------------
+    glass_skin_mm: float = round(POD_TOPSIDE.t * 1000, 3)  # topside layup 4 oz +-45 + 2 oz 0/90, everywhere
+    belly_core_mm: float = COMPOSITE.belly_core_t_m * 1000  # 3 mm PVC H60 under the battery bay and skid
+    belly_face_mm: float = round(POD_BELLY_FACE.t * 1000, 3)  # inner 4 oz face over the core
+    belly_overlap_mm: float = 0.0  # the pack never overhangs the core edge at any stop (fore and aft)
+    belly_edge_mm: float = 5.0  # core stops this far ahead of the floor carbon strip (strip bonds to solid laminate)
+    strip_fillet_mm: float = 1.0  # flox fillet each side of a strip bonded to the glass (printed build: 3 mm land)
+    cg_aim_inside_mm: float = 0.5  # molded build: the CAD-mass CG closure aims this far aft of the 261 mm target
+    xt60_bay_mm: float = 21.0  # room behind the tray for the mated XT60 lying across the floor (4 mm gap + 15.8 mm + 1)
+    tongue_len_molded_mm: float = 45.0  # shorter nacelle tongue: the camera sits between it and the floor strip
+    nose_ring_band_mm: float = 1.6  # printed ring bonded in the shell's front edge; the TPU cap pushes on
+    kerf_mm: float = 1.0  # hatch cut with a thin disc: the lid is the cut-out piece of shell
+    lid_frame_mm: float = 2.5  # printed frame bonded under the lid glass
+    lid_frame_w_mm: float = 6.0
+    ledge_mm: float = 3.0  # pod-side ledge thickness under the lid frame (a 2 mm magnet pocket leaves 0.8 mm)
+    frame_flange_mm: float = 1.5  # pod-side frame: bond flange under the roof glass, and the wall down to the ledge
+    root_plate_mm: float = 2.0  # printed plate closing the shell's open end (the panel's mating face)
+    ledge_w_mm: float = 5.0  # how far the ledge reaches in under the opening
+    frame_rim_mm: float = 8.0  # pod-side frame bond width under the roof, outside the opening
+    hook_len_mm: float = 5.0  # lid tab that slides into the slot under the front rim
+    rib_bond_mm: float = 0.0  # printed internals sit straight on the glass (the epoxy fills the print lines)
+    # --- molds (PETG tiles) ----------------------------------------------------
+    mold_flange_mm: float = 25.0  # flat parting flange round the part, for keys and clamp bolts
+    mold_trim_mm: float = 15.0  # the mold runs past each root face: laid up long, trimmed back to the face
+    mold_back_mm: float = 10.0  # at least this much PETG behind the deepest point of the mold face
+    mold_key_r_mm: tuple[float, float] = (6.0, 4.0)  # registration cone, base and top radius
+    mold_key_h_mm: float = 4.0
+    mold_key_clear_mm: float = 0.2
+    mold_bolt_d_mm: float = 5.5  # M5 clamp bolts through both flanges
+    mold_bolt_cb_d_mm: float = 12.0  # counterbore from the back so the bolt only clamps the flange
+    mold_bolt_land_mm: float = 8.0  # flange thickness left under each counterbore
+    mold_dowel_d_mm: float = 4.2  # 4 mm steel dowels line the tiles up before they're glued
+    mold_dowel_depth_mm: float = 10.0  # each side of the seam
+    mold_pitch_mm: float = 70.0  # spacing of keys and bolts along the flange
+    petg_wall_mm: float = 1.6  # slicer: 4 perimeters / top and bottom layers
+    petg_infill: float = 0.15  # slicer: gyroid infill
 
 
 # --------------------------------------------------------------------------
@@ -189,10 +240,29 @@ def offset_loop(P: np.ndarray, d: float) -> np.ndarray:
     return P + d * nv / cos[:, None]
 
 
-def _resample_halves(P: np.ndarray, n: int, gap_min: float) -> np.ndarray:
-    """Split an (offset) airfoil loop into its halves, trim the trailing edge where
-    the halves come closer than ``gap_min``, and resample both on a cosine grid."""
-    m = (len(P) + 1) // 2
+def _drop_folds(Q: np.ndarray, P: np.ndarray, d: float) -> tuple[np.ndarray, int | None]:
+    """Drop the points of the offset loop ``Q`` that sit closer than ``d`` to the original loop ``P``.
+
+    Where the leading-edge radius is smaller than the offset, a plain normal offset folds back on itself
+    (a swallowtail). The polyline survives that, but the fitted spline a CAD loft puts through it kinks and
+    the loft self-intersects. Returns the cleaned loop and the index of its leading edge (leftmost point),
+    or ``(Q, None)`` when nothing folds, so loops that never fold come out exactly as before."""
+    a, b = P, np.roll(P, -1, 0)
+    ab = b - a
+    t = np.clip(np.einsum("ijk,jk->ij", Q[:, None, :] - a[None], ab) / np.maximum(np.sum(ab * ab, 1), 1e-12), 0, 1)
+    dist = np.linalg.norm(Q[:, None, :] - (a[None] + t[..., None] * ab[None]), axis=2).min(axis=1)
+    front = Q[:, 0] < P[:, 0].min() + 0.25 * np.ptp(P[:, 0])  # the trailing edge is trimmed by _resample_halves
+    keep = (dist >= d * (1 - 1e-3)) | ~front
+    if keep.all():
+        return Q, None
+    Q = Q[keep]
+    return Q, int(np.argmin(Q[:, 0]))
+
+
+def _resample_halves(P: np.ndarray, n: int, gap_min: float, le: int | None = None) -> np.ndarray:
+    """Split an (offset) airfoil loop into its halves at ``le`` (default: the middle point), trim the
+    trailing edge where the halves come closer than ``gap_min``, and resample both on a cosine grid."""
+    m = (len(P) + 1) // 2 if le is None else le + 1
     up = P[:m][::-1]  # LE -> TE
     lo = P[m - 1:]
     x_le = float(min(up[0, 0], lo[0, 0]))
@@ -241,10 +311,15 @@ class PodStation:
 
 
 class PodShape:
-    """The printed centre body (pod + blend strakes), in mm, from the geometry."""
+    """The centre body (pod + blend strakes), in mm, from the geometry. Printed build: a LW-ASA shell
+    ``wall_mm`` thick. Molded build: a glass shell ``glass_skin_mm`` thick, with a PVC sandwich floor over
+    ``belly`` (x0, x1, half width), which :func:`layout` sets once it knows where the pack and strip go."""
 
     def __init__(self, geom: BWBGeometry, st: CadSettings):
         self.g, self.st = geom, st
+        self.molded = st.build == "molded"
+        self.wall = st.glass_skin_mm if self.molded else st.wall_mm
+        self.belly: tuple[float, float, float] | None = None
         self.c0 = geom.pod_chord_m * 1000
         self.w = geom.pod_half_width_m * 1000
         self.root_y = geom.root_y_m * 1000
@@ -276,7 +351,10 @@ class PodShape:
         t = 0.5 * self.st.te_thickness_mm * self.xc
         P = _loop(x, zu * s.chord + t, x, zl * s.chord - t)
         if inset_mm > 0:
-            P = _resample_halves(offset_loop(P, inset_mm), self.st.n_airfoil, self.st.min_cavity_gap_mm)
+            Q, le = offset_loop(P, inset_mm), None
+            if self.molded:  # the printed pod (v2) stays frozen as Ethan ran it in Fusion
+                Q, le = _drop_folds(Q, P, inset_mm)
+            P = _resample_halves(Q, self.st.n_airfoil, self.st.min_cavity_gap_mm, le)
         return P
 
     def loop3d(self, y_mm: float, inset_mm: float = 0.0) -> np.ndarray:
@@ -298,7 +376,14 @@ class PodShape:
         z = self.z_out(x_mm, y_mm)
         if z is None:
             return None
-        return z[0] + self.st.wall_mm, z[1] - self.st.wall_mm
+        return z[0] + self.floor_wall(x_mm, y_mm), z[1] - self.wall
+
+    def floor_wall(self, x_mm: float, y_mm: float) -> float:
+        """Floor thickness: the skin, plus the PVC core and its inner face on the molded belly."""
+        b = self.belly
+        if b is not None and b[0] <= x_mm <= b[1] and abs(y_mm) <= b[2]:
+            return self.wall + self.st.belly_core_mm + self.st.belly_face_mm
+        return self.wall
 
     def inside_height(self, x_mm: float, y_mm: float = 0.0) -> float:
         z = self.z_in(x_mm, y_mm)
@@ -479,6 +564,7 @@ class Layout:
     checks: list[Check] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
     electronics: object = None  # M2.5 electronics.Electronics, set by build_recipe
+    molds: dict | None = None  # M2.7 mold tiles, parting plane, keys (molded build)
 
     def point_on_spar(self, s_mm: float) -> np.ndarray:
         return self.spar_root + s_mm * self.spar_dir
@@ -657,6 +743,8 @@ def layout(geom: BWBGeometry, st: CadSettings | None = None, battery_x_mm: float
            structures_json: Path | None = None) -> Layout:
     """Place every feature and run the fit checks. Pure Python (numpy + the airfoil tables)."""
     st = st or CadSettings()
+    if st.build not in BUILDS:
+        raise ValueError(f"build must be one of {BUILDS}")
     pod = PodShape(geom, st)
     c0 = pod.c0
     spar, _ = _structures_spar(structures_json)
@@ -692,12 +780,15 @@ def layout(geom: BWBGeometry, st: CadSettings | None = None, battery_x_mm: float
     x_fw = c0 + st.motor_overhang_mm
     x_a = x_fw - st.nacelle_len_mm
     r_b = 28.0 / 2 + 3.0
+    tl = st.tongue_len_molded_mm if pod.molded else st.tongue_len_mm
     nacelle = dict(x_a=x_a, x_fw=x_fw, x_te=c0, r_a=st.nacelle_front_r_mm, r_b=r_b, z=0.0,
-                   tongue=dict(x0=x_a - st.tongue_len_mm, x1=x_a + 12, w=st.tongue_w_mm, t=st.tongue_t_mm),
-                   bolts=[(x_a - st.tongue_len_mm + 10, 0.0), (x_a - 12, -12.0), (x_a - 12, 12.0)])
+                   tongue=dict(x0=x_a - tl, x1=x_a + 12, w=st.tongue_w_mm, t=st.tongue_t_mm),
+                   bolts=[(x_a - tl + 10, 0.0), (x_a - 12, -12.0), (x_a - 12, 12.0)])
     skid_x0, skid_x1 = st.skid_x0_frac * c0, c0 - st.skid_aft_gap_mm
     z_skid = min(pod.z_out(x, 0)[0] for x in np.linspace(0, c0, 200)) - geom.skid_depth_m * 1000
     skid = dict(x0=skid_x0, x1=skid_x1, y0=st.skid_inner_y_mm, y1=st.skid_inner_y_mm + st.skid_rail_w_mm, z_bottom=z_skid)
+    if pod.molded:  # PVC sandwich floor: from the skid's front end to just ahead of the floor strip, skid width
+        pod.belly = (float(skid_x0), float(strip["x"] - st.strip_w_mm / 2 - st.belly_edge_mm), float(skid["y1"] + 5.0))
 
     # --- fixed structure the payload must clear ------------------------------------
     sb: list[Box3] = []
@@ -706,8 +797,9 @@ def layout(geom: BWBGeometry, st: CadSettings | None = None, battery_x_mm: float
     rr_box = Box3("root rib R", np.array([root_rib["x0"], root_rib["y0"], -99]), np.array([root_rib["x1"], root_rib["y1"], 99]))
     for b_ in [rib_box, rr_box, *_sleeve_boxes(on, st)]:
         sb += [b_, _mirror_box(b_, b_.name[:-1] + "L")]
-    sb.append(Box3("floor strip land", np.array([strip["x"] - st.strip_w_mm / 2 - 3, -strip["half"], -99]),
-                   np.array([strip["x"] + st.strip_w_mm / 2 + 3, strip["half"], -99 + 1e-3])))  # low: only the camera cares
+    land = st.strip_fillet_mm if pod.molded else 3.0
+    sb.append(Box3("floor strip land", np.array([strip["x"] - st.strip_w_mm / 2 - land, -strip["half"], -99]),
+                   np.array([strip["x"] + st.strip_w_mm / 2 + land, strip["half"], -99 + 1e-3])))  # low: only the camera cares
     tg = nacelle["tongue"]
     sb.append(Box3("nacelle tongue", np.array([tg["x0"], -tg["w"] / 2, -99]),
                    np.array([tg["x1"], tg["w"] / 2, pod.z_in(tg["x0"], 0)[0] + tg["t"] + 6])))  # + nuts
@@ -716,7 +808,7 @@ def layout(geom: BWBGeometry, st: CadSettings | None = None, battery_x_mm: float
     # --- battery + payload: pack, move the battery to hold the CG, repeat ------------
     from . import weights as W
 
-    bu = W.build_up(geom, W.default_propulsion(), cad_build_choices())
+    bu = W.build_up(geom, W.default_propulsion(), cad_build_choices(st.build))
     m_bat = next(it.mass_kg for it in bu.items if it.movable) * 1000
     base_x = bu.battery_x_m * 1000 if battery_x_mm is None else battery_x_mm
     bat_L, bat_W, bat_H = 75.0, 66.0, 23.0
@@ -727,8 +819,10 @@ def layout(geom: BWBGeometry, st: CadSettings | None = None, battery_x_mm: float
     for _ in range(8):
         tray_x0 = battery_x - st.tray_travel_mm - bat_L / 2 - st.stop_len_mm
         tray_x1 = battery_x + st.tray_travel_mm + bat_L / 2 + st.stop_len_mm
+        # molded build: the XT60 lies across the floor right behind the tray (no nacelle tongue there to sit on)
+        xt_bay = st.xt60_bay_mm if pod.molded else 0.0
         tray_box = Box3("battery tray (pack travel + stops)", np.array([tray_x0, -rail_y - st.rail_w_mm / 2, -99]),
-                        np.array([tray_x1, rail_y + st.rail_w_mm / 2, 99]))
+                        np.array([tray_x1 + xt_bay, rail_y + st.rail_w_mm / 2, 99]))
         payload = pack_payload(pod, st, [*sb, tray_box], y_limit, hmap=hmap)
         moment = 0.0
         for p in payload:
@@ -775,9 +869,16 @@ def layout(geom: BWBGeometry, st: CadSettings | None = None, battery_x_mm: float
 
     lay = Layout(geom, st, pod, p_root, p_tip, d, spar, inner_rib, root_rib, strip, pin, magnets, servo_hole,
                  [], [], [], tray, battery, camera, nacelle, skid, fin, payload, sb)
-    lay.cuts_x = choose_cuts(lay)
-    lay.sections = print_sections(lay)
+    if pod.molded:  # one shell from the molds: no print sections
+        lay.cuts_x, lay.sections = [], []
+    else:
+        lay.cuts_x = choose_cuts(lay)
+        lay.sections = print_sections(lay)
     lay.hatches = place_hatches(lay)
+    if pod.molded:
+        from .cad_molds import mold_layout
+
+        lay.molds = mold_layout(lay)
     lay.checks = run_checks(lay)
     for p in payload:
         spec = next((s for s in PAYLOAD if s.name == p.name), None)
@@ -791,6 +892,40 @@ def layout(geom: BWBGeometry, st: CadSettings | None = None, battery_x_mm: float
     lay.notes.append(f"battery centre {battery_x:.0f} mm (weights.py {base_x:.0f} mm) keeps the CG on "
                      f"{bu.choices.cg_target_x_m*1000:.0f} mm")
     return lay
+
+
+def closed_layout(geom: BWBGeometry, st: CadSettings | None = None, structures_json: Path | None = None,
+                  passes: int = 3) -> Layout:
+    """:func:`layout`, then (molded build, with manifold3d) move the pack's nominal slot until the CG sits on target with
+    the CAD's own masses: the glass shell, the printed internals and the datasheet electronics at their CAD positions.
+    The weights.py estimate only seeds it, so the whole tray travel is left for the build. The printed build keeps its
+    M2.5 layout (it was frozen as the test build's iteration)."""
+    st = st or CadSettings()
+    lay = layout(geom, st, structures_json=structures_json)
+    if st.build != "molded":
+        return lay
+    try:
+        import manifold3d  # noqa: F401
+    except ImportError:  # pragma: no cover
+        return lay
+    base = lay.battery["x_weights"]
+    for _ in range(passes):
+        build_recipe(lay)
+        c = lay.electronics.cg
+        # aim 0.5 mm inside the band's forward (10 % static margin) end, so "on target" can't round out of it
+        move = float(c["battery_shift"]) + st.cg_aim_inside_mm * c["mass_g"] / lay.battery["mass_g"]
+        if abs(move) < 1.0:
+            break
+        base += move
+        lay = layout(geom, st, battery_x_mm=base, structures_json=structures_json)
+    lay.notes.append(f"pack nominal set from the CAD masses: weights.py seed {cad_build_seed(lay):.0f} mm -> {lay.battery['x']:.0f} mm")
+    return lay
+
+
+def cad_build_seed(lay: Layout) -> float:
+    from . import weights as W
+
+    return W.build_up(lay.geom, W.default_propulsion(), cad_build_choices(lay.st.build)).battery_x_m * 1000
 
 
 # --------------------------------------------------------------------------
@@ -913,6 +1048,7 @@ def place_hatches(lay: Layout) -> list[dict]:
             f1 = c - k
     while not roomy(f0) and f0 < f1:
         f0 += 1
+    f1 = min(f1, f0 + st.hatch_max_len_mm)
     # rear: from the strip to the nacelle tongue's front bolt or where the pod gets too thin
     r0 = strip1
     for c in lay.cuts_x:
@@ -934,7 +1070,7 @@ def place_hatches(lay: Layout) -> list[dict]:
 def _magnet_box(lay: Layout, mx: float, my: float, name: str) -> Box3:
     zr = lay.pod.z_out(mx, my)[1]
     r = lay.st.hatch_magnet_d_mm / 2 + 2
-    return Box3(name, np.array([mx - r, my - r, zr - lay.st.wall_mm - 7]), np.array([mx + r, my + r, zr]))
+    return Box3(name, np.array([mx - r, my - r, zr - lay.pod.wall - 7]), np.array([mx + r, my + r, zr]))
 
 
 def _hatch_magnets(lay: Layout, x0: float, x1: float, hw: float) -> list[tuple[float, float]]:
@@ -1006,7 +1142,7 @@ def run_checks(lay: Layout) -> list[Check]:
         ch.append(Check(f"cut at x = {c:.0f} mm clear of ribs, strips, camera, nacelle", clear, 0, ">=",
                         note="beyond the keep-out margin"))
     top, bot, s = spar_cover(lay)
-    ch.append(Check("EPP over the stepped spar, tightest point (top / bottom)", min(top, bot), 2.0, ">=",
+    ch.append(Check(("EPP" if st.build == "printed" else "XPS") + " over the stepped spar, tightest point (top / bottom)", min(top, bot), 2.0, ">=",
                     note=f"top {top:.1f}, bottom {bot:.1f} mm at {s:.0f} mm out (M2.2 asks for 2 mm)"))
     # sleeve buried in the pod: boss inside the outer skin at the inner rib
     c = lay.inner_rib["centre"]
@@ -1079,6 +1215,10 @@ def run_checks(lay: Layout) -> list[Check]:
                 clashes.append(f"{a.name} / {s2.name}")
     ch.append(Check("payload clashes with structure or other items", len(clashes), 0, "<=", unit="count",
                     note="; ".join(clashes) if clashes else "none"))
+    if lay.molds:
+        from .cad_molds import belly_checks
+
+        ch += belly_checks(lay) + lay.molds["checks"]
     return ch
 
 
@@ -1092,8 +1232,40 @@ def _mirror_y(p) -> np.ndarray:
 
 
 def build_recipe(lay: Layout, electronics: bool = True) -> Recipe:
-    st, pod, g = lay.st, lay.pod, lay.geom
+    """The whole recipe. Molded build (M2.7): the glass shell and belly core as reference bodies, the printed
+    internals bonded into it, and the PETG mold tiles. Printed build (M2.3-M2.5): the LW-ASA pod sections."""
     R = Recipe()
+    if lay.pod.molded:
+        from .cad_molds import glass_pod, mold_tiles
+
+        outer, cav, shifted = glass_pod(R, lay)
+        mold_tiles(R, lay)
+    else:
+        outer, cav, shifted = _printed_pod(R, lay)
+    _common_parts(R, lay, outer, cav, shifted)
+    if electronics:  # M2.5: detailed bought parts, wiring, elevon horns and pushrods
+        from . import electronics as E
+
+        lay.electronics = E.build(lay, R)
+        E.add_to_recipe(R, lay, lay.electronics.placed, lay.electronics.routes)
+    return R
+
+
+def _shifter(R: Recipe, cav: str, prefix: str = "cav"):
+    """``shifted(t)``: the cavity moved down (t > 0: a band under the roof) or up (t < 0: over the floor)."""
+
+    def shifted(t):
+        key = f"{prefix}_dz_{t:+.1f}".replace(".", "p").replace("+", "m").replace("-", "p")
+        if key not in R.solids:
+            R.move(key, cav, (0, 0, -t))
+        return key
+
+    return shifted
+
+
+def _printed_pod(R: Recipe, lay: Layout):
+    """M2.3-M2.5 printed LW-ASA pod: four sections, joints, ribs, tray, hatches, nose cap."""
+    st, pod, g = lay.st, lay.pod, lay.geom
     BIG = 1000.0
     w = st.wall_mm
 
@@ -1110,11 +1282,7 @@ def build_recipe(lay: Layout, electronics: bool = True) -> Recipe:
     nose_band = pod_loft("nose_inset_band", st.nose_wall_mm + st.joint_band_mm)
     shell = R.diff("pod_shell", outer, [cav])
 
-    def shifted(t):  # the cavity moved down (t > 0: roof band) or up (t < 0: floor band)
-        key = f"cav_dz_{t:+.1f}".replace(".", "p").replace("+", "m").replace("-", "p")
-        if key not in R.solids:
-            R.move(key, cav, (0, 0, -t))
-        return key
+    shifted = _shifter(R, cav)
 
     core = [shell]
     cuts = []
@@ -1314,7 +1482,15 @@ def build_recipe(lay: Layout, electronics: bool = True) -> Recipe:
     for n, lid in lids:
         R.part(f"hatch_{n}_lid", lid, "LW-ASA", orient="outside up, supports under the lip",
                note="hook under the front rim, 2 magnets at the back" + ("; GPS on the underside" if n == "front" else ""))
+    return outer, cav, shifted
 
+
+def _common_parts(R: Recipe, lay: Layout, outer: str, cav: str, shifted) -> None:
+    """Parts both builds share: nacelle, camera mount, battery stops, reference panels, fins, sleeves, skid, templates."""
+    st, pod, g = lay.st, lay.pod, lay.geom
+    BIG = 1000.0
+    nc, cam, tr = lay.nacelle, lay.camera, lay.tray
+    r_sl = st.sleeve_od_mm / 2
     # ---- nacelle (separate ASA part) ------------------------------------------------
     t = nc["tongue"]
     cone = R.cyl("nacelle_cone", (nc["x_a"], 0, nc["z"]), (nc["x_fw"], 0, nc["z"]), nc["r_a"], nc["r_b"])
@@ -1401,12 +1577,6 @@ def build_recipe(lay: Layout, electronics: bool = True) -> Recipe:
         hs.append(R.box(f"tpl_{tname}_datum", (x0, -0.3, st.template_t_mm - 0.6), (x1, 0.3, st.template_t_mm + 1)))
         R.part(f"template_{tname}", R.diff(f"template_{tname}", body, hs), "PETG", orient="flat",
                note="hot-wire template (kerf allowance included); the hole goes on a straight rod to line both ends up")
-    if electronics:  # M2.5: detailed bought parts, wiring, elevon horns and pushrods
-        from . import electronics as E
-
-        lay.electronics = E.build(lay, R)
-        E.add_to_recipe(R, lay, lay.electronics.placed, lay.electronics.routes)
-    return R
 
 
 def hinge_line(geom: BWBGeometry) -> tuple[np.ndarray, np.ndarray]:
@@ -1469,7 +1639,8 @@ def to_json(lay: Layout, recipe: Recipe) -> dict:
         return o
 
     return dict(
-        milestone="M2.5",
+        milestone="M2.7" if lay.pod.molded else "M2.5",
+        build=lay.st.build,
         units="mm",
         geometry={k: getattr(lay.geom, k) for k in lay.geom.DESIGN_VARIABLES},
         settings=clean(asdict(lay.st)),
@@ -1477,7 +1648,8 @@ def to_json(lay: Layout, recipe: Recipe) -> dict:
                           inner_rib=lay.inner_rib, root_rib=lay.root_rib, strip=lay.strip, pin=lay.pin,
                           magnets=lay.magnets, cuts_x=lay.cuts_x, sections=lay.sections, hatches=lay.hatches,
                           tray=lay.tray, battery=lay.battery, camera=lay.camera, nacelle=lay.nacelle, skid=lay.skid,
-                          fin=lay.fin, payload=[dict(name=p.name, lo=p.lo, hi=p.hi) for p in lay.payload])),
+                          fin=lay.fin, payload=[dict(name=p.name, lo=p.lo, hi=p.hi) for p in lay.payload])
+                     | (dict(belly=lay.pod.belly, molds={k: v for k, v in lay.molds.items() if k != "checks"}) if lay.molds else {})),
         checks=[dict(name=c.name, value=round(float(c.value), 2), limit=c.limit, sense=c.sense, unit=c.unit, ok=bool(c.ok),
                      note=c.note) for c in lay.checks],
         recipe=recipe.to_dict(),
@@ -1488,17 +1660,27 @@ def report(lay: Layout, recipe: Recipe, mesh_stats: dict | None = None) -> str:
     st, pod = lay.st, lay.pod
     L = []
     out = L.append
-    out("== M2.3 scripted CAD: layout (M2.5: detailed electronics, see electronics_report.txt) ==")
+    if pod.molded:
+        out("== M2.7 molded pod CAD: layout, glass shell, printed internals, mold tiles ==")
+        out("(the printed-pod test build is docs/cad_report.txt; electronics: docs/electronics_molded_report.txt)")
+    else:
+        out("== M2.3 scripted CAD: layout (M2.5: detailed electronics, see electronics_report.txt) ==")
     out(f"Pod + blend: {pod.c0:.0f} mm chord, {2*pod.root_y:.0f} mm across the panel root faces, "
         f"{max(pod.inside_height(x) for x in np.linspace(0, pod.c0, 100)):.0f} mm deepest inside")
     use = _usable(st)
     out(f"Printer: {' x '.join(f'{v:.0f}' for v in st.printer_mm)} mm, usable {use[0]:.0f} mm a side "
         f"({st.printer_margin_mm:.0f} mm margin)")
-    out(f"Split: centreline + {len(lay.cuts_x)} chordwise cut(s) at x = "
-        + ", ".join(f"{c:.0f}" for c in lay.cuts_x) + f" mm, plus a {st.nose_len_mm:.0f} mm TPU nose cap")
-    for s in lay.sections:
-        out(f"  {s['name']:<14s} x {s['x0']:.0f}-{s['x1']:.0f} mm, bounding box {' x '.join(f'{v:.0f}' for v in s['bbox'])} mm")
-    out("Keep-outs for cuts (x, mm, incl. margin): " + "; ".join(f"{n} {a:.0f}-{b:.0f}" for a, b, n in keepouts_x(lay)))
+    if pod.molded:
+        from .cad_molds import report_lines
+
+        for line in report_lines(lay):
+            out(line)
+    else:
+        out(f"Split: centreline + {len(lay.cuts_x)} chordwise cut(s) at x = "
+            + ", ".join(f"{c:.0f}" for c in lay.cuts_x) + f" mm, plus a {st.nose_len_mm:.0f} mm TPU nose cap")
+        for s in lay.sections:
+            out(f"  {s['name']:<14s} x {s['x0']:.0f}-{s['x1']:.0f} mm, bounding box {' x '.join(f'{v:.0f}' for v in s['bbox'])} mm")
+        out("Keep-outs for cuts (x, mm, incl. margin): " + "; ".join(f"{n} {a:.0f}-{b:.0f}" for a, b, n in keepouts_x(lay)))
     out("")
     out("-- Spar joint --")
     out(f"Spar line through mid-depth: root ({lay.spar_root[0]:.1f}, {lay.spar_root[1]:.1f}, {lay.spar_root[2]:.1f}) mm, "
@@ -1510,7 +1692,9 @@ def report(lay: Layout, recipe: Recipe, mesh_stats: dict | None = None) -> str:
         f"inner rib at the spar's end, ({c[0]:.0f}, +-{c[1]:.0f}) mm, {2*st.inner_rib_half_len_mm:.0f} mm long; root rib "
         f"{lay.root_rib['x0']:.0f}-{lay.root_rib['x1']:.0f} mm")
     out(f"Carbon strips 10x1 mm at x = {lay.strip['x']:.0f} mm, floor and roof, {2*lay.strip['half']:.0f} mm long "
-        f"(bonded {st.strip_bond_mm:.0f} mm past each inner rib), on {st.land_mm:.1f} mm skin lands, slotted through the ribs")
+        f"(bonded {st.strip_bond_mm:.0f} mm past each inner rib), "
+        + ("flox-bonded straight to the glass, through notches in the ribs" if pod.molded
+           else f"on {st.land_mm:.1f} mm skin lands, slotted through the ribs"))
     out(f"Anti-rotation pin {st.pin_d_mm:.0f} mm at {st.pin_chord_frac:.0%} chord; panel catch: {len(lay.magnets)} x "
         f"{st.magnet_d_mm:.0f}x{st.magnet_t_mm:.0f} mm magnets per side at "
         + ", ".join(f"{f:.0%}" for f in st.magnet_chord_fracs) + " chord")
@@ -1518,7 +1702,8 @@ def report(lay: Layout, recipe: Recipe, mesh_stats: dict | None = None) -> str:
     out("-- Hatches, tray, camera, motor, skid --")
     for h in lay.hatches:
         out(f"{h['name'].capitalize()} hatch x {h['x0']:.0f}-{h['x1']:.0f} mm, {2*h['half_w']:.0f} mm wide: "
-            "hook under the front rim, 2 x 6x2 mm magnets at the back")
+            + ("cut from the cured shell; lid frame tab in a slot under the front rim, lid on a ledge, 2 x 6x2 mm magnets at the back"
+               if pod.molded else "hook under the front rim, 2 x 6x2 mm magnets at the back"))
     b = lay.battery
     out(f"Battery tray x {lay.tray['x0']:.0f}-{lay.tray['x1']:.0f} mm, stops every {st.stop_pitch_mm:.0f} mm: pack centre "
         f"{b['x_min']:.0f}-{b['x_max']:.0f} mm (nominal {b['x']:.0f} for the CG target)")
@@ -1548,18 +1733,37 @@ def report(lay: Layout, recipe: Recipe, mesh_stats: dict | None = None) -> str:
         out("")
         out("-- Parts (built by cad_mesh from the same recipe) --")
         tot = 0.0
+        tooling = 0.0
         for name, s in mesh_stats.items():
             out(f"  {name:<22s} {s['material']:<26s} x{s['count']}  {s['volume_cm3']:6.1f} cm3  {s['mass_g']:5.1f} g  "
                 f"bbox {' x '.join(f'{v:.0f}' for v in s['bbox'])} mm  {'fits' if s['fits'] else 'DOES NOT FIT'}"
                 f"{'' if s['watertight'] else '  NOT WATERTIGHT'}")
             if s.get("airframe"):
                 tot += s["mass_g"] * s["count"]
-        out(f"  printed airframe parts (pod, nose, lids, nacelle, camera mount, stops): {tot:.0f} g")
+            if name.startswith("mold_"):
+                tooling += s["volume_cm3"]
+        if pod.molded:
+            from .cad_molds import shell_masses
+
+            from .cad_molds import petg_print_g
+
+            out(f"  (mold tile masses above are solid PETG; printed with {st.petg_wall_mm:g} mm walls and {st.petg_infill:.0%} "
+                f"gyroid infill all eight weigh about {petg_print_g(lay, mesh_stats)/1000:.1f} kg)")
+            out(f"  printed internals + nose cap, nacelle, camera mount, stops: {tot:.0f} g; glass (shell, belly, seam tape, flox): "
+                f"{sum(m for _, m, _ in shell_masses(lay)):.0f} g")
+        else:
+            out(f"  printed airframe parts (pod, nose, lids, nacelle, camera mount, stops): {tot:.0f} g")
         fb = mass_feedback(lay, mesh_stats)
         out(f"  weights.py had {fb['old_g']:.0f} g for these (pod shell + frames, nose cap, motor plate, camera mount): "
             f"{fb['delta_g']:+.0f} g. Aircraft as built ~{fb['aircraft_g']:.0f} g with the 20 % structure allowance.")
-        out(f"  CG: the battery slides {fb['battery_shift_mm']:+.1f} mm to stay on target "
-            f"({'inside' if fb['within_travel'] else 'OUTSIDE'} the +-{st.tray_travel_mm:.0f} mm tray travel)")
+        if pod.molded and lay.electronics is not None:
+            c = lay.electronics.cg
+            out(f"  CG with every CAD mass (glass, printed parts, datasheet electronics at their CAD positions): "
+                f"{c['cg_x']:.1f} mm with the pack at its nominal {lay.battery['x']:.0f} mm slot (target {c['target']:.0f}); "
+                f"the whole +-{st.tray_travel_mm:.0f} mm tray travel is left for the build")
+        else:
+            out(f"  CG: the battery slides {fb['battery_shift_mm']:+.1f} mm to stay on target "
+                f"({'inside' if fb['within_travel'] else 'OUTSIDE'} the +-{st.tray_travel_mm:.0f} mm tray travel)")
     out("")
     out(f"Recipe: {len(recipe.solids)} solids, {len(recipe.parts)} parts "
         f"({sum(1 for p in recipe.parts if p['printed'])} printed)")
@@ -1568,17 +1772,22 @@ def report(lay: Layout, recipe: Recipe, mesh_stats: dict | None = None) -> str:
 
 #: weights.py lines the printed parts replace: (name prefix, paper mass g, x mm) are read from weights.build_up
 REPLACED_WEIGHT_LINES = ("Centre pod", "Replaceable nose cap", "Motor mount plate", "Printed camera mount")
-def cad_build_choices():
-    """The build the CAD layout models. M2.6 made the composite build (fiberglass panels, molded pod) the
-    weights.py default, but the CAD still lays out the M2.5 printed pod and EPP panels until M2.7 regenerates
-    it for the molded pod (the composite build moves the CG aft, so the battery tray must come forward)."""
+
+
+def cad_build_choices(build: str = "molded"):
+    """The weights.py build the CAD lays out. M2.7: the composite build (fiberglass panels, molded pod) is the
+    default, as in weights.py; ``build="printed"`` is the M2.5 printed pod on EPP panels (the test build)."""
     from . import weights as W
 
-    return W.BuildChoices(**W.FOAM_PRINTED)
+    if build not in BUILDS:
+        raise ValueError(f"build must be one of {BUILDS}")
+    return W.BuildChoices() if build == "molded" else W.BuildChoices(**W.FOAM_PRINTED)
 
 
-#: printed parts that only exist when the pod shell is printed (M2.6: a molded pod replaces them)
+#: printed parts that only exist when the pod shell is printed
 POD_SHELL_PARTS = ("pod_", "hatch_")
+#: tooling, not airframe
+TOOLING_PARTS = ("mold_", "template_")
 
 
 def molded_pod(choices) -> bool:
@@ -1586,26 +1795,36 @@ def molded_pod(choices) -> bool:
 
 
 def replaced_weight_lines(choices) -> tuple[str, ...]:
-    """weights.py lines the printed parts replace. A molded pod keeps its own weights.py line."""
-    return tuple(p for p in REPLACED_WEIGHT_LINES if not (molded_pod(choices) and p == "Centre pod"))
+    """weights.py lines the CAD parts replace. M2.7: the molded CAD gives the glass shell and the printed
+    internals too, so it replaces the "Centre pod" line as well."""
+    return REPLACED_WEIGHT_LINES
 
 
 def counts_as_printed(name: str, choices) -> bool:
-    """Printed airframe part that is really built (a molded pod drops the printed shells and lids)."""
-    return not (molded_pod(choices) and name.startswith(POD_SHELL_PARTS))
+    """Printed airframe part that is really built in this build (the molds and templates are tooling)."""
+    if name.startswith(TOOLING_PARTS):
+        return False
+    if molded_pod(choices):
+        return not name.startswith(("pod_front", "pod_rear", "pod_s"))
+    return True
 
 
 def mass_feedback(lay: Layout, stats: dict) -> dict:
-    """Printed-part masses from the CAD against the weights.py lines they replace, and how far the
-    battery must slide to keep the CG on target (the M2.4 weigh-in will settle the real numbers)."""
+    """CAD masses against the weights.py lines they replace, and how far the battery must slide to keep the
+    CG on target (the weigh-ins settle the real numbers). Printed build: the printed parts. Molded build:
+    the printed internals plus the glass shell, belly core and lids from :func:`cad_molds.shell_masses`."""
     from . import weights as W
 
-    bu = W.build_up(lay.geom, W.default_propulsion(), cad_build_choices())
+    bu = W.build_up(lay.geom, W.default_propulsion(), cad_build_choices(lay.st.build))
     old = [(it.mass_kg * 1000, it.cg[0] * 1000) for it in bu.items
            if it.name.startswith(replaced_weight_lines(bu.choices))]
     # battery stops are modelled at the origin but sit at the ends of the pack (M2.5 fix: M2.3 counted them at x = 5 mm)
     new = [(s["mass_g"] * s["count"], lay.battery["x"] if n == "battery_stop" else s["centroid"][0])
            for n, s in stats.items() if s.get("airframe") and counts_as_printed(n, bu.choices)]
+    if lay.pod.molded:
+        from .cad_molds import shell_masses
+
+        new += [(m, x) for _, m, x in shell_masses(lay)]
     cg = bu.choices.cg_target_x_m * 1000
     m_old, m_new = sum(m for m, _ in old), sum(m for m, _ in new)
     dmom = sum(m * (x - cg) for m, x in new) - sum(m * (x - cg) for m, x in old)
@@ -1669,11 +1888,16 @@ def plot_layout(lay: Layout, path: str):  # pragma: no cover - visual
                          fc="#ccc", ec="#333"))
     w = lay.camera["window"]
     ax.add_patch(Rectangle((w["x0"], -w["y"]), w["x1"] - w["x0"], 2 * w["y"], fill=False, ec="#06c", lw=1.2))
+    if pod.molded:
+        b = pod.belly
+        ax.add_patch(Rectangle((b[0], -b[2]), b[1] - b[0], 2 * b[2], fc="#e8c766", ec="#b8962f", alpha=0.35, lw=1))
+        ax.axvline(lay.molds["split_x"], color="#c33", lw=1.5, ls="--")
     ax.set_aspect("equal")
     ax.set_xlabel("x aft of the nose, mm")
     ax.set_ylabel("y, mm")
-    ax.set_title("Top view: print joints (red dashed), hatches (green), spar sleeves and ribs (grey), payload (pink), "
-                 "skid rails (brown), camera window (blue)", fontsize=9)
+    ax.set_title(("Top view: mold tile seams (red dashed), PVC belly core (yellow), " if pod.molded else "Top view: print joints (red dashed), ")
+                 + "hatches (green), spar sleeves and ribs (grey), payload (pink), skid rails (brown), camera window (blue)",
+                 fontsize=9)
     # side view at the centreline
     xs = np.linspace(0, pod.c0, 300)
     zz = np.array([pod.z_out(x, 0) for x in xs])
@@ -1729,9 +1953,11 @@ def main(argv: list[str] | None = None) -> None:  # pragma: no cover - CLI
     p.add_argument("--render", help="PNG of the parts built in Python (needs manifold3d)")
     p.add_argument("--report", help="save the text report here")
     p.add_argument("--plots", help="directory for the layout plot")
+    p.add_argument("--build", choices=BUILDS, default="molded",
+                   help="molded: the composite build (M2.7, default); printed: the printed-pod test build (M2.5)")
     a = p.parse_args(argv)
     geom = load_geometry(a.design)
-    lay = layout(geom)
+    lay = closed_layout(geom, CadSettings(build=a.build))
     rec = build_recipe(lay)
     stats = None
     if a.stl or a.render:
@@ -1742,7 +1968,12 @@ def main(argv: list[str] | None = None) -> None:  # pragma: no cover - CLI
         if a.stl:
             cad_mesh.export_stl(rec, built, a.stl)
         if a.render:
-            cad_mesh.render(rec, built, a.render)
+            if lay.pod.molded:
+                from . import cad_molds
+
+                cad_molds.render(rec, built, a.render)
+            else:
+                cad_mesh.render(rec, built, a.render)
     txt = report(lay, rec, stats)
     print(txt)
     if a.report:
@@ -1757,7 +1988,7 @@ def main(argv: list[str] | None = None) -> None:  # pragma: no cover - CLI
             print("wrote", f)
     if a.plots:
         Path(a.plots).mkdir(parents=True, exist_ok=True)
-        plot_layout(lay, str(Path(a.plots) / "cad_layout.png"))
+        plot_layout(lay, str(Path(a.plots) / ("cad_molded_layout.png" if lay.pod.molded else "cad_layout.png")))
 
 
 if __name__ == "__main__":  # pragma: no cover
