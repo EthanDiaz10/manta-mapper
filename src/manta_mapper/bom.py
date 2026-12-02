@@ -16,7 +16,7 @@ Sections (each with a subtotal):
 5. ``comp_tools`` composite tooling and consumables (vacuum, bagging, release,
                   pod mold, safety gear)
 
-The aramid belly is an *option*, shown as a delta and left out of the totals.
+The aramid (Kevlar) belly ply is in the composite baseline (Ethan, 2026-12-02).
 
 Every item is listed, including the ones Ethan already owns (``owned``) or
 borrows (``borrowed``), so the totals are the true project cost; the
@@ -39,6 +39,7 @@ from pathlib import Path
 
 C1128 = "checked 2026-11-28"
 C1201 = "checked 2026-12-01"
+C1202 = "checked 2026-12-02"
 EST = "estimate"
 
 
@@ -87,39 +88,58 @@ ITEMS: list[Item] = [
     # ------------------------------------------------------------------ 1. shared
     Item("shared", "Avionics", "SpeedyBee F405 WING APP flight controller (full size, not Mini)",
          "ArduPilot FC, PDB, current sensor, BECs", 1, 47.99, "RaceDayQuads",
-         "https://www.racedayquads.com/products/speedybee-f405-wing-app-fixed-wing-flight-controller", C1128,
-         notes="Progressive RC $44.99 when in stock"),
+         "https://www.racedayquads.com/products/speedybee-f405-wing-app-fixed-wing-flight-controller", C1202,
+         notes="set the servo-rail BEC to 5 or 6 V, not 7.2 V: the ES08MD II is rated 4.8-6 V"),
     Item("shared", "Avionics", "Matek M10Q-5883 GPS + compass", "navigation", 1, 47.99, "RaceDayQuads",
-         "https://www.racedayquads.com/products/matek-m10q-5883-gnss-compass", C1128),
+         "https://www.racedayquads.com/products/matek-m10q-5883-gnss-compass", C1202),
     Item("shared", "Avionics", "Matek ASPD-4525 digital airspeed sensor + pitot", "airspeed, flight-test correlation",
-         1, 49.99, "GetFPV", "https://www.getfpv.com/matek-digital-airspeed-sensor-aspd-4525.html", C1128),
+         1, 49.99, "GetFPV", "https://www.getfpv.com/matek-digital-airspeed-sensor-aspd-4525.html", C1202,
+         notes="in stock; comes with pitot tube, 40 cm silicone tube and JST-GH lead"),
     Item("shared", "Avionics", "RadioMaster RP2 V2 ELRS 2.4 GHz receiver", "control link + telemetry", 1, 24.99,
          "GetFPV", "https://www.getfpv.com/radios/receivers/radiomaster-rp2-v2-expresslrs-2-4ghz-nano-receiver-w-fixed-smt-antenna.html",
-         EST, notes="price taken from Amazon"),
+         EST, notes="in stock at GetFPV 2026-12-02; their price did not load, $24.99 is the Amazon price"),
     Item("shared", "Avionics", "BlueMark DroneBeacon db120 standalone Remote ID", "FAA Remote ID", 1, 59.99,
-         "DSLRPros", "https://www.dslrpros.com/dronebeacon-db120-remoteid-broadcast-module-with-battery.html", C1128,
-         notes="sale price (regular $149); confirm FAA DoC listing"),
+         "DSLRPros", "https://www.dslrpros.com/dronebeacon-db120-remoteid-broadcast-module-with-battery.html", C1202,
+         notes="sale price (regular $149); FAA approval RID000000058 on the page. 48 x 38 x 28 mm, 25 g with its own "
+               "600 mAh battery, standalone (no lead to the FC). Fits beside the battery at x 172, y -66 mm in CAD v2.1 / v3.1 "
+               "(PR 26)"),
     Item("shared", "Avionics", "5 V 3 A UBEC (2-pack)", "Pi + camera rail", 1, 11.99, AZ, _amz("B09WKCBXKK"), C1128),
     Item("shared", "Avionics", "Emax ES08MD II 12 g digital metal-gear servo", "elevons", 2, 10.85, "ReadyMadeRC",
-         "https://www.readymaderc.com/products/details/emax-es08mdii-12g-digital-metal-gear-servo", C1128),
+         "https://www.readymaderc.com/products/details/emax-es08mdii-12g-digital-metal-gear-servo", C1202,
+         notes="in stock; JR plug, servo arms and screws included"),
     Item("shared", "Avionics", "Pushrods 1.2 x 200 mm + adjustable connectors (10-pack)", "elevon linkages, both builds",
-         1, 8.59, AZ, _amz("B0DL7GNJXF"), C1128),
+         1, 8.59, AZ, _amz("B0DL7GNJXF"), C1128,
+         notes="the run is ~90 mm, so 1.2 mm wire is stiff enough (CAD draws 1.5 mm); Z-bend at the horn"),
+    Item("shared", "Avionics", "Du-Bro 1/2A nylon control horns #107 (2-pack, with screws and nut plates)",
+         "elevon horns (the CAD's bought nylon horn); one pack per airframe", 2, 1.77, "ReadyMadeRC",
+         "https://www.readymaderc.com/products/details/dubro-1-2a-control-horns-number-107-2pcs", C1202,
+         notes="was missing from the BOM; low stock (6 left), Motion RC also stocks #107"),
     Item("shared", "Avionics", "Servo extension leads 300 mm (10-pack)", "FC to panel-root plugs", 1, 7.59, AZ,
          _amz("B01LA9YDEI"), C1128),
-    Item("shared", "Propulsion", "SunnySky X2216 V3 1100 KV, short shaft", "motor (also checks the nacelle coupon)", 1,
-         22.74, "ReadyMadeRC",
-         "https://www.readymaderc.com/products/details/sunnysky-x-series-v3-x2216-brushless-motor-short-shaft-1100kv", C1128),
+    Item("shared", "Propulsion", "SunnySky X2216 V3 1100 KV, LONG shaft", "motor (also checks the nacelle coupon)", 1,
+         24.99, "BuddyRC", "https://www.buddyrc.com/products/sunnysky-x2216-v3-brushless-motors-long-shaft-version", C1202,
+         notes="was the short-shaft version, whose listing says no shaft for a collet: a folding-prop spinner needs one. "
+               "Same 34 A / 480 W motor, comes with X mount and prop adapter. Measure the shaft before buying the collet"),
     Item("shared", "Propulsion", "Hobbywing Skywalker 40A V2 ESC", "pull the red wire from its signal plug", 1, 22.50, AZ,
          _amz("B0DQD224P9"), C1128),
-    Item("shared", "Propulsion", "Folding prop 10x6 with spinner (pick the motor's shaft size)", "pusher prop", 1, 15.99,
-         AZ, _amz("B07SMGQYJW"), C1128),
+    Item("shared", "Propulsion", "Aloft 30 mm folding-prop spinner (8 mm yoke, 3 mm pins)", "pusher prop hub (CAD: 30 mm spinner)",
+         1, 10.25, "Aloft Hobbies", "https://alofthobbies.com/collections/spinners-for-folding-props", C1202),
+    Item("shared", "Propulsion", "Aloft folding-spinner collet, bore = motor shaft (5 mm listed)", "clamps the spinner to the shaft",
+         1, 5.25, "Aloft Hobbies", "https://alofthobbies.com/products/folding-prop-spinner-collet-5mm-fits-30mm", C1202,
+         notes="order after measuring the shaft with calipers; low stock"),
+    Item("shared", "Propulsion", "Aeronaut CAM Carbon Z 10x6 folding blades (8 mm root)", "pusher prop; fit the blades for "
+         "pusher rotation", 1, 12.20, "Aloft Hobbies", "https://alofthobbies.com/products/aeronaut-cam-10x6-25-5x15-cm", C1202,
+         notes="replaces an Amazon spinner set whose shaft fit couldn't be confirmed; low stock (7 left)"),
     Item("shared", "Propulsion", "Flywoo Explorer Molicel P45B 21700 3S1P 4500 mAh, XT60", "the design pack", 1, 39.99,
          "Defiance RC", "https://www.defiancerc.com/products/flywoo-explorer-molicell-p45b-21700-3s1p-4500mah-lionpack-battery",
-         C1128, notes="sold out at check; fallback 3 loose P45B cells welded by a battery shop"),
+         C1202, notes="still sold out 2026-12-02 (listing also mentions XT30; buy the XT60 version). The other ready-made "
+                      "3S 21700 packs at GetFPV are out of stock too. Fallback: P45B cells (GetFPV, in stock) welded 3S1P "
+                      "by a battery shop with a JST-XH balance lead and 100 mm XT60 leads. Not needed until the test build"),
     Item("shared", "Camera", "Raspberry Pi Zero 2 W", "camera computer", 1, 16.35, "CanaKit / any RPi reseller",
-         "https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/", C1128, notes="sold out at check"),
+         "https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/", C1128,
+         notes="ships with no GPIO header: solder the BEC and FC wires straight to the pads (or buy the 'WH' with headers)"),
     Item("shared", "Camera", "Raspberry Pi Camera Module 3, standard lens (not Wide)", "3 cm/px survey camera", 1, 32.95,
-         "SparkFun", "https://sparkfun.com/products/21331", C1128),
+         "SparkFun", "https://sparkfun.com/products/21331", C1202),
     Item("shared", "Camera", "Camera cable Mini-to-Standard (22 to 15 pin), 200 mm", "the 150 mm ribbon is too short", 1,
          7.29, AZ, _amz("B0CNDBGTBZ"), C1128),
     Item("shared", "Camera", "Geekworm C296 Pi Zero 2 W heatsink", "closed pod in summer", 1, 7.00, AZ, _amz("B09QMBCXLB"),
@@ -131,14 +151,21 @@ ITEMS: list[Item] = [
     Item("shared", "Wiring", "3.5 mm bullet motor extension leads, 16 AWG (6-pack)", "100 mm motor-lead extension", 1,
          7.99, AZ, _amz("B08GG7QX8J"), C1128),
     Item("shared", "Wiring", "Heat-shrink tubing kit (580 pcs)", "", 1, 8.49, AZ, _amz("B01MFA3OFA"), C1128),
-    Item("shared", "Wiring", "Nylon standoff + screw kit, M2/M2.5", "camera (M2) and Pi (M2.5)", 1, 5.03, "AliExpress",
-         "https://www.aliexpress.us/item/3256805077157781.html", EST, notes="Amazon M2-only kit $11.99"),
+    Item("shared", "Wiring", "Silicone hookup wire, 22 + 26 AWG, a few colours", "BEC in/out, Pi 5 V, Pi-FC UART for "
+         "camera trigger and geotags", 1, 10.00, "Any US hobby or electronics shop", "", EST,
+         notes="was missing: nothing on the list connected the Pi to the FC"),
+    Item("shared", "Wiring", "Lystaii M2 nylon standoff + screw kit", "camera and Pi Zero mounts", 1, 11.99, AZ,
+         _amz("B0BYSHZ2TD"), C1128, notes="M2 screws also fit the Pi Zero's 2.75 mm holes with a nut; no M2.5 kit needed"),
     Item("shared", "Radio and charging", "RadioMaster Pocket ELRS (Mode 2)", "transmitter; pick the ELRS version", 1, 79.99,
          AZ, _amz("B0CJ1YKGQX"), C1128),
     Item("shared", "Radio and charging", "Samsung 25R 18650 cells (4-pack)", "2 for the Pocket, 2 spares", 1, 28.89, AZ,
          _amz("B0BSLT62K6"), C1128),
     Item("shared", "Radio and charging", "ToolkitRC M7 200 W DC charger", "Li-ion mode, runs from the bench supply", 1,
-         39.99, "GetFPV", "https://www.getfpv.com/toolkitrc-m7-200w-10a-2-6s-multifunctional-balance-charger.html", C1128),
+         39.99, "GetFPV", "https://www.getfpv.com/toolkitrc-m7-200w-10a-2-6s-multifunctional-balance-charger.html", C1202,
+         notes="in stock; DC input 7-28 V (set the 30 V supply to 24 V or less); no power cable in the box"),
+    Item("shared", "Radio and charging", "Banana plug to XT60 charger power lead", "bench supply to the M7's input", 1, 5.00,
+         "RaceDayQuads", "https://www.racedayquads.com/products/banana-plug-to-xt60-or-xt30-for-lipo-battery-chargers", EST,
+         notes="was missing; GetFPV's $4.49 version was out of stock"),
     Item("shared", "Radio and charging", "Zeee LiPo-safe bag", "charging and storage", 1, 5.59, AZ, _amz("B0FWBMK87X"), C1128),
     Item("shared", "Flight ops", "Fluorescent orange vinyl tape 1 in x 20 ft", "orientation markings, both airframes", 1,
          9.99, AZ, _amz("B0DSJQSNJF"), C1128),
@@ -179,13 +206,15 @@ ITEMS: list[Item] = [
          1, 10.94, AZ, _amz("B0052RUL28"), C1128),
     Item("tools", "Glue and hardware", "M3 stainless socket-head screw + nut kit", "nacelle, motor", 1, 9.99, AZ,
          _amz("B0FS1QY335"), C1128),
-    Item("tools", "Glue and hardware", "N52 metric disc magnets, 10x3 and 6x2 mm", "panel and hatch catches", 2, 5.00,
-         "AliExpress", "https://www.aliexpress.us/item/3256813465118467.html", EST,
-         notes="one pack of each size covers both builds"),
+    Item("tools", "Glue and hardware", "N52 disc magnets 10x3 mm (60-pack)", "panel catches, both builds (8 used per airframe)",
+         1, 23.99, AZ, _amz("B0GF7RLFXR"), C1128,
+         notes="the CAD's 19 N catch assumes N52; the cheaper 100-pack didn't state a grade, so it could fail the pull test"),
+    Item("tools", "Glue and hardware", "N52 disc magnets 6x2 mm (50-pack)", "hatch catches, both builds", 1, 7.99, AZ,
+         _amz("B0H55FXL9W"), C1128),
     Item("tools", "Glue and hardware", "Carbon rod 3 mm x 500 mm (5-pack)", "anti-rotation pins + fin pegs, both builds",
          1, 22.39, AZ, _amz("B0CSM5BR1F"), C1128),
-    Item("tools", "Glue and hardware", "Filament (strapping) tape, 2 in, 50 m", "fin tape, skid wear face", 1, 4.99,
-         "AliExpress", "https://www.aliexpress.us/item/3256812533416060.html", EST,
+    Item("tools", "Glue and hardware", "BOMEI filament (strapping) tape, 2 in x 35 yd (2 rolls)",
+         "fin tape, skid wear face", 1, 10.00, AZ, "https://www.amazon.com/dp/B09PRBZ3KS", EST,
          notes="any hardware-store strapping tape works (~$6)"),
     Item("tools", "Glue and hardware", "VELCRO Extreme 1 in x 10 ft", "skid rails, battery pad", 1, 9.19, AZ,
          _amz("B00JJPPYF8"), C1128),
@@ -209,17 +238,23 @@ ITEMS: list[Item] = [
          EST),
     # ------------------------------------------------------------------ 4. composite airframe materials
     Item("composite", "Laminate", "US Composites 635 thin epoxy 2:1, 24 oz kit", "panel and pod layups", 2, 20.20,
-         "US Composites", "https://uscomposites.com/prices.html", C1201, notes="price list dated Aug 2024"),
+         "US Composites", "https://uscomposites.com/prices.html", C1202, notes="16 oz resin + 8 oz hardener; list dated 2026-11-12"),
     Item("composite", "Laminate", "Fibre Glast 2 oz glass #241, 40 in, 3 yd pack", "panel skins +-45, pod 0/90 ply", 1,
-         30.72, "Fibre Glast", "https://www.fibreglast.com/products/2-oz-fabric-241", C1201),
-    Item("composite", "Laminate", "4 oz glass, style 1522, 50 in", "pod +-45 ply, belly faces", 2, 6.50, "US Composites",
-         "https://uscomposites.com/cloth.html", C1201, notes="qty in yards"),
+         30.72, "Fibre Glast", "https://www.fibreglast.com/products/2-oz-fabric-241", C1202),
+    Item("composite", "Laminate", "4 oz glass, style 1522, 50 in", "pod +-45 ply, belly faces", 2, 6.70, "US Composites",
+         "https://uscomposites.com/cloth.html", C1202, notes="qty in yards; $6.70/yd under 10 yd"),
+    Item("composite", "Laminate", "Kevlar 285 (5 oz, 4HS satin), 38 in, 1 yd",
+         "aramid belly ply under the outer glass (baseline since 2026-12-02)", 1, 18.75, "US Composites",
+         "https://uscomposites.com/kevlar.html", C1202,
+         notes="belly zone 147 x 130 mm per side of the mold: 1 yd covers it many times over, spare for repairs"),
     Item("composite", "Cores", "XPS Foamular 250, 2 in sheet", "panel cores (hot wire)", 1, 35.00, "Home Depot / Lowe's",
          "", EST),
     Item("composite", "Cores", "3 mm PVC foam core (H60 class), small sheet", "pod belly sandwich", 1, 25.00,
          "Fibre Glast / US Composites", "", EST),
-    Item("composite", "Cores", "Glass microballoons", "core dents, fillets", 1, 12.00, "US Composites",
-         "https://uscomposites.com/prices.html", EST),
+    Item("composite", "Cores", "3M glass bubbles (microballoons), 1 quart", "core dents, fillets", 1, 5.50, "US Composites",
+         "https://uscomposites.com/prices.html", C1202),
+    Item("composite", "Cores", "Cotton flock, 1 quart", "flox for bonding the printed internals into the shell", 1, 4.90,
+         "US Composites", "https://uscomposites.com/prices.html", C1202, notes="was missing (M2.7 bonds internals with flox)"),
     Item("composite", "Spar", "Carbon tube 12x10 x 1000 mm", "second root spar set", 1, 19.99, AZ, _amz("B0CF1NCXBR"),
          C1128),
     Item("composite", "Spar", "Carbon tube 8x6 x 500 mm (2-pack)", "second tip spar set", 1, 25.45, AZ, _amz("B0CGXLXH6F"),
@@ -234,39 +269,70 @@ ITEMS: list[Item] = [
     # ------------------------------------------------------------------ 5. composite tooling + consumables
     Item("comp_tools", "Vacuum (reused)", "VEVOR 3.5 CFM single-stage vacuum pump", "bagging", 1, 68.90, "Home Depot",
          "https://www.homedepot.com/p/VEVOR-Vacuum-Pump-3-5-CFM-1-4-HP-HVAC-Single-Stage-Rotary-Vane-AC-Vacuum-Pump-for-R134a-R22-R410a-Systems-XPSZKBDJ14HP5A31D001V1-251209/340591180",
-         C1201),
+         C1202, notes="stock not shown online; check the store"),
     Item("comp_tools", "Vacuum (reused)", "Vacuum gauge, bleed valve, tee, hose (DIY bag port)",
          "run the panels at ~0.5 atm (full vacuum crushes XPS)", 1, 25.00, "Hardware store", "", EST),
     Item("comp_tools", "Bagging (use-once)", "Sealant tape, 25 ft", "bag seal", 2, 7.60, "US Composites",
-         "https://uscomposites.com/vacuum.html", C1201),
+         "https://uscomposites.com/vacuum.html", C1202),
     Item("comp_tools", "Bagging (use-once)", "Peel ply (polyester fabric), breather (quilt batting), 4-6 mil plastic bag",
          "craft-store substitutes", 1, 20.00, "Craft / hardware store", "", EST),
     Item("comp_tools", "Bagging (use-once)", "Mylar (Dura-Lar) sheets, 0.005 in", "gloss finish on the panels", 1, 15.00,
          "Art store", "", EST),
-    Item("comp_tools", "Mold", "Partall #2 paste wax 12 oz + PVA release 16 oz", "mold release", 1, 15.15,
-         "US Composites", "https://uscomposites.com/prices.html", C1201),
+    Item("comp_tools", "Mold", "Partall #2 paste wax 12 oz + PVA #10 release 16 oz", "mold release", 1, 16.10,
+         "US Composites", "https://uscomposites.com/prices.html", C1202, notes="$9.95 + $6.15"),
     Item("comp_tools", "Mold", "Filler primer (2 cans), wet sandpaper 400-1000", "mold surface", 1, 26.00,
          "Hardware store", "", EST),
     Item("comp_tools", "Mold", "PETG 1 kg spools (M2.7: 8 pod mold tiles need ~3.7 kg at 15 % infill; rest from the "
          "owned spool; buy one at a time as the tiles print)", "pod mold", 3, 20.00, AZ, "https://www.amazon.com/s?k=petg+1.75+1kg", EST),
     Item("comp_tools", "Consumables", "Mixing cups and sticks, nitrile gloves", "", 1, 32.00, AZ, "", EST),
+    Item("comp_tools", "Consumables", "Kevlar shears (serrated)", "aramid belly ply: ordinary shears can't cut it", 1, 25.00,
+         AZ, "https://www.amazon.com/s?k=kevlar+shears", EST),
     Item("comp_tools", "Safety and measuring", "0.1 g scale, P100 respirator, safety glasses, fabric shears",
          "resin ratio, sanding glass dust", 1, 59.00, AZ, "", EST),
 ]
 
 #: Aramid option: replace the 4 oz glass outer belly face with 5 oz Kevlar (more abrasion and puncture
 #: resistance for belly landings). Shown as a delta, NOT in the totals.
-ARAMID_OPTION: list[Item] = [
-    Item("option", "Aramid belly", "Kevlar 285/5285 5 oz, 4HS satin, 38 in, 1 yd", "outer belly face in place of 4 oz glass",
-         1, 18.75, "US Composites", "https://uscomposites.com/kevlar.html", C1201),
-    Item("option", "Aramid belly", "Kevlar shears (serrated)", "aramid can't be cut with ordinary shears", 1, 25.00, AZ,
-         "https://www.amazon.com/s?k=kevlar+shears", EST),
+#: Audit of 2026-12-02 (Ethan: "ensure the items on our BOM will actually be used and fit the design").
+#: Each line: what was wrong or unverified, and what changed. Rendered into docs/bom.md.
+AUDIT_FINDINGS: list[tuple[str, str]] = [
+    ("Motor could not take the folding prop",
+     "The short-shaft X2216 V3 listing says its shaft is not for a collet mount, and a folding-prop spinner clamps "
+     "with a collet. Now the long-shaft X2216 V3 1100 KV (same 34 A / 480 W motor) with an Aloft 30 mm folding spinner "
+     "(the CAD's 30 mm spinner), a collet and Aeronaut CAM 10x6 blades, all from US hobby shops. +$22."),
+    ("Remote ID module is bigger than the CAD placeholder",
+     "The BlueMark db120 is 48 x 38 x 28 mm and 25 g; the CAD reserves 35 x 25 x 12 mm and 12 g. Dropped into the CAD "
+     "at its real size, the right servo extension runs through it in both pods (-14 mm printed, -12 mm molded). "
+     "Even the smaller Dronetag Beacon (37 x 26 x 16 mm, ~$190-220) misses by a few mm. It has its own battery, "
+     "so CAD v2.1 / v3.1 (PR 26) pins it beside the battery at x 172, y -66 mm in both pods, with no printed-part or "
+     "mold changes. Kept: the $60 db120 (Ethan, 2026-12-02)."),
+    ("Elevon control horns were missing",
+     "The CAD glues a bought nylon horn into each elevon, but nothing on the BOM supplied one. Added Du-Bro #107 "
+     "horns, one 2-pack per airframe."),
+    ("Nothing connected the Pi to the flight controller",
+     "Camera triggering and geotags need a UART (or trigger) link, and the Pi Zero 2 W ships with no GPIO header. "
+     "Added silicone hookup wire; solder straight to the Pi's pads."),
+    ("Charger had no power lead",
+     "The ToolkitRC M7 ships with no DC input cable. Added a banana-to-XT60 lead for the bench supply, which must be "
+     "set to 24 V or less (M7 input is 7-28 V)."),
+    ("Panel-catch magnets had no stated grade",
+     "The CAD's 19 N panel catch assumes N52. Switched to the N52-labelled 10x3 mm 60-pack. +$12."),
+    ("Flox was missing from the composite build",
+     "M2.7 bonds the printed internals into the glass shell with flox. Added cotton flock; microballoons now at the "
+     "real $5.50/quart instead of a $12 guess."),
+    ("Aramid belly ply moved into the baseline",
+     "One 5 oz Kevlar 285 ply under the outer glass ply on the belly zone (x 59-206 mm, +-65 mm), plus serrated "
+     "shears. About +6 g (cloth ~3 g + resin)."),
+    ("Servo voltage",
+     "ES08MD II servos are rated 4.8-6 V. Set the F405 WING's servo-rail BEC to 5 or 6 V, never 7.2 V."),
+    ("Prices re-read today",
+     "FC, GPS, airspeed, servos, Remote ID, camera, charger and all US Composites / Fibre Glast lines match their "
+     "pages (4 oz glass is $6.70/yd under 10 yd, release agents $16.10). The Flywoo P45B pack is still sold out "
+     "and so are the other ready-made 3S 21700 packs at GetFPV; loose P45B cells are in stock as the fallback."),
+    ("Amazon lines not re-read",
+     "Amazon refuses automated page reads, so the Amazon lines keep their 2026-11-28 in-browser check. Re-check "
+     "price and stock in the cart when ordering."),
 ]
-ARAMID_NOTES = (
-    "Lighter alternative: Kevlar 49 style 5120, 1.7 oz, 38 in, $35.00/yd (checked 2026-12-01). "
-    "Aramid can't be sanded smooth (it fuzzes), so it goes under a light glass ply or stays on the inside face; "
-    "the 4 oz glass already on the list still covers the pod's other plies, so nothing is removed."
-)
 
 
 def subtotal(items, section=None, exclude_owned=False) -> float:
@@ -279,7 +345,6 @@ def totals(items=ITEMS) -> dict:
     s_new = {k: subtotal(items, k, exclude_owned=True) for k in SECTIONS}
     test = ("shared", "tools", "epp")
     comp = ("composite", "comp_tools")
-    opt = subtotal(ARAMID_OPTION)
     out = {
         "sections": s,
         "sections_without_owned": s_new,
@@ -288,7 +353,6 @@ def totals(items=ITEMS) -> dict:
         "test_then_composite": round(sum(s[k] for k in test + comp), 2),
         "test_then_composite_without_owned": round(sum(s_new[k] for k in test + comp), 2),
         "composite_add_on": round(sum(s[k] for k in comp), 2),
-        "aramid_option_delta": opt,
         "owned_value": round(sum(i.total for i in items if i.owned), 2),
         "checked_value": round(sum(i.total for i in items if i.verified), 2),
         "estimate_value": round(sum(i.total for i in items if not i.verified), 2),
@@ -365,7 +429,7 @@ def write_csv(path: Path, items=ITEMS) -> None:
         w = csv.writer(f)
         w.writerow(["section", "group", "item", "purpose", "qty", "unit_usd", "total_usd", "vendor", "link",
                     "price_status", "owned", "notes"])
-        for i in list(items) + ARAMID_OPTION:
+        for i in items:
             w.writerow([i.section, i.group, i.item, i.purpose, f"{i.qty:g}", f"{i.unit_usd:.2f}", f"{i.total:.2f}",
                         i.vendor, i.link, i.price, i.owned, i.notes])
 
@@ -397,8 +461,6 @@ def render_md(items=ITEMS) -> str:
     L.append(f"| Composite add-on (4 + 5) | {_money(t['composite_add_on'])} | {_money(t['composite_add_on'])} |")
     L.append(f"| **Test, then composite (1-5)** | **{_money(t['test_then_composite'])}** | "
              f"**{_money(t['test_then_composite_without_owned'])}** |")
-    L.append(f"| Option: aramid belly (not in the totals) | +{_money(t['aramid_option_delta'])} | "
-             f"+{_money(t['aramid_option_delta'])} |")
     L.append("")
     L.append(f"Owned or borrowed items are worth about {_money(t['owned_value'])}. "
              f"Of the full test-then-composite total, {_money(t['checked_value'])} is checked prices and "
@@ -435,16 +497,23 @@ def render_md(items=ITEMS) -> str:
             L.append(f"| Without owned items | | | {_money(sn[k])} | | | |")
         L.append("")
 
-    L.append("## Option: aramid belly\n")
-    L.append("Belly landings wear the pod's outer belly face first. Aramid (Kevlar) there resists abrasion and "
-             "punctures better than glass; it is an option, not in the totals.\n")
-    L.append("| Item | For | Qty | Total | Seller | Price | Owned |")
-    L.append("|---|---|---:|---:|---|---|---|")
-    for i in ARAMID_OPTION:
-        L.append(_row_md(i))
-    L.append(f"| **Delta** | | | **+{_money(t['aramid_option_delta'])}** | | | |")
+    L.append("## Audit, 2026-12-02: is every line used, and does it fit?\n")
+    L.append("Every line was checked against the design it serves (1.92 m baseline, printed and molded pods, M2.2 "
+             "spar, M2.5 electronics) for use, fit, connectors, voltages and quantity, and its seller page re-read "
+             "where the site allows it. What changed:\n")
+    L.append("| Finding | What changed |")
+    L.append("|---|---|")
+    for f, c in AUDIT_FINDINGS:
+        L.append(f"| **{f}** | {c} |")
     L.append("")
-    L.append(ARAMID_NOTES + "\n")
+    L.append("Checked and fine as listed: spar tube lengths and pack counts (table above), 2 servos with 300 mm "
+             "extensions, 200 mm camera cable and 100 mm motor-lead extension (M2.5 route lengths), XT60 pack-to-FC "
+             "pigtail, 5 V UBEC for the Pi (the FC's 5 V rail is left for the FC), ELRS receiver matching the "
+             "ELRS Pocket radio, airspeed sensor kit includes its pitot and tubing, 8 + 8 magnets per airframe, 3 mm "
+             "carbon rod for the pins and fin pegs, one EPP sheet for both panels plus fins and skids, glass and "
+             "Kevlar yardage. Spar tubes telescope on nominal sizes (12 OD into 12 ID etc.): dry-fit them on "
+             "arrival; sand the inner tube for the bonded overlaps, and keep the 12x10 spar to 14x12 sleeve a "
+             "sliding fit.\n")
 
     L.append("## How the builds share parts\n")
     L.append("- **Electronics, radio, charger** (section 1) are bought once and move to the composite airframe.")
