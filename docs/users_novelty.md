@@ -23,7 +23,8 @@ the same way. Published figures are marked as such.
    today's baseline (Pi Zero, camera in portrait) the quad covers more ground per
    flight (about 79 ha against 56 ha). With a faster computer (Pi 5) and the camera
    turned to landscape, Manta Mapper reaches **about 100 ha**. That is roughly the
-   line-of-sight limit, and the wing does not have to grow.
+   line-of-sight limit, before margins. Keeping every energy margin at that area needs a
+   bigger pack and a ~1.7 kg design (Section 7).
 3. **Against the eBee X**, we lose on hectares per flight (220 ha published) and win
    on cost: about $1,240 for the test build against about $17,500 for the eBee.
    The case is low entry cost, open design, repairability and freedom to carry the
@@ -180,7 +181,11 @@ power draw are not published. Those need measuring on the professor's unit.
 | D. Move other items out | GPS to the top skin, receiver and Remote ID into the nacelle. The battery cannot go into the wing roots: the outer panel is ~24 mm deep at the root, about the same as a 21 mm cell before skins and spar | Small gains | Do the easy moves; not a fix on its own |
 | E. Belly blister or gondola | Fairing under the pod | Drag; it would be the first thing to hit the ground on a belly landing | **No.** Conflicts with AC-13 durability |
 
-**Recommendation:** A + B now, as a short optimizer study that sizes against three
+**Decision (Ethan, 2026-12-02): A + B adopted.** The pod is sized for higher-end
+electronics, with longer endurance at a 15 % margin, in one outer shape shared by the
+printed test build and the glass build. That redesign follows on from PR 29.
+
+**Original recommendation:** A + B now, as a short optimizer study that sizes against three
 payload sets: the baseline, a Pi 5, and the AMD kit once it has been measured. The
 output is one plot of payload volume against drag, mass and area per flight. That
 plot is the answer to "what does a bigger sensor cost us?", and it is a strong
@@ -191,7 +196,7 @@ portfolio figure. C goes onto the composite-build list.
 Line of sight is not a fixed distance. Our plan (REG-3) keeps the block within ~500 m
 of the pilot. A square block centred on the pilot with corners at ~700 m is
 **~100 ha**. Section 3 shows the same airframe reaches that with the camera in
-landscape at ~1 Hz. The wing does not have to grow. Two conditions:
+landscape at ~1 Hz, before the extra margins below. Two conditions:
 
 - the computer has to prove ≥ 1.4 Hz full-resolution stills on the bench (CAM-1/1a).
   That is the Pi 5 or AMD kit test the professor proposed;
@@ -201,6 +206,13 @@ landscape at ~1 Hz. The wing does not have to grow. Two conditions:
 
 A larger-sensor camera would give more headroom. Its wider swath raises area per
 flight at the same GSD.
+
+The payload study ([payload_imaging.md](payload_imaging.md), PR 29) runs the same check
+with the Pi 5's extra mass and power and the SiK telemetry radio on board. It gets
+**~94 ha** on today's pack. Keeping every energy margin at 100 ha or more takes a 3S2P
+pack, and that puts the aircraft at or over this wing's 1.52–1.59 kg hand-launch
+ceiling. So a ~100 ha target with full margins comes with a slightly bigger wing at a
+~1.7 kg design mass, or with the catapult.
 
 ## 8. Proposed decisions for the meeting
 
