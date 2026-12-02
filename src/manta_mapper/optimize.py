@@ -149,6 +149,26 @@ class Settings:
     #: the polish aims this far inside every limit (in g units: 0.2 = 0.1 m/s of stall, 0.004 of
     #: Dutch roll damping) so coarse-vs-full scatter doesn't push the verified design over the edge
     search_buffer: float = 0.2
+    #: M1.8: the camera computer carried (weights.CAMERA_KITS); sets payload mass, power and boxes
+    camera_kit: str = "pi_zero"
+    #: M1.8: centre-body thickness as a multiple of the MH 78's 14.5 % (camber line kept)
+    pod_thickness_scale: float = 1.0
+    telemetry_radio: bool = False  # M1.8: SiK MAVLink radio in the pod
+
+    def build(self, **kw):
+        from . import weights as W
+
+        return W.BuildChoices(camera_kit=self.camera_kit, telemetry_radio=self.telemetry_radio, **kw)
+
+    def template(self) -> BWBGeometry:
+        """The fixed (non-variable) part of every shape: pod section and payload boxes for the kit."""
+        if self.camera_kit == "pi_zero" and self.pod_thickness_scale == 1.0 and not self.telemetry_radio:
+            return BWBGeometry()
+        from .geometry import thickened_key
+        from .payload import kit_payload
+
+        return BWBGeometry(pod_airfoil=thickened_key(BWBGeometry().pod_airfoil, self.pod_thickness_scale),
+                           payload=kit_payload(self.camera_kit, self.telemetry_radio))
 
 
 #: Extra margin on the constraints the optimizer pushes against (see docs/optimizer.md):
@@ -324,7 +344,7 @@ def _metrics(geom: BWBGeometry, req: MissionRequirements, s: Settings) -> tuple[
     m["best_ld_model"] = polar.best_ld
 
     # --- propulsion at the design mass --------------------------------------
-    avionics_w = W.build_up(geom, W.default_propulsion()).avionics_power_w
+    avionics_w = W.build_up(geom, W.default_propulsion(), s.build()).avionics_power_w
     cond = P.conditions(req, mass, geom.reference_area_m2, vs, avionics_w)
     perf, n_fail = _select(req, cond, polar, full_catalogue=full)
     m["propulsion_fails"] = float(n_fail)
@@ -335,7 +355,7 @@ def _metrics(geom: BWBGeometry, req: MissionRequirements, s: Settings) -> tuple[
     m["cruise_power_w"] = perf.cruise.electrical_power_w
 
     # --- weights, CG, battery position ---------------------------------------
-    bu = W.build_up(geom, ps, W.BuildChoices(cg_target_x_m=x10))  # first flights at the forward limit
+    bu = W.build_up(geom, ps, s.build(cg_target_x_m=x10))  # first flights at the forward limit
     m["mass_built_kg"] = bu.mass_kg(True)
     m["mass_paper_kg"] = bu.mass_kg(False)
     m["cost_usd"] = bu.cost_usd
@@ -355,7 +375,7 @@ def _metrics(geom: BWBGeometry, req: MissionRequirements, s: Settings) -> tuple[
     m["structure_g"] = bu.by_group(True).get("structure", 0.0) * 1000
 
     # --- flight modes at the design CG, real inertia scaled to design mass --
-    bu75 = W.build_up(geom, ps, W.BuildChoices(cg_target_x_m=x75))
+    bu75 = W.build_up(geom, ps, s.build(cg_target_x_m=x75))
     inertia = bu75.inertia(mass)
     d = S.derivatives(geom, model, x75, fl, mass, cruise)
     modes = S.flight_modes(d, inertia, geom, fl)
@@ -428,7 +448,7 @@ def evaluate(x: dict[str, float], req: MissionRequirements, settings: Settings |
     t0 = time.time()
     ev = Evaluation(x=dict(x), geom=None, fidelity=s.fidelity, source=source)
     try:
-        geom = make_geometry(x)
+        geom = make_geometry(x, s.template())
         ev.geom = geom
         if s.fidelity == "full":
             m, ps = _metrics(geom, req, s)
@@ -852,12 +872,17 @@ def main(argv: list[str] | None = None) -> None:  # pragma: no cover - CLI
     p.add_argument("--margins", choices=("robust", "standard"), default="robust",
                    help="robust (default): extra margin on stall, Dutch roll and fin clearance; standard: requirement limits")
     p.add_argument("--quick", action="store_true", help="tiny run to check the plumbing (24 screened, 1 short polish)")
+    p.add_argument("--camera-kit", default="pi_zero", help="M1.8 camera computer (weights.CAMERA_KITS)")
+    p.add_argument("--pod-thickness", type=float, default=1.0, help="M1.8 centre-body thickness x MH 78")
+    p.add_argument("--sik", action="store_true", help="M1.8: carry the SiK telemetry radio")
+    p.add_argument("--design-mass", type=float, default=1.5, help="design mass for the aero checks, kg")
     p.add_argument("--report", help="save the text report here")
     p.add_argument("--json", help="save the optimum and finalists here")
     p.add_argument("--plots", help="directory for the plots")
     a = p.parse_args(argv)
     req = MissionRequirements.from_toml(a.mission) if a.mission else MissionRequirements()
-    s = Settings(usd_per_kg=a.usd_per_kg, **(ROBUST if a.margins == "robust" else {}))
+    s = Settings(usd_per_kg=a.usd_per_kg, camera_kit=a.camera_kit, pod_thickness_scale=a.pod_thickness,
+                 design_mass_kg=a.design_mass, telemetry_radio=a.sik, **(ROBUST if a.margins == "robust" else {}))
     if a.quick:
         a.screen, a.polish, a.maxiter = 24, 1, 12
     r = optimize(req, s, n_screen=a.screen, n_polish=a.polish, maxiter=a.maxiter, workers=a.workers, seed=a.seed,

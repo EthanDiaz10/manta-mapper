@@ -50,6 +50,7 @@ Verification methods: **A** analysis (pipeline), **T** test (bench or flight),
 | AC-10 | Structure: spar + skin carry launch, gust and landing loads | 4 g limit, 1.5 safety factor | A (FEA), T (wingtip load test) |
 | AC-11 | Removable outer panels; replaceable nose, tips and skid | yes | I |
 | AC-12 | Payload bay fits camera, Pi, battery with top hatch access | yes | I (CAD) |
+| AC-12a | The camera kit is a design input: its boxes, mass and power are sized into the pod (payload.py board-fit and floor checks), not checked afterwards (M1.8) | yes | A |
 | AC-13 | Durability: belly landings on the flying field (dirt, desert scrub) at up to 1.3 Vs needing nothing more than a replacement skid or wingtip. No repairs to the spar, centre pod or outer panels | ≥ 20 landings | T (landing log) |
 | AC-14 | Launch method | hand launch; bungee catapult is a stretch goal | D |
 | AC-15 | Build tolerance: airfoils are judged as built, with a 1 mm blunt trailing edge and early boundary-layer transition (foam/printed surface, tape seams). The chosen sections pass the pitch-trim gate in that state, and CL_max is taken from the as-built polar | yes | A (`airfoils.py`) |
@@ -64,6 +65,9 @@ Verification methods: **A** analysis (pipeline), **T** test (bench or flight),
 | CAM-2 | Forward-motion blur at the downwind ground speed | ≤ 0.5 px (shutter ≤ 1/1300 s at 3 cm, 19 m/s) | A, T (inspect images) |
 | CAM-3 | Every photo is geotagged from ArduPilot CAM messages | ≥ 99 % of photos | T |
 | CAM-4 | Camera points straight down in cruise | within 3° | I, T (log pitch) |
+| CAM-5 | Focus locked at infinity (autofocus off, `LensPosition` 0); no focus shift in a full-throttle shake test, else glue the lens (M1.9) | yes | T |
+| CAM-6 | Each photo's trigger-to-exposure latency is logged, and positions are taken at TRIG time + latency (M1.9) | residual < 10 ms | T (bench, log) |
+| CAM-7 | Rolling-shutter readout time measured (assumed 71 ms in M1.9) and given to ODM | measured | T (LED strobe) |
 
 ## 5. Design pipeline (PIPE)
 

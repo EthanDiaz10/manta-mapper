@@ -1,0 +1,39 @@
+M1.8 payload-driven centre body: kit x centre-body thickness on the M1.6b 1.92 m outer wing
+(full-fidelity M1.6 chain at every point, robust margins, 1.5 kg design mass, SiK radio carried by all)
+
+Camera kits (computer + extras):
+  pi_zero     13 g   2.0 W  65 x 30 x 12 mm  Raspberry Pi Zero 2 W + heatsink
+  pi5         75 g   5.0 W  85 x 56 x 25 mm  Raspberry Pi 5 4 GB + Active Cooler
+  kv260      320 g  10.0 W  119 x 140 x 36 mm  AMD Kria KV260 (K26 SOM + carrier + fan heatsink), mass/power ASSUMED
+  pi4         55 g   4.0 W  85 x 56 x 20 mm  Raspberry Pi 4 Model B 4 GB + heatsink case top
+
+kit        t/c  board  run mm  built g  cruise W   L/D  stall   DR z  pitch bat fwd bat aft  feasible / first violation
+-----------------------------------------------------------------------------------------------------------------------
+pi_zero  14.5%   fits     282     1188      38.8  17.2   8.74  0.095    4.9     148     -28  propulsion checks failed (AC-5, AC-6, MIS-4)
+pi_zero  17.4%   fits     305     1189      38.9  17.0   8.74  0.095    4.9     153      -4  propulsion checks failed (AC-5, AC-6, MIS-4)
+pi_zero  20.2%   fits     322     1190      39.0  16.9   8.74  0.095    4.9     156      13  propulsion checks failed (AC-5, AC-6, MIS-4)
+pi_zero  23.1%   fits     334     1192      39.3  16.5   8.74  0.095    5.0     157      24  propulsion checks failed (AC-5, AC-6, MIS-4)
+pi5      14.5%   fits     210     1276      40.5  17.2   8.74  0.100    4.9     159     -41  propulsion checks failed (AC-5, AC-6, MIS-4)
+pi5      17.4%   fits     249     1277      40.5  17.0   8.74  0.100    4.9     164     -18  propulsion checks failed (AC-5, AC-6, MIS-4)
+pi5      20.2%   fits     275     1279      40.6  16.9   8.74  0.100    4.9     167      -1  propulsion checks failed (AC-5, AC-6, MIS-4)
+pi5      23.1%   fits     294     1280      40.9  16.5   8.74  0.100    5.0     168      11  propulsion checks failed (AC-5, AC-6, MIS-4)
+kv260    14.5%   fits     136     1739      38.6  17.2   8.74  0.122    4.9     234     -97  propulsion checks failed (AC-5, AC-6, MIS-4)
+kv260    17.4%   fits     196     1740      38.6  17.0   8.74  0.122    4.9     239     -74  propulsion checks failed (AC-5, AC-6, MIS-4)
+kv260    20.2%   fits     233     1741      38.8  16.9   8.74  0.122    4.9     242     -57  propulsion checks failed (AC-5, AC-6, MIS-4)
+kv260    23.1%   fits     258     1743      39.0  16.5   8.74  0.122    5.0     243     -45  propulsion checks failed (AC-5, AC-6, MIS-4)
+
+board: the largest board fits in one piece (continuous chord with board height + 10 mm inside).
+run mm: longest such stretch of chord. bat fwd/aft: room (mm) for the pack to reach the CG band ends.
+Violations per point:
+  pi_zero 14.5%: propulsion checks failed (AC-5, AC-6, MIS-4) = 1 (limit 0); battery aft room at SM 5 %, m = -0.0276 (limit 0)
+  pi_zero 17.4%: propulsion checks failed (AC-5, AC-6, MIS-4) = 1 (limit 0); battery aft room at SM 5 %, m = -0.00446 (limit 0)
+  pi_zero 20.2%: propulsion checks failed (AC-5, AC-6, MIS-4) = 1 (limit 0)
+  pi_zero 23.1%: propulsion checks failed (AC-5, AC-6, MIS-4) = 1 (limit 0)
+  pi5 14.5%: propulsion checks failed (AC-5, AC-6, MIS-4) = 1 (limit 0); battery aft room at SM 5 %, m = -0.0409 (limit 0); as-built mass, kg (margin to design mass) = 1.28 (limit 1.27)
+  pi5 17.4%: propulsion checks failed (AC-5, AC-6, MIS-4) = 1 (limit 0); battery aft room at SM 5 %, m = -0.0178 (limit 0); as-built mass, kg (margin to design mass) = 1.28 (limit 1.27)
+  pi5 20.2%: propulsion checks failed (AC-5, AC-6, MIS-4) = 1 (limit 0); battery aft room at SM 5 %, m = -0.000806 (limit 0); as-built mass, kg (margin to design mass) = 1.28 (limit 1.27)
+  pi5 23.1%: propulsion checks failed (AC-5, AC-6, MIS-4) = 1 (limit 0); as-built mass, kg (margin to design mass) = 1.28 (limit 1.27)
+  kv260 14.5%: propulsion checks failed (AC-5, AC-6, MIS-4) = 1 (limit 0); payload floor / needed (AC-12) = 0.516 (limit 1); parts too tall for the pod = 2 (limit 0); battery aft room at SM 5 %, m = -0.0974 (limit 0); as-built mass, kg (margin to design mass) = 1.74 (limit 1.27)
+  kv260 17.4%: propulsion checks failed (AC-5, AC-6, MIS-4) = 1 (limit 0); payload floor / needed (AC-12) = 0.742 (limit 1); parts too tall for the pod = 1 (limit 0); battery aft room at SM 5 %, m = -0.0741 (limit 0); as-built mass, kg (margin to design mass) = 1.74 (limit 1.27)
+  kv260 20.2%: propulsion checks failed (AC-5, AC-6, MIS-4) = 1 (limit 0); payload floor / needed (AC-12) = 0.879 (limit 1); battery aft room at SM 5 %, m = -0.0569 (limit 0); as-built mass, kg (margin to design mass) = 1.74 (limit 1.27)
+  kv260 23.1%: propulsion checks failed (AC-5, AC-6, MIS-4) = 1 (limit 0); payload floor / needed (AC-12) = 0.975 (limit 1); battery aft room at SM 5 %, m = -0.0449 (limit 0); as-built mass, kg (margin to design mass) = 1.74 (limit 1.27)
