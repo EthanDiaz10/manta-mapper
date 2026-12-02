@@ -418,8 +418,13 @@ REVIEW_CHANGES: list[tuple[str, str]] = [
      "and phone GNSS; RTK noted as an option (borrow from NMSU first)."),
     ("I want telemetry", "Added a Holybro SiK V3 915 MHz pair for full MAVLink telemetry. Not yet placed in the pod."),
     ("Pi Zero is uneasy at full res and 1 Hz: buy a Pi 4 and a Pi 5 and test", "Ethan settled on the Pi 5 (4 GB) "
-     "as the only camera computer, since the AMD kit arrives for the comparison anyway. The Pi Zero 2 W, its heatsink "
-     "and the 3 A UBEC are out; the Pi 5, its Active Cooler and a 5 A UBEC are in. The pod is being resized for it."),
+     "as the only camera computer, since the AMD kit arrives for the comparison anyway. Why: the Zero 2 W has 512 MB "
+     "of RAM and a slow CPU, so capturing, encoding and saving 12 MP (4608 x 2592) frames at ~1 Hz while logging "
+     "geotags leaves it no margin, and none for a better sensor later. The Pi 5 is several times faster with 4 GB. "
+     "The Pi 4 costs about the same ($120 vs $110) and is slower, so there is no reason to buy both. The price: "
+     "~45 g and ~5 W more than the Zero, and an 85 x 56 mm board, so the pod is being resized and the pack sized "
+     "for it. The Pi Zero 2 W, its heatsink and the 3 A UBEC are out; the Pi 5, its Active Cooler and a 5 A UBEC "
+     "are in."),
     ("Expensive tools only on the final design", "Software is not a cost item (university partnership); only "
      "physical tools are counted."),
 ]
