@@ -131,6 +131,8 @@ class BuildChoices:
     rear_pin_d_m: float = 0.003  # anti-rotation carbon pin at ~60 % chord
     rear_pin_len_m: float = 0.15
     cg_target_x_m: float = 0.261  # M1.4: 10 % static margin end of the band (first flights)
+    camera_kit: str = "pi_zero"  # M1.8: key into CAMERA_KITS
+    telemetry_radio: bool = False  # M1.8: SiK MAVLink radio (BOM PR 28)
 
 
 # --------------------------------------------------------------------------
@@ -213,6 +215,31 @@ CAMERA = {
     "sd": Part("32 GB high-endurance microSD", 0.001, 9, (0.015, 0.011, 0.001), 0.0, "camera"),
     "cam": Part("Camera Module 3 (standard lens) + 15 cm Zero ribbon", 0.006, 28, (0.025, 0.024, 0.012), 0.0, "camera"),
     "mount": Part("Printed camera mount on a 6 deg wedge + window", 0.008, 0, (0.035, 0.035, 0.012), 0.0, "camera"),
+}
+
+#: M1.8: the camera computer is a design input (``BuildChoices.camera_kit``). Each kit replaces the
+#: Pi Zero line of :data:`CAMERA`; ``extra`` parts are added (a separate sensor board, a bigger BEC).
+#: Datasheet sizes; masses and average power for the Pi 4/5 from the Raspberry Pi product briefs
+#: (board + the cooler), the KV260 from AMD's 119 x 140 x 36 mm kit size with mass and power
+#: ASSUMED until the kit arrives and is weighed (see docs/payload_imaging.md).
+#: M1.8: MAVLink telemetry radio (BOM PR 28), booked when ``BuildChoices.telemetry_radio`` is set.
+SIK_RADIO = Part("SiK 915 MHz telemetry radio (air unit) + antenna", 0.025, 0, (0.055, 0.028, 0.012), 0.6)
+
+CAMERA_KITS: dict[str, dict] = {
+    "pi_zero": dict(computer=CAMERA["pi"], extra=()),
+    "pi4": dict(
+        computer=Part("Raspberry Pi 4 Model B 4 GB + heatsink case top", 0.055, 60, (0.085, 0.056, 0.020), 4.0,
+                      "camera"),
+        extra=()),
+    "pi5": dict(
+        computer=Part("Raspberry Pi 5 4 GB + Active Cooler", 0.065, 65, (0.085, 0.056, 0.025), 5.0, "camera"),
+        extra=(Part("5 V 5 A buck BEC (Pi 5 wants 5 A for full USB power)", 0.010, 10, (0.030, 0.020, 0.010),
+                    0.0, "camera"),)),
+    "kv260": dict(
+        computer=Part("AMD Kria KV260 (K26 SOM + carrier + fan heatsink), mass/power ASSUMED", 0.300, 0,
+                      (0.119, 0.140, 0.036), 10.0, "camera"),
+        extra=(Part("KV260 camera module (sensor board + lens), ASSUMED", 0.020, 0, (0.035, 0.035, 0.030), 0.0,
+                    "camera"),)),
 }
 
 
@@ -391,7 +418,8 @@ def _part_item(p: Part, x: float, y: float, z: float, count: int = 1, mirrored: 
     return Item(name, p.group, pts, p.cost_usd * n, "bought", box=p.size_m, power_w=p.power_w * n, **kw)
 
 
-def equipment_items(geom: BWBGeometry, ps: PropulsionSet) -> list[Item]:
+def equipment_items(geom: BWBGeometry, ps: PropulsionSet, camera_kit: str = "pi_zero",
+                    telemetry_radio: bool = False) -> list[Item]:
     """Bought parts, placed in the pod (fractions of the pod chord, so they follow the geometry)."""
     c0 = geom.pod_chord_m
 
@@ -410,7 +438,7 @@ def equipment_items(geom: BWBGeometry, ps: PropulsionSet) -> list[Item]:
         _part_item(A["gps"], 0.22 * c0, 0.0, roof(0.22 * c0, 0.009)),
         _part_item(C["cam"], 0.55 * c0, 0.0, floor(0.55 * c0, 0.012)),
         _part_item(C["mount"], 0.55 * c0, 0.0, floor(0.55 * c0, 0.012)),
-        _part_item(C["pi"], 0.63 * c0, 0.055, floor(0.63 * c0, 0.012)),
+        *_computer_items(camera_kit, c0, floor),
         _part_item(C["sd"], 0.63 * c0, 0.055, floor(0.63 * c0, 0.012)),
         _part_item(A["fc"], 0.60 * c0, -0.050, floor(0.60 * c0, 0.015)),
         _part_item(A["bec"], 0.70 * c0, 0.060, floor(0.70 * c0, 0.008)),
@@ -430,12 +458,27 @@ def equipment_items(geom: BWBGeometry, ps: PropulsionSet) -> list[Item]:
         Item("Hardware: hatch magnets, nylon panel bolts, velcro straps, glue", "wiring",
              _lump(0.025, 0.50 * c0, 0, 0.0), 15, "wiring"),
     ]
+    if telemetry_radio:
+        items.append(_part_item(SIK_RADIO, 0.20 * c0, 0.050, floor(0.20 * c0, SIK_RADIO.size_m[2])))
     # elevon servos in the panels, ~30 % along, ahead of the hinge line
     le, c, _ = geom._outer_station(0.30)
     x_hinge = le[0] + (1 - geom.elevon_chord_fraction) * c
     items.append(_part_item(A["servo"], x_hinge - 0.035, le[1], le[2], mirrored=True))
     items.append(_part_item(A["linkage"], x_hinge, le[1], le[2] - 0.005, mirrored=True))
     return items
+
+
+def _computer_items(kit: str, c0: float, floor) -> list[Item]:
+    """The camera computer of a kit (Pi Zero: beside the FC, as in M1.5; bigger boards centred)."""
+    k = CAMERA_KITS[kit]
+    p = k["computer"]
+    if kit == "pi_zero":
+        out = [_part_item(p, 0.63 * c0, 0.055, floor(0.63 * c0, 0.012))]
+    else:
+        out = [_part_item(p, 0.45 * c0, 0.0, floor(0.45 * c0, p.size_m[2]))]
+    for e in k["extra"]:
+        out.append(_part_item(e, 0.62 * c0, 0.0, floor(0.62 * c0, e.size_m[2])))
+    return out
 
 
 @dataclass
@@ -510,7 +553,7 @@ class BuildUp:
 def build_up(geom: BWBGeometry, ps: PropulsionSet, choices: BuildChoices | None = None) -> BuildUp:
     """Weight statement with the battery placed to put the as-built CG on the target."""
     ch = choices or BuildChoices()
-    items = structure_items(geom, ch) + equipment_items(geom, ps)
+    items = structure_items(geom, ch) + equipment_items(geom, ps, ch.camera_kit, ch.telemetry_radio)
     bat = next(i for i in items if i.movable)
     others = [i for i in items if not i.movable]
 

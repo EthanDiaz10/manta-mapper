@@ -1,0 +1,68 @@
+M1.9 imaging margin study, M1.6b 1.92 m design, Camera Module 3 (standard lens)
+
+== 1. Resolution margin ==
+IFOV 295 urad/px; 3.0 cm/px needs <= 101.6 m (333 ft) AGL; at the 400 ft ceiling GSD is 3.60 cm
+plan                                alt m  GSD cm worst cm  km/ha photos/ha
+3.0 cm nominal (today's plan)       101.6    3.00     3.30  0.460      11.9
+3.0 cm worst case (10 m buffer)      91.6    2.70     3.00  0.513      14.4
+400 ft ceiling                      121.9    3.60     3.90  0.389       8.7
+(worst = plan altitude + 5 m altitude-hold error + 5 m of terrain falling away; portrait camera)
+
+== 2. Focus and exposure ==
+Hyperfocal distance (CoC 2 px) 4.5 m: focus locked at infinity is sharp from 4.5 m to infinity, so the survey (100 m) is far inside it.
+  sunny           EV15: f/1.8 ISO 100 -> 1/10114 s; at 1/2000 s needs ISO 100
+  light overcast  EV13: f/1.8 ISO 100 -> 1/2528 s; at 1/2000 s needs ISO 100
+  heavy overcast  EV11: f/1.8 ISO 100 -> 1/632 s; at 1/2000 s needs ISO 316
+Forward-motion blur at 1/2000 s on the 19 m/s downwind leg: 0.32 px (CAM-2 limit 0.5 px)
+
+== 3. Dutch roll and turbulence (3-sigma image effects at 101.6 m AGL) ==
+Pipeline model: Dutch roll damping 0.095 at 0.25 Hz; Cl_da 0.285/rad, Cn_da -0.0048/rad (adverse yaw sign: adverse)
+Shutter 1/2000 s; rolling-shutter readout 71 ms (ASSUMED, measure it)
+turbulence             bare DR         loop   DR z    Hz   phi     p     r   psi  blur    RS  RSyaw  shift side ov
+------------------------------------------------------------------------------------------------------------------
+light (W20 15 kt)        0.060  AP tau 0.5s  -0.07  0.15   nan   nan   nan   nan   nan   nan    nan    nan    nan%
+light (W20 15 kt)        0.060  AP tau 1.0s   0.23  0.17   3.0   5.0   6.7   8.4  0.45  63.9   57.7   16.2     44%
+light (W20 15 kt)        0.095  AP tau 0.5s  -0.01  0.15   nan   nan   nan   nan   nan   nan    nan    nan    nan%
+light (W20 15 kt)        0.095  AP tau 1.0s   0.29  0.17   2.9   5.0   5.8   7.6  0.44  63.4   50.0   15.4     45%
+light (W20 15 kt)        0.150  AP tau 0.5s   0.08  0.15   2.0   4.8   9.4  10.4  0.43  60.7   80.9   10.7     51%
+light (W20 15 kt)        0.150  AP tau 1.0s   0.37  0.17   2.7   5.0   4.8   6.6  0.44  63.1   41.7   14.6     46%
+light (W20 15 kt)        0.300  AP tau 0.5s   0.33  0.13   1.8   4.7   4.3   5.2  0.42  60.1   37.0    9.8     52%
+light (W20 15 kt)        0.300  AP tau 1.0s   0.55  0.17   2.5   5.0   3.4   5.0  0.44  63.1   29.6   13.6     47%
+moderate (W20 30 kt)     0.060  AP tau 0.5s  -0.07  0.15   nan   nan   nan   nan   nan   nan    nan    nan    nan%
+moderate (W20 30 kt)     0.060  AP tau 1.0s   0.23  0.17   6.0  10.1  13.4  16.8  0.89 127.8  115.4   33.2     22%
+moderate (W20 30 kt)     0.095  AP tau 0.5s  -0.01  0.15   nan   nan   nan   nan   nan   nan    nan    nan    nan%
+moderate (W20 30 kt)     0.095  AP tau 1.0s   0.29  0.17   5.8  10.0  11.6  15.1  0.89 126.9   99.9   31.6     24%
+moderate (W20 30 kt)     0.150  AP tau 0.5s   0.08  0.15   4.0   9.6  18.8  20.7  0.85 121.5  161.7   21.6     37%
+moderate (W20 30 kt)     0.150  AP tau 1.0s   0.37  0.17   5.5  10.0   9.7  13.1  0.88 126.3   83.5   29.9     27%
+moderate (W20 30 kt)     0.300  AP tau 0.5s   0.33  0.13   3.7   9.5   8.6  10.5  0.84 120.2   73.9   19.8     40%
+moderate (W20 30 kt)     0.300  AP tau 1.0s   0.55  0.17   5.1  10.0   6.9   9.9  0.88 126.3   59.2   27.8     29%
+phi: RMS deg; psi: RMS heading wag above 0.3 rad/s, deg; p, r: RMS deg/s; beta not shown; blur, RS, RSyaw (frame edge): 3-sigma px; shift: 3-sigma m;
+side ov: planned 65% minus the 3-sigma bank shift, at the frame centre row.
+Open loop is not shown: the bare airframe's spiral mode diverges slowly, so bank and heading have no
+steady RMS without the autopilot. UNSTABLE rows: the closed loop itself has a neutral/unstable yaw wag.
+
+== 4. Coverage per flight (L/D 12 planning drag, 30 % reserve, 3 cm/px, 5 m/s wind, SiK radio) ==
+kit     camera     pack   mass kg avionics W trig Hz  area ha w/ 1.25 cushion  stall
+pi_zero portrait   3S1P     1.215        5.8    0.55       57              43   7.87
+pi_zero portrait   3S2P     1.443        5.8    0.55      119              91   8.57
+pi5     portrait   3S1P     1.280        8.8    0.55       50              36   8.08
+pi5     landscape  3S1P     1.280        8.8    0.98       94              68   8.08
+pi5     portrait   3S2P     1.508        8.8    0.55      107              81   8.76
+pi5     landscape  3S2P     1.508        8.8    0.98      196             148   8.76
+kv260   portrait   3S1P     1.538       13.8    0.55       38              27   8.85
+kv260   landscape  3S1P     1.538       13.8    0.98       72              53   8.85
+kv260   portrait   3S2P     1.765       13.8    0.55       85              63   9.48
+kv260   landscape  3S2P     1.765       13.8    0.98      158             116   9.48
+(mass = pipeline build-up as built for that kit and pack; stall at the forward CG scaled from the M1.6b 8.74 m/s at 1.5 kg; hand-launch limit 9.0 m/s)
+VLOS block, pilot at the centre: 500 m radius -> 50 ha, 700 m radius -> 98 ha, 800 m radius -> 128 ha, 1000 m radius -> 200 ha
+
+== 5. Mass sweep (Pi Zero kit + SiK, 3S1P, 1.92 m wing; same airframe, mass added) ==
+ mass kg stall m/s  kg/m^2 cruise W climb m/s launch grad area ha
+    1.20      7.82    2.83     35.6      4.79        0.57      58
+    1.30      8.14    3.06     37.2      4.35        0.51      54
+    1.40      8.44    3.30     38.8      3.97        0.46      50
+    1.50      8.74    3.53     40.6      3.63        0.42      50
+    1.60      9.03    3.77     42.4      3.34        0.38      46
+    1.70      9.31    4.00     44.4      3.07        0.35      43
+    1.80      9.58    4.24     46.5      2.84        0.32      42
+Hand-launch stall limit 9.0 m/s is reached at 1.59 kg (8.8 m/s robust limit at 1.52 kg).

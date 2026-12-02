@@ -1,0 +1,972 @@
+{
+ "milestone": "M1.8",
+ "points": [
+  {
+   "kit": "pi_zero",
+   "scale": 1.0,
+   "thickness_pct": 14.465995183103741,
+   "feasible": false,
+   "metrics": {
+    "payload_floor_ratio": 1.7800068118984143,
+    "bay_height_margin_m": 0.022183480922319386,
+    "spar_depth_tip_m": 0.012358019126260429,
+    "spar_needed_m": 0.012,
+    "fin_clearance_m": 0.03317620183544615,
+    "tip_strike_bank_deg": 1.806191230195235,
+    "tip_chord_m": 0.12633316377087694,
+    "area_m2": 0.42475563129624794,
+    "span_m": 1.9156476790096206,
+    "aspect_ratio": 8.639570048538078,
+    "wing_loading_kg_m2": 3.5314422917063517,
+    "np_pct_mac": 36.32224055089071,
+    "x_np_m": 0.2935549355180517,
+    "mac_m": 0.25538469538060743,
+    "cruise_elevon_sm5_deg": 0.2974992104558194,
+    "cruise_elevon_sm10_deg": -2.866869429117475,
+    "pod_pitch_cruise_deg": 4.94886852455563,
+    "stall_speed_m_s": 8.741300811063267,
+    "tip_stall_margin": 0.2661228479984241,
+    "stall_first_strip_rel": -0.10676418451751195,
+    "stall_elevon_deg": -12.887937035968198,
+    "cruise_ld": 17.197762188323797,
+    "cruise_cd": 0.020834073102882017,
+    "best_ld_model": 18.20540158528687,
+    "propulsion_fails": 1.0,
+    "static_tw": 0.44056129970751345,
+    "cruise_power_w": 38.84451186643183,
+    "mass_built_kg": 1.188059179989461,
+    "mass_paper_kg": 1.0583441952859507,
+    "cost_usd": 546.2645254725093,
+    "ballast_kg": 0.0,
+    "battery_fwd_margin_m": 0.14845768728768735,
+    "battery_aft_margin_m": -0.027574678572439726,
+    "fit_problems": 0.0,
+    "structure_g": 610.8091799894611,
+    "dutch_roll_damping": 0.09488025074617262,
+    "short_period_damping": 0.5529532082209633,
+    "short_period_hz": 2.1262191901535177,
+    "spiral_rate_per_s": 0.04294143524761099,
+    "cn_beta": 0.002676105035966821,
+    "window_low_m_s": 11.363691054382247
+   },
+   "violated": [
+    [
+     "propulsion checks failed (AC-5, AC-6, MIS-4)",
+     1.0,
+     0.0
+    ],
+    [
+     "battery aft room at SM 5 %, m",
+     -0.027574678572439726,
+     0.0
+    ]
+   ],
+   "room": {
+    "board_mm": [
+     30.0,
+     65.0,
+     12.0
+    ],
+    "need_height_mm": 22.0,
+    "max_inside_height_mm": 55.18639647898652,
+    "run_mm": 282.2404735110539,
+    "run_start_mm": 9.513723826215287,
+    "width_ok": true,
+    "fits": true,
+    "length_margin_mm": 252.24047351105395
+   },
+   "error": ""
+  },
+  {
+   "kit": "pi_zero",
+   "scale": 1.2,
+   "thickness_pct": 17.3511576354105,
+   "feasible": false,
+   "metrics": {
+    "payload_floor_ratio": 2.070969463843347,
+    "bay_height_margin_m": 0.034371213597915146,
+    "spar_depth_tip_m": 0.012358019126260429,
+    "spar_needed_m": 0.012,
+    "fin_clearance_m": 0.039078399731867615,
+    "tip_strike_bank_deg": 2.127247958606159,
+    "tip_chord_m": 0.12633316377087694,
+    "area_m2": 0.42475563129624794,
+    "span_m": 1.9156476790096206,
+    "aspect_ratio": 8.639570048538078,
+    "wing_loading_kg_m2": 3.5314422917063517,
+    "np_pct_mac": 36.323053018756134,
+    "x_np_m": 0.29355701043663485,
+    "mac_m": 0.25538469538060743,
+    "cruise_elevon_sm5_deg": 0.2941865258424072,
+    "cruise_elevon_sm10_deg": -2.870273460538815,
+    "pod_pitch_cruise_deg": 4.949433223584419,
+    "stall_speed_m_s": 8.741020604563591,
+    "tip_stall_margin": 0.26602423420418453,
+    "stall_first_strip_rel": -0.10676418451751195,
+    "stall_elevon_deg": -12.89378610157009,
+    "cruise_ld": 16.987593188743595,
+    "cruise_cd": 0.0210921402650553,
+    "best_ld_model": 17.99660415576142,
+    "propulsion_fails": 1.0,
+    "static_tw": 0.44056129970751345,
+    "cruise_power_w": 38.87019593680483,
+    "mass_built_kg": 1.189187726645421,
+    "mass_paper_kg": 1.059284650832584,
+    "cost_usd": 546.2645254725093,
+    "ballast_kg": 0.0,
+    "battery_fwd_margin_m": 0.15317423190838692,
+    "battery_aft_margin_m": -0.004455636477506242,
+    "fit_problems": 0.0,
+    "structure_g": 611.9377266454209,
+    "dutch_roll_damping": 0.09496094490988796,
+    "short_period_damping": 0.5530222253823308,
+    "short_period_hz": 2.1239855244645938,
+    "spiral_rate_per_s": 0.04292451464981058,
+    "cn_beta": 0.0026751734875438303,
+    "window_low_m_s": 11.363326785932669
+   },
+   "violated": [
+    [
+     "propulsion checks failed (AC-5, AC-6, MIS-4)",
+     1.0,
+     0.0
+    ],
+    [
+     "battery aft room at SM 5 %, m",
+     -0.004455636477506242,
+     0.0
+    ]
+   ],
+   "room": {
+    "board_mm": [
+     30.0,
+     65.0,
+     12.0
+    ],
+    "need_height_mm": 22.0,
+    "max_inside_height_mm": 67.37244790756924,
+    "run_mm": 305.4962428640257,
+    "run_start_mm": 6.871022763377708,
+    "width_ok": true,
+    "fits": true,
+    "length_margin_mm": 275.49624286402576
+   },
+   "error": ""
+  },
+  {
+   "kit": "pi_zero",
+   "scale": 1.4,
+   "thickness_pct": 20.246516296554848,
+   "feasible": false,
+   "metrics": {
+    "payload_floor_ratio": 2.276354865216241,
+    "bay_height_margin_m": 0.04660878421706219,
+    "spar_depth_tip_m": 0.012358019126260429,
+    "spar_needed_m": 0.012,
+    "fin_clearance_m": 0.04507755044874855,
+    "tip_strike_bank_deg": 2.4534415309987483,
+    "tip_chord_m": 0.12633316377087694,
+    "area_m2": 0.42475563129624794,
+    "span_m": 1.9156476790096206,
+    "aspect_ratio": 8.639570048538078,
+    "wing_loading_kg_m2": 3.5314422917063517,
+    "np_pct_mac": 36.32399378416783,
+    "x_np_m": 0.29355941300751576,
+    "mac_m": 0.25538469538060743,
+    "cruise_elevon_sm5_deg": 0.2930981717746514,
+    "cruise_elevon_sm10_deg": -2.871472154723072,
+    "pod_pitch_cruise_deg": 4.949731433819485,
+    "stall_speed_m_s": 8.74063111260426,
+    "tip_stall_margin": 0.26588857713062153,
+    "stall_first_strip_rel": -0.10676418451751195,
+    "stall_elevon_deg": -12.897885869094786,
+    "cruise_ld": 16.865406107483178,
+    "cruise_cd": 0.021245120624824393,
+    "best_ld_model": 17.88738401684162,
+    "propulsion_fails": 1.0,
+    "static_tw": 0.44056129970751345,
+    "cruise_power_w": 39.0201892781296,
+    "mass_built_kg": 1.1904377901201235,
+    "mass_paper_kg": 1.0603263703948362,
+    "cost_usd": 546.2645254725093,
+    "ballast_kg": 0.0,
+    "battery_fwd_margin_m": 0.15618606823430348,
+    "battery_aft_margin_m": 0.012515736607566663,
+    "fit_problems": 0.0,
+    "structure_g": 613.1877901201235,
+    "dutch_roll_damping": 0.09503852545083798,
+    "short_period_damping": 0.5530796837987074,
+    "short_period_hz": 2.1210381540619423,
+    "spiral_rate_per_s": 0.04291990720457109,
+    "cn_beta": 0.002674482677461821,
+    "window_low_m_s": 11.36282044638554
+   },
+   "violated": [
+    [
+     "propulsion checks failed (AC-5, AC-6, MIS-4)",
+     1.0,
+     0.0
+    ]
+   ],
+   "room": {
+    "board_mm": [
+     30.0,
+     65.0,
+     12.0
+    ],
+    "need_height_mm": 22.0,
+    "max_inside_height_mm": 79.6183238298171,
+    "run_mm": 322.40952966618704,
+    "run_start_mm": 4.7568619131076435,
+    "width_ok": true,
+    "fits": true,
+    "length_margin_mm": 292.40952966618704
+   },
+   "error": ""
+  },
+  {
+   "kit": "pi_zero",
+   "scale": 1.6,
+   "thickness_pct": 23.135917113865073,
+   "feasible": false,
+   "metrics": {
+    "payload_floor_ratio": 2.413278466131503,
+    "bay_height_margin_m": 0.05883412728953574,
+    "spar_depth_tip_m": 0.012358019126260429,
+    "spar_needed_m": 0.012,
+    "fin_clearance_m": 0.05113053787272174,
+    "tip_strike_bank_deg": 2.782401111448937,
+    "tip_chord_m": 0.12633316377087694,
+    "area_m2": 0.42475563129624794,
+    "span_m": 1.9156476790096206,
+    "aspect_ratio": 8.639570048538078,
+    "wing_loading_kg_m2": 3.5314422917063517,
+    "np_pct_mac": 36.32489670694433,
+    "x_np_m": 0.29356171893409805,
+    "mac_m": 0.25538469538060743,
+    "cruise_elevon_sm5_deg": 0.2911057403915159,
+    "cruise_elevon_sm10_deg": -2.873559473640508,
+    "pod_pitch_cruise_deg": 4.950164576002386,
+    "stall_speed_m_s": 8.740329233782663,
+    "tip_stall_margin": 0.2657803842509967,
+    "stall_first_strip_rel": -0.10676418451751195,
+    "stall_elevon_deg": -12.902351675698242,
+    "cruise_ld": 16.542228314593086,
+    "cruise_cd": 0.0216604347212002,
+    "best_ld_model": 17.673961473325072,
+    "propulsion_fails": 1.0,
+    "static_tw": 0.44056129970751345,
+    "cruise_power_w": 39.27784087816515,
+    "mass_built_kg": 1.1917861029193761,
+    "mass_paper_kg": 1.0614499643942132,
+    "cost_usd": 546.2645254725093,
+    "ballast_kg": 0.0,
+    "battery_fwd_margin_m": 0.1574838540273863,
+    "battery_aft_margin_m": 0.02422179478132902,
+    "fit_problems": 0.0,
+    "structure_g": 614.536102919376,
+    "dutch_roll_damping": 0.0951290454229146,
+    "short_period_damping": 0.5531302492658907,
+    "short_period_hz": 2.1174478578281306,
+    "spiral_rate_per_s": 0.0429032710875604,
+    "cn_beta": 0.0026737548459556722,
+    "window_low_m_s": 11.362428003917463
+   },
+   "violated": [
+    [
+     "propulsion checks failed (AC-5, AC-6, MIS-4)",
+     1.0,
+     0.0
+    ]
+   ],
+   "room": {
+    "board_mm": [
+     30.0,
+     65.0,
+     12.0
+    ],
+    "need_height_mm": 22.0,
+    "max_inside_height_mm": 91.83724438850113,
+    "run_mm": 334.03741434267295,
+    "run_start_mm": 3.699781487972612,
+    "width_ok": true,
+    "fits": true,
+    "length_margin_mm": 304.03741434267295
+   },
+   "error": ""
+  },
+  {
+   "kit": "pi5",
+   "scale": 1.0,
+   "thickness_pct": 14.465995183103741,
+   "feasible": false,
+   "metrics": {
+    "payload_floor_ratio": 1.352223675879876,
+    "bay_height_margin_m": 0.020183480922319384,
+    "spar_depth_tip_m": 0.012358019126260429,
+    "spar_needed_m": 0.012,
+    "fin_clearance_m": 0.03317620183544615,
+    "tip_strike_bank_deg": 1.806191230195235,
+    "tip_chord_m": 0.12633316377087694,
+    "area_m2": 0.42475563129624794,
+    "span_m": 1.9156476790096206,
+    "aspect_ratio": 8.639570048538078,
+    "wing_loading_kg_m2": 3.5314422917063517,
+    "np_pct_mac": 36.32224055089071,
+    "x_np_m": 0.2935549355180517,
+    "mac_m": 0.25538469538060743,
+    "cruise_elevon_sm5_deg": 0.2974992104558194,
+    "cruise_elevon_sm10_deg": -2.866869429117475,
+    "pod_pitch_cruise_deg": 4.94886852455563,
+    "stall_speed_m_s": 8.741300811063267,
+    "tip_stall_margin": 0.2661228479984241,
+    "stall_first_strip_rel": -0.10676418451751195,
+    "stall_elevon_deg": -12.887937035968198,
+    "cruise_ld": 17.197762188323797,
+    "cruise_cd": 0.020834073102882017,
+    "best_ld_model": 18.20540158528687,
+    "propulsion_fails": 1.0,
+    "static_tw": 0.6358548325932636,
+    "cruise_power_w": 40.46133701297299,
+    "mass_built_kg": 1.2762591799894611,
+    "mass_paper_kg": 1.1423441952859505,
+    "cost_usd": 606.7645254725093,
+    "ballast_kg": 0.0,
+    "battery_fwd_margin_m": 0.15883035520938504,
+    "battery_aft_margin_m": -0.04091732613153276,
+    "fit_problems": 0.0,
+    "structure_g": 610.8091799894611,
+    "dutch_roll_damping": 0.09969753703106181,
+    "short_period_damping": 0.5528195271121329,
+    "short_period_hz": 2.1330394369209738,
+    "spiral_rate_per_s": 0.04340399887782113,
+    "cn_beta": 0.002676105035966821,
+    "window_low_m_s": 11.363691054382247
+   },
+   "violated": [
+    [
+     "propulsion checks failed (AC-5, AC-6, MIS-4)",
+     1.0,
+     0.0
+    ],
+    [
+     "battery aft room at SM 5 %, m",
+     -0.04091732613153276,
+     0.0
+    ],
+    [
+     "as-built mass, kg (margin to design mass)",
+     1.2762591799894611,
+     1.275
+    ]
+   ],
+   "room": {
+    "board_mm": [
+     56.0,
+     85.0,
+     25.0
+    ],
+    "need_height_mm": 35.0,
+    "max_inside_height_mm": 55.18639647898652,
+    "run_mm": 210.35900460187042,
+    "run_start_mm": 21.670148715268155,
+    "width_ok": true,
+    "fits": true,
+    "length_margin_mm": 154.35900460187042
+   },
+   "error": ""
+  },
+  {
+   "kit": "pi5",
+   "scale": 1.2,
+   "thickness_pct": 17.3511576354105,
+   "feasible": false,
+   "metrics": {
+    "payload_floor_ratio": 1.6143894905912803,
+    "bay_height_margin_m": 0.032371213597915144,
+    "spar_depth_tip_m": 0.012358019126260429,
+    "spar_needed_m": 0.012,
+    "fin_clearance_m": 0.039078399731867615,
+    "tip_strike_bank_deg": 2.127247958606159,
+    "tip_chord_m": 0.12633316377087694,
+    "area_m2": 0.42475563129624794,
+    "span_m": 1.9156476790096206,
+    "aspect_ratio": 8.639570048538078,
+    "wing_loading_kg_m2": 3.5314422917063517,
+    "np_pct_mac": 36.323053018756134,
+    "x_np_m": 0.29355701043663485,
+    "mac_m": 0.25538469538060743,
+    "cruise_elevon_sm5_deg": 0.2941865258424072,
+    "cruise_elevon_sm10_deg": -2.870273460538815,
+    "pod_pitch_cruise_deg": 4.949433223584419,
+    "stall_speed_m_s": 8.741020604563591,
+    "tip_stall_margin": 0.26602423420418453,
+    "stall_first_strip_rel": -0.10676418451751195,
+    "stall_elevon_deg": -12.89378610157009,
+    "cruise_ld": 16.987593188743595,
+    "cruise_cd": 0.0210921402650553,
+    "best_ld_model": 17.99660415576142,
+    "propulsion_fails": 1.0,
+    "static_tw": 0.6358548325932636,
+    "cruise_power_w": 40.48590338651918,
+    "mass_built_kg": 1.277387726645421,
+    "mass_paper_kg": 1.1432846508325838,
+    "cost_usd": 606.7645254725093,
+    "ballast_kg": 0.0,
+    "battery_fwd_margin_m": 0.16353839905498813,
+    "battery_aft_margin_m": -0.01778821271819253,
+    "fit_problems": 0.0,
+    "structure_g": 611.9377266454209,
+    "dutch_roll_damping": 0.09981363735925396,
+    "short_period_damping": 0.5527282858957171,
+    "short_period_hz": 2.1391549306608075,
+    "spiral_rate_per_s": 0.043392687586310354,
+    "cn_beta": 0.0026751734875438303,
+    "window_low_m_s": 11.363326785932669
+   },
+   "violated": [
+    [
+     "propulsion checks failed (AC-5, AC-6, MIS-4)",
+     1.0,
+     0.0
+    ],
+    [
+     "battery aft room at SM 5 %, m",
+     -0.01778821271819253,
+     0.0
+    ],
+    [
+     "as-built mass, kg (margin to design mass)",
+     1.277387726645421,
+     1.275
+    ]
+   ],
+   "room": {
+    "board_mm": [
+     56.0,
+     85.0,
+     25.0
+    ],
+    "need_height_mm": 35.0,
+    "max_inside_height_mm": 67.37244790756924,
+    "run_mm": 248.94244011929888,
+    "run_start_mm": 14.799125951890447,
+    "width_ok": true,
+    "fits": true,
+    "length_margin_mm": 192.9424401192989
+   },
+   "error": ""
+  },
+  {
+   "kit": "pi5",
+   "scale": 1.4,
+   "thickness_pct": 20.246516296554848,
+   "feasible": false,
+   "metrics": {
+    "payload_floor_ratio": 1.7937661006569783,
+    "bay_height_margin_m": 0.044608784217062186,
+    "spar_depth_tip_m": 0.012358019126260429,
+    "spar_needed_m": 0.012,
+    "fin_clearance_m": 0.04507755044874855,
+    "tip_strike_bank_deg": 2.4534415309987483,
+    "tip_chord_m": 0.12633316377087694,
+    "area_m2": 0.42475563129624794,
+    "span_m": 1.9156476790096206,
+    "aspect_ratio": 8.639570048538078,
+    "wing_loading_kg_m2": 3.5314422917063517,
+    "np_pct_mac": 36.32399378416783,
+    "x_np_m": 0.29355941300751576,
+    "mac_m": 0.25538469538060743,
+    "cruise_elevon_sm5_deg": 0.2930981717746514,
+    "cruise_elevon_sm10_deg": -2.871472154723072,
+    "pod_pitch_cruise_deg": 4.949731433819485,
+    "stall_speed_m_s": 8.74063111260426,
+    "tip_stall_margin": 0.26588857713062153,
+    "stall_first_strip_rel": -0.10676418451751195,
+    "stall_elevon_deg": -12.897885869094786,
+    "cruise_ld": 16.865406107483178,
+    "cruise_cd": 0.021245120624824393,
+    "best_ld_model": 17.88738401684162,
+    "propulsion_fails": 1.0,
+    "static_tw": 0.6358548325932636,
+    "cruise_power_w": 40.629362094881,
+    "mass_built_kg": 1.2786377901201236,
+    "mass_paper_kg": 1.144326370394836,
+    "cost_usd": 606.7645254725093,
+    "ballast_kg": 0.0,
+    "battery_fwd_margin_m": 0.1665408494966077,
+    "battery_aft_margin_m": -0.0008057140964854992,
+    "fit_problems": 0.0,
+    "structure_g": 613.1877901201235,
+    "dutch_roll_damping": 0.09988687143806786,
+    "short_period_damping": 0.5527838610716546,
+    "short_period_hz": 2.136020969861993,
+    "spiral_rate_per_s": 0.043387055629156956,
+    "cn_beta": 0.002674482677461821,
+    "window_low_m_s": 11.36282044638554
+   },
+   "violated": [
+    [
+     "propulsion checks failed (AC-5, AC-6, MIS-4)",
+     1.0,
+     0.0
+    ],
+    [
+     "battery aft room at SM 5 %, m",
+     -0.0008057140964854992,
+     0.0
+    ],
+    [
+     "as-built mass, kg (margin to design mass)",
+     1.2786377901201236,
+     1.275
+    ]
+   ],
+   "room": {
+    "board_mm": [
+     56.0,
+     85.0,
+     25.0
+    ],
+    "need_height_mm": 35.0,
+    "max_inside_height_mm": 79.6183238298171,
+    "run_mm": 275.3694507476759,
+    "run_start_mm": 10.570804251350319,
+    "width_ok": true,
+    "fits": true,
+    "length_margin_mm": 219.3694507476759
+   },
+   "error": ""
+  },
+  {
+   "kit": "pi5",
+   "scale": 1.6,
+   "thickness_pct": 23.135917113865073,
+   "feasible": false,
+   "metrics": {
+    "payload_floor_ratio": 1.9041517068512535,
+    "bay_height_margin_m": 0.05683412728953574,
+    "spar_depth_tip_m": 0.012358019126260429,
+    "spar_needed_m": 0.012,
+    "fin_clearance_m": 0.05113053787272174,
+    "tip_strike_bank_deg": 2.782401111448937,
+    "tip_chord_m": 0.12633316377087694,
+    "area_m2": 0.42475563129624794,
+    "span_m": 1.9156476790096206,
+    "aspect_ratio": 8.639570048538078,
+    "wing_loading_kg_m2": 3.5314422917063517,
+    "np_pct_mac": 36.32489670694433,
+    "x_np_m": 0.29356171893409805,
+    "mac_m": 0.25538469538060743,
+    "cruise_elevon_sm5_deg": 0.2911057403915159,
+    "cruise_elevon_sm10_deg": -2.873559473640508,
+    "pod_pitch_cruise_deg": 4.950164576002386,
+    "stall_speed_m_s": 8.740329233782663,
+    "tip_stall_margin": 0.2657803842509967,
+    "stall_first_strip_rel": -0.10676418451751195,
+    "stall_elevon_deg": -12.902351675698242,
+    "cruise_ld": 16.542228314593086,
+    "cruise_cd": 0.0216604347212002,
+    "best_ld_model": 17.673961473325072,
+    "propulsion_fails": 1.0,
+    "static_tw": 0.6358548325932636,
+    "cruise_power_w": 40.875760343810384,
+    "mass_built_kg": 1.2799861029193762,
+    "mass_paper_kg": 1.145449964394213,
+    "cost_usd": 606.7645254725093,
+    "ballast_kg": 0.0,
+    "battery_fwd_margin_m": 0.1678284522811672,
+    "battery_aft_margin_m": 0.0109124034669279,
+    "fit_problems": 0.0,
+    "structure_g": 614.536102919376,
+    "dutch_roll_damping": 0.09997280590187821,
+    "short_period_damping": 0.5528327340275845,
+    "short_period_hz": 2.1321890769653256,
+    "spiral_rate_per_s": 0.0433691983338233,
+    "cn_beta": 0.0026737548459556722,
+    "window_low_m_s": 11.362428003917463
+   },
+   "violated": [
+    [
+     "propulsion checks failed (AC-5, AC-6, MIS-4)",
+     1.0,
+     0.0
+    ],
+    [
+     "as-built mass, kg (margin to design mass)",
+     1.2799861029193762,
+     1.275
+    ]
+   ],
+   "room": {
+    "board_mm": [
+     56.0,
+     85.0,
+     25.0
+    ],
+    "need_height_mm": 35.0,
+    "max_inside_height_mm": 91.83724438850113,
+    "run_mm": 294.3968984001074,
+    "run_start_mm": 7.928103188512739,
+    "width_ok": true,
+    "fits": true,
+    "length_margin_mm": 238.39689840010735
+   },
+   "error": ""
+  },
+  {
+   "kit": "kv260",
+   "scale": 1.0,
+   "thickness_pct": 14.465995183103741,
+   "feasible": false,
+   "metrics": {
+    "payload_floor_ratio": 0.5158536087870341,
+    "bay_height_margin_m": 0.009183480922319388,
+    "spar_depth_tip_m": 0.012358019126260429,
+    "spar_needed_m": 0.012,
+    "fin_clearance_m": 0.03317620183544615,
+    "tip_strike_bank_deg": 1.806191230195235,
+    "tip_chord_m": 0.12633316377087694,
+    "area_m2": 0.42475563129624794,
+    "span_m": 1.9156476790096206,
+    "aspect_ratio": 8.639570048538078,
+    "wing_loading_kg_m2": 3.5314422917063517,
+    "np_pct_mac": 36.32224055089071,
+    "x_np_m": 0.2935549355180517,
+    "mac_m": 0.25538469538060743,
+    "cruise_elevon_sm5_deg": 0.2974992104558194,
+    "cruise_elevon_sm10_deg": -2.866869429117475,
+    "pod_pitch_cruise_deg": 4.94886852455563,
+    "stall_speed_m_s": 8.741300811063267,
+    "tip_stall_margin": 0.2661228479984241,
+    "stall_first_strip_rel": -0.10676418451751195,
+    "stall_elevon_deg": -12.887937035968198,
+    "cruise_ld": 17.197762188323797,
+    "cruise_cd": 0.020834073102882017,
+    "best_ld_model": 18.20540158528687,
+    "propulsion_fails": 1.0,
+    "static_tw": 0.6140524100898869,
+    "cruise_power_w": 38.61963878513512,
+    "mass_built_kg": 1.7389179678373292,
+    "mass_paper_kg": 1.5829716122839204,
+    "cost_usd": 536.2645254725093,
+    "ballast_kg": 0.0,
+    "battery_fwd_margin_m": 0.23444930592901642,
+    "battery_aft_margin_m": -0.09741294589228572,
+    "fit_problems": 2.0,
+    "structure_g": 610.8091799894611,
+    "dutch_roll_damping": 0.1216392694850834,
+    "short_period_damping": 0.5516137677578534,
+    "short_period_hz": 2.393396618340625,
+    "spiral_rate_per_s": 0.045271078982834584,
+    "cn_beta": 0.002676105035966821,
+    "window_low_m_s": 11.363691054382247
+   },
+   "violated": [
+    [
+     "propulsion checks failed (AC-5, AC-6, MIS-4)",
+     1.0,
+     0.0
+    ],
+    [
+     "payload floor / needed (AC-12)",
+     0.5158536087870341,
+     1.0
+    ],
+    [
+     "parts too tall for the pod",
+     2.0,
+     0.0
+    ],
+    [
+     "battery aft room at SM 5 %, m",
+     -0.09741294589228572,
+     0.0
+    ],
+    [
+     "as-built mass, kg (margin to design mass)",
+     1.7389179678373292,
+     1.275
+    ]
+   ],
+   "room": {
+    "board_mm": [
+     119.0,
+     140.0,
+     36.0
+    ],
+    "need_height_mm": 46.0,
+    "max_inside_height_mm": 55.18639647898652,
+    "run_mm": 136.36337484241858,
+    "run_start_mm": 39.640515942563695,
+    "width_ok": true,
+    "fits": true,
+    "length_margin_mm": 17.363374842418594
+   },
+   "error": ""
+  },
+  {
+   "kit": "kv260",
+   "scale": 1.2,
+   "thickness_pct": 17.3511576354105,
+   "feasible": false,
+   "metrics": {
+    "payload_floor_ratio": 0.7415395626313614,
+    "bay_height_margin_m": 0.021371213597915148,
+    "spar_depth_tip_m": 0.012358019126260429,
+    "spar_needed_m": 0.012,
+    "fin_clearance_m": 0.039078399731867615,
+    "tip_strike_bank_deg": 2.127247958606159,
+    "tip_chord_m": 0.12633316377087694,
+    "area_m2": 0.42475563129624794,
+    "span_m": 1.9156476790096206,
+    "aspect_ratio": 8.639570048538078,
+    "wing_loading_kg_m2": 3.5314422917063517,
+    "np_pct_mac": 36.323053018756134,
+    "x_np_m": 0.29355701043663485,
+    "mac_m": 0.25538469538060743,
+    "cruise_elevon_sm5_deg": 0.2941865258424072,
+    "cruise_elevon_sm10_deg": -2.870273460538815,
+    "pod_pitch_cruise_deg": 4.949433223584419,
+    "stall_speed_m_s": 8.741020604563591,
+    "tip_stall_margin": 0.26602423420418453,
+    "stall_first_strip_rel": -0.10676418451751195,
+    "stall_elevon_deg": -12.89378610157009,
+    "cruise_ld": 16.987593188743595,
+    "cruise_cd": 0.0210921402650553,
+    "best_ld_model": 17.99660415576142,
+    "propulsion_fails": 1.0,
+    "static_tw": 0.6140524100898869,
+    "cruise_power_w": 38.644058351936565,
+    "mass_built_kg": 1.7400465144932893,
+    "mass_paper_kg": 1.5839120678305536,
+    "cost_usd": 536.2645254725093,
+    "ballast_kg": 0.0,
+    "battery_fwd_margin_m": 0.23899322472290646,
+    "battery_aft_margin_m": -0.07409155708386139,
+    "fit_problems": 1.0,
+    "structure_g": 611.9377266454209,
+    "dutch_roll_damping": 0.12179941653726957,
+    "short_period_damping": 0.5517628393264954,
+    "short_period_hz": 2.4066267295806556,
+    "spiral_rate_per_s": 0.04525963900611226,
+    "cn_beta": 0.0026751734875438303,
+    "window_low_m_s": 11.363326785932669
+   },
+   "violated": [
+    [
+     "propulsion checks failed (AC-5, AC-6, MIS-4)",
+     1.0,
+     0.0
+    ],
+    [
+     "payload floor / needed (AC-12)",
+     0.7415395626313614,
+     1.0
+    ],
+    [
+     "parts too tall for the pod",
+     1.0,
+     0.0
+    ],
+    [
+     "battery aft room at SM 5 %, m",
+     -0.07409155708386139,
+     0.0
+    ],
+    [
+     "as-built mass, kg (margin to design mass)",
+     1.7400465144932893,
+     1.275
+    ]
+   ],
+   "room": {
+    "board_mm": [
+     119.0,
+     140.0,
+     36.0
+    ],
+    "need_height_mm": 46.0,
+    "max_inside_height_mm": 67.37244790756924,
+    "run_mm": 196.08841886254757,
+    "run_start_mm": 24.84138999067325,
+    "width_ok": true,
+    "fits": true,
+    "length_margin_mm": 77.08841886254758
+   },
+   "error": ""
+  },
+  {
+   "kit": "kv260",
+   "scale": 1.4,
+   "thickness_pct": 20.246516296554848,
+   "feasible": false,
+   "metrics": {
+    "payload_floor_ratio": 0.8785631774654172,
+    "bay_height_margin_m": 0.03360878421706219,
+    "spar_depth_tip_m": 0.012358019126260429,
+    "spar_needed_m": 0.012,
+    "fin_clearance_m": 0.04507755044874855,
+    "tip_strike_bank_deg": 2.4534415309987483,
+    "tip_chord_m": 0.12633316377087694,
+    "area_m2": 0.42475563129624794,
+    "span_m": 1.9156476790096206,
+    "aspect_ratio": 8.639570048538078,
+    "wing_loading_kg_m2": 3.5314422917063517,
+    "np_pct_mac": 36.32399378416783,
+    "x_np_m": 0.29355941300751576,
+    "mac_m": 0.25538469538060743,
+    "cruise_elevon_sm5_deg": 0.2930981717746514,
+    "cruise_elevon_sm10_deg": -2.871472154723072,
+    "pod_pitch_cruise_deg": 4.949731433819485,
+    "stall_speed_m_s": 8.74063111260426,
+    "tip_stall_margin": 0.26588857713062153,
+    "stall_first_strip_rel": -0.10676418451751195,
+    "stall_elevon_deg": -12.897885869094786,
+    "cruise_ld": 16.865406107483178,
+    "cruise_cd": 0.021245120624824393,
+    "best_ld_model": 17.88738401684162,
+    "propulsion_fails": 1.0,
+    "static_tw": 0.6140524100898869,
+    "cruise_power_w": 38.78666555559022,
+    "mass_built_kg": 1.7412965779679919,
+    "mass_paper_kg": 1.5849537873928055,
+    "cost_usd": 536.2645254725093,
+    "ballast_kg": 0.0,
+    "battery_fwd_margin_m": 0.24181382880992885,
+    "battery_aft_margin_m": -0.0568960306620554,
+    "fit_problems": 0.0,
+    "structure_g": 613.1877901201235,
+    "dutch_roll_damping": 0.12183648352109153,
+    "short_period_damping": 0.5516804912183115,
+    "short_period_hz": 2.3986272088060834,
+    "spiral_rate_per_s": 0.04524784841621372,
+    "cn_beta": 0.002674482677461821,
+    "window_low_m_s": 11.36282044638554
+   },
+   "violated": [
+    [
+     "propulsion checks failed (AC-5, AC-6, MIS-4)",
+     1.0,
+     0.0
+    ],
+    [
+     "payload floor / needed (AC-12)",
+     0.8785631774654172,
+     1.0
+    ],
+    [
+     "battery aft room at SM 5 %, m",
+     -0.0568960306620554,
+     0.0
+    ],
+    [
+     "as-built mass, kg (margin to design mass)",
+     1.7412965779679919,
+     1.275
+    ]
+   ],
+   "room": {
+    "board_mm": [
+     119.0,
+     140.0,
+     36.0
+    ],
+    "need_height_mm": 46.0,
+    "max_inside_height_mm": 79.6183238298171,
+    "run_mm": 232.55769352970597,
+    "run_start_mm": 17.441827014728027,
+    "width_ok": true,
+    "fits": true,
+    "length_margin_mm": 113.55769352970599
+   },
+   "error": ""
+  },
+  {
+   "kit": "kv260",
+   "scale": 1.6,
+   "thickness_pct": 23.135917113865073,
+   "feasible": false,
+   "metrics": {
+    "payload_floor_ratio": 0.9752857291129864,
+    "bay_height_margin_m": 0.045834127289535745,
+    "spar_depth_tip_m": 0.012358019126260429,
+    "spar_needed_m": 0.012,
+    "fin_clearance_m": 0.05113053787272174,
+    "tip_strike_bank_deg": 2.782401111448937,
+    "tip_chord_m": 0.12633316377087694,
+    "area_m2": 0.42475563129624794,
+    "span_m": 1.9156476790096206,
+    "aspect_ratio": 8.639570048538078,
+    "wing_loading_kg_m2": 3.5314422917063517,
+    "np_pct_mac": 36.32489670694433,
+    "x_np_m": 0.29356171893409805,
+    "mac_m": 0.25538469538060743,
+    "cruise_elevon_sm5_deg": 0.2911057403915159,
+    "cruise_elevon_sm10_deg": -2.873559473640508,
+    "pod_pitch_cruise_deg": 4.950164576002386,
+    "stall_speed_m_s": 8.740329233782663,
+    "tip_stall_margin": 0.2657803842509967,
+    "stall_first_strip_rel": -0.10676418451751195,
+    "stall_elevon_deg": -12.902351675698242,
+    "cruise_ld": 16.542228314593086,
+    "cruise_cd": 0.0216604347212002,
+    "best_ld_model": 17.673961473325072,
+    "propulsion_fails": 1.0,
+    "static_tw": 0.6140524100898869,
+    "cruise_power_w": 39.031625503851735,
+    "mass_built_kg": 1.7426448907672445,
+    "mass_paper_kg": 1.586077381392183,
+    "cost_usd": 536.2645254725093,
+    "ballast_kg": 0.0,
+    "battery_fwd_margin_m": 0.2429058452599904,
+    "battery_aft_margin_m": -0.044948694598322125,
+    "fit_problems": 0.0,
+    "structure_g": 614.536102919376,
+    "dutch_roll_damping": 0.1218470732125959,
+    "short_period_damping": 0.5515224362815483,
+    "short_period_hz": 2.383036827614096,
+    "spiral_rate_per_s": 0.045218754832008996,
+    "cn_beta": 0.0026737548459556722,
+    "window_low_m_s": 11.362428003917463
+   },
+   "violated": [
+    [
+     "propulsion checks failed (AC-5, AC-6, MIS-4)",
+     1.0,
+     0.0
+    ],
+    [
+     "payload floor / needed (AC-12)",
+     0.9752857291129864,
+     1.0
+    ],
+    [
+     "battery aft room at SM 5 %, m",
+     -0.044948694598322125,
+     0.0
+    ],
+    [
+     "as-built mass, kg (margin to design mass)",
+     1.7426448907672445,
+     1.275
+    ]
+   ],
+   "room": {
+    "board_mm": [
+     119.0,
+     140.0,
+     36.0
+    ],
+    "need_height_mm": 46.0,
+    "max_inside_height_mm": 91.83724438850113,
+    "run_mm": 257.92762373294704,
+    "run_start_mm": 13.213505314187898,
+    "width_ok": true,
+    "fits": true,
+    "length_margin_mm": 138.92762373294704
+   },
+   "error": ""
+  }
+ ]
+}

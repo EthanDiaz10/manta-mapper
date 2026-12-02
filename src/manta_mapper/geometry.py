@@ -587,11 +587,39 @@ class BWBGeometry:
 # --------------------------------------------------------------------------
 
 
+#: ``"mh78*1.300"``: the named section with its thickness scaled by 1.3 and its camber line kept
+#: (M1.8 payload-driven centre body). Camber, and so the reflex and the pitching moment, is unchanged.
+THICKNESS_SCALE_SEP = "*"
+
+
+def thickened_key(name: str, scale: float) -> str:
+    """Airfoil key for ``name`` with its thickness scaled by ``scale`` (1.0 gives the plain name)."""
+    return name if abs(scale - 1.0) < 5e-4 else f"{name}{THICKNESS_SCALE_SEP}{scale:.3f}"
+
+
+def split_key(key: str) -> tuple[str, float]:
+    """``"mh78*1.300"`` -> ("mh78", 1.3); a plain name -> (name, 1.0)."""
+    if THICKNESS_SCALE_SEP in key:
+        name, s = key.split(THICKNESS_SCALE_SEP)
+        return name, float(s)
+    return key, 1.0
+
+
 @lru_cache(maxsize=None)
 def _load_airfoil(key: str):
     import aerosandbox as asb
 
-    return asb.Airfoil(key).repanel(n_points_per_side=80)
+    name, scale = split_key(key)
+    base = asb.Airfoil(name).repanel(n_points_per_side=80)
+    if scale == 1.0:
+        return base
+    # rebuild from the camber line and a scaled thickness distribution (cosine spacing)
+    x = 0.5 * (1 - np.cos(np.linspace(0, np.pi, 81)))
+    camber = np.asarray(base.local_camber(x), dtype=float)
+    half = 0.5 * scale * np.asarray(base.local_thickness(x), dtype=float)
+    upper = np.column_stack([x, camber + half])[::-1]  # TE -> LE
+    lower = np.column_stack([x, camber - half])[1:]  # LE -> TE
+    return asb.Airfoil(name=key, coordinates=np.vstack([upper, lower])).repanel(n_points_per_side=80)
 
 
 @lru_cache(maxsize=None)

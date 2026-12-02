@@ -1,0 +1,586 @@
+{
+ "milestone": "M1.9",
+ "altitudes": [
+  {
+   "label": "3.0 cm nominal (today's plan)",
+   "altitude_m": 101.57142857142858,
+   "gsd_nominal_cm": 3.0000000000000004,
+   "gsd_worst_cm": 3.295358649789029,
+   "path_km_per_ha": 0.4602397340361433,
+   "photos_per_ha": 11.88
+  },
+  {
+   "label": "3.0 cm worst case (10 m buffer)",
+   "altitude_m": 91.57142857142858,
+   "gsd_nominal_cm": 2.70464135021097,
+   "gsd_worst_cm": 3.0000000000000004,
+   "path_km_per_ha": 0.5132666401820741,
+   "photos_per_ha": 14.4
+  },
+  {
+   "label": "400 ft ceiling",
+   "altitude_m": 121.92,
+   "gsd_nominal_cm": 3.601012658227848,
+   "gsd_worst_cm": 3.896371308016878,
+   "path_km_per_ha": 0.3892102840727927,
+   "photos_per_ha": 8.74
+  }
+ ],
+ "lateral": {
+  "cl_da": 0.285460233503142,
+  "cn_da": -0.004808704625271759,
+  "cn_r": -0.0042773524237600625,
+  "cl_p": -0.5885587078428477,
+  "cn_b": 0.002676105035966821,
+  "cl_b": -0.023797054804471696,
+  "dutch_roll_damping": 0.09476021495521979,
+  "dutch_roll_hz": 0.24631605340441512
+ },
+ "gusts": [
+  {
+   "turbulence": "light (W20 15 kt)",
+   "bare_damping": 0.06,
+   "loop": "AP tau 0.5s",
+   "response": {
+    "label": "bare-airframe DR 0.060, AP tau 0.5s (UNSTABLE)",
+    "damping": -0.07079601101071435,
+    "freq_hz": 0.15158087881499405,
+    "phi_deg": NaN,
+    "p_deg_s": NaN,
+    "r_deg_s": NaN,
+    "psi_deg": NaN,
+    "beta_deg": NaN
+   },
+   "image": {
+    "blur_px": NaN,
+    "rs_smear_px": NaN,
+    "rs_yaw_px": NaN,
+    "footprint_shift_m": NaN,
+    "side_overlap_left": NaN,
+    "forward_blur_px": 0.31666666666666665
+   }
+  },
+  {
+   "turbulence": "light (W20 15 kt)",
+   "bare_damping": 0.06,
+   "loop": "AP tau 1.0s",
+   "response": {
+    "label": "bare-airframe DR 0.060, AP tau 1.0s",
+    "damping": 0.23121066164684853,
+    "freq_hz": 0.1738263247150832,
+    "phi_deg": 3.015536212962362,
+    "p_deg_s": 5.047429442704454,
+    "r_deg_s": 6.6954820577144485,
+    "psi_deg": 8.420816855221206,
+    "beta_deg": 7.718695381231035
+   },
+   "image": {
+    "blur_px": 0.44739300474297783,
+    "rs_smear_px": 63.91328639185397,
+    "rs_yaw_px": 57.69456615705046,
+    "footprint_shift_m": 16.17204325624693,
+    "side_overlap_left": 0.44202619269229776,
+    "forward_blur_px": 0.31666666666666665
+   }
+  },
+  {
+   "turbulence": "light (W20 15 kt)",
+   "bare_damping": 0.095,
+   "loop": "AP tau 0.5s",
+   "response": {
+    "label": "bare-airframe DR 0.095, AP tau 0.5s (UNSTABLE)",
+    "damping": -0.0112799483917377,
+    "freq_hz": 0.15086196745765976,
+    "phi_deg": NaN,
+    "p_deg_s": NaN,
+    "r_deg_s": NaN,
+    "psi_deg": NaN,
+    "beta_deg": NaN
+   },
+   "image": {
+    "blur_px": NaN,
+    "rs_smear_px": NaN,
+    "rs_yaw_px": NaN,
+    "footprint_shift_m": NaN,
+    "side_overlap_left": NaN,
+    "forward_blur_px": 0.31666666666666665
+   }
+  },
+  {
+   "turbulence": "light (W20 15 kt)",
+   "bare_damping": 0.095,
+   "loop": "AP tau 1.0s",
+   "response": {
+    "label": "bare-airframe DR 0.095, AP tau 1.0s",
+    "damping": 0.28563290018854803,
+    "freq_hz": 0.17467670617750505,
+    "phi_deg": 2.876097206381478,
+    "p_deg_s": 5.009591408421953,
+    "r_deg_s": 5.798485472740181,
+    "psi_deg": 7.555326650574819,
+    "beta_deg": 6.97995653784973
+   },
+   "image": {
+    "blur_px": 0.44403912490307546,
+    "rs_smear_px": 63.43416070043935,
+    "rs_yaw_px": 49.965200538809654,
+    "footprint_shift_m": 15.41253942827971,
+    "side_overlap_left": 0.45179347443055934,
+    "forward_blur_px": 0.31666666666666665
+   }
+  },
+  {
+   "turbulence": "light (W20 15 kt)",
+   "bare_damping": 0.15,
+   "loop": "AP tau 0.5s",
+   "response": {
+    "label": "bare-airframe DR 0.150, AP tau 0.5s",
+    "damping": 0.08165181864978963,
+    "freq_hz": 0.14851407816658482,
+    "phi_deg": 2.004941701608923,
+    "p_deg_s": 4.797424444121183,
+    "r_deg_s": 9.384078173416722,
+    "psi_deg": 10.367444731330309,
+    "beta_deg": 10.348554222824445
+   },
+   "image": {
+    "blur_px": 0.42523311349801907,
+    "rs_smear_px": 60.74758764257414,
+    "rs_yaw_px": 80.86203716658733,
+    "footprint_shift_m": 10.70215966626101,
+    "side_overlap_left": 0.5123693458556969,
+    "forward_blur_px": 0.31666666666666665
+   }
+  },
+  {
+   "turbulence": "light (W20 15 kt)",
+   "bare_damping": 0.15,
+   "loop": "AP tau 1.0s",
+   "response": {
+    "label": "bare-airframe DR 0.150, AP tau 1.0s",
+    "damping": 0.3651266412395424,
+    "freq_hz": 0.17480294069665084,
+    "phi_deg": 2.7336002369250116,
+    "p_deg_s": 4.986201399515997,
+    "r_deg_s": 4.842656345731734,
+    "psi_deg": 6.573879038154993,
+    "beta_deg": 6.243192492157774
+   },
+   "image": {
+    "blur_px": 0.4419658861418034,
+    "rs_smear_px": 63.13798373454334,
+    "rs_yaw_px": 41.728878444646796,
+    "footprint_shift_m": 14.638115393602387,
+    "side_overlap_left": 0.46175263125511334,
+    "forward_blur_px": 0.31666666666666665
+   }
+  },
+  {
+   "turbulence": "light (W20 15 kt)",
+   "bare_damping": 0.3,
+   "loop": "AP tau 0.5s",
+   "response": {
+    "label": "bare-airframe DR 0.300, AP tau 0.5s",
+    "damping": 0.32786668965136595,
+    "freq_hz": 0.1349923824067405,
+    "phi_deg": 1.83421439129423,
+    "p_deg_s": 4.748077881612024,
+    "r_deg_s": 4.288299931765663,
+    "psi_deg": 5.225582703045986,
+    "beta_deg": 6.153388352171135
+   },
+   "image": {
+    "blur_px": 0.4208591431185776,
+    "rs_smear_px": 60.12273473122537,
+    "rs_yaw_px": 36.95202257012466,
+    "footprint_shift_m": 9.784945348057068,
+    "side_overlap_left": 0.52416479747869,
+    "forward_blur_px": 0.31666666666666665
+   }
+  },
+  {
+   "turbulence": "light (W20 15 kt)",
+   "bare_damping": 0.3,
+   "loop": "AP tau 1.0s",
+   "response": {
+    "label": "bare-airframe DR 0.300, AP tau 1.0s",
+    "damping": 0.5523468718619441,
+    "freq_hz": 0.16719006685048077,
+    "phi_deg": 2.547696739955174,
+    "p_deg_s": 4.9866670507765285,
+    "r_deg_s": 3.43640748861857,
+    "psi_deg": 4.954310188924232,
+    "beta_deg": 5.3280484752855175
+   },
+   "image": {
+    "blur_px": 0.44200716044171723,
+    "rs_smear_px": 63.14388006310245,
+    "rs_yaw_px": 29.611316628987563,
+    "footprint_shift_m": 13.630278293339074,
+    "side_overlap_left": 0.47471349931405515,
+    "forward_blur_px": 0.31666666666666665
+   }
+  },
+  {
+   "turbulence": "moderate (W20 30 kt)",
+   "bare_damping": 0.06,
+   "loop": "AP tau 0.5s",
+   "response": {
+    "label": "bare-airframe DR 0.060, AP tau 0.5s (UNSTABLE)",
+    "damping": -0.07079601101071435,
+    "freq_hz": 0.15158087881499405,
+    "phi_deg": NaN,
+    "p_deg_s": NaN,
+    "r_deg_s": NaN,
+    "psi_deg": NaN,
+    "beta_deg": NaN
+   },
+   "image": {
+    "blur_px": NaN,
+    "rs_smear_px": NaN,
+    "rs_yaw_px": NaN,
+    "footprint_shift_m": NaN,
+    "side_overlap_left": NaN,
+    "forward_blur_px": 0.31666666666666665
+   }
+  },
+  {
+   "turbulence": "moderate (W20 30 kt)",
+   "bare_damping": 0.06,
+   "loop": "AP tau 1.0s",
+   "response": {
+    "label": "bare-airframe DR 0.060, AP tau 1.0s",
+    "damping": 0.23121066164684853,
+    "freq_hz": 0.1738263247150832,
+    "phi_deg": 6.031072425924724,
+    "p_deg_s": 10.094858885408907,
+    "r_deg_s": 13.390964115428897,
+    "psi_deg": 16.841633710442412,
+    "beta_deg": 15.43739076246207
+   },
+   "image": {
+    "blur_px": 0.8947860094859557,
+    "rs_smear_px": 127.82657278370795,
+    "rs_yaw_px": 115.38913231410092,
+    "footprint_shift_m": 33.185352046094245,
+    "side_overlap_left": 0.22323364138253293,
+    "forward_blur_px": 0.31666666666666665
+   }
+  },
+  {
+   "turbulence": "moderate (W20 30 kt)",
+   "bare_damping": 0.095,
+   "loop": "AP tau 0.5s",
+   "response": {
+    "label": "bare-airframe DR 0.095, AP tau 0.5s (UNSTABLE)",
+    "damping": -0.0112799483917377,
+    "freq_hz": 0.15086196745765976,
+    "phi_deg": NaN,
+    "p_deg_s": NaN,
+    "r_deg_s": NaN,
+    "psi_deg": NaN,
+    "beta_deg": NaN
+   },
+   "image": {
+    "blur_px": NaN,
+    "rs_smear_px": NaN,
+    "rs_yaw_px": NaN,
+    "footprint_shift_m": NaN,
+    "side_overlap_left": NaN,
+    "forward_blur_px": 0.31666666666666665
+   }
+  },
+  {
+   "turbulence": "moderate (W20 30 kt)",
+   "bare_damping": 0.095,
+   "loop": "AP tau 1.0s",
+   "response": {
+    "label": "bare-airframe DR 0.095, AP tau 1.0s",
+    "damping": 0.28563290018854803,
+    "freq_hz": 0.17467670617750505,
+    "phi_deg": 5.752194412762956,
+    "p_deg_s": 10.019182816843905,
+    "r_deg_s": 11.596970945480361,
+    "psi_deg": 15.110653301149638,
+    "beta_deg": 13.95991307569946
+   },
+   "image": {
+    "blur_px": 0.8880782498061509,
+    "rs_smear_px": 126.8683214008787,
+    "rs_yaw_px": 99.93040107761931,
+    "footprint_shift_m": 31.551563031397166,
+    "side_overlap_left": 0.24424430257976903,
+    "forward_blur_px": 0.31666666666666665
+   }
+  },
+  {
+   "turbulence": "moderate (W20 30 kt)",
+   "bare_damping": 0.15,
+   "loop": "AP tau 0.5s",
+   "response": {
+    "label": "bare-airframe DR 0.150, AP tau 0.5s",
+    "damping": 0.08165181864978963,
+    "freq_hz": 0.14851407816658482,
+    "phi_deg": 4.009883403217846,
+    "p_deg_s": 9.594848888242366,
+    "r_deg_s": 18.768156346833443,
+    "psi_deg": 20.734889462660618,
+    "beta_deg": 20.69710844564889
+   },
+   "image": {
+    "blur_px": 0.8504662269960381,
+    "rs_smear_px": 121.49517528514828,
+    "rs_yaw_px": 161.72407433317466,
+    "footprint_shift_m": 21.644617045138418,
+    "side_overlap_left": 0.37164844334955743,
+    "forward_blur_px": 0.31666666666666665
+   }
+  },
+  {
+   "turbulence": "moderate (W20 30 kt)",
+   "bare_damping": 0.15,
+   "loop": "AP tau 1.0s",
+   "response": {
+    "label": "bare-airframe DR 0.150, AP tau 1.0s",
+    "damping": 0.3651266412395424,
+    "freq_hz": 0.17480294069665084,
+    "phi_deg": 5.467200473850023,
+    "p_deg_s": 9.972402799031993,
+    "r_deg_s": 9.685312691463468,
+    "psi_deg": 13.147758076309985,
+    "beta_deg": 12.486384984315547
+   },
+   "image": {
+    "blur_px": 0.8839317722836068,
+    "rs_smear_px": 126.27596746908668,
+    "rs_yaw_px": 83.45775688929359,
+    "footprint_shift_m": 29.897181980996685,
+    "side_overlap_left": 0.26551977905096863,
+    "forward_blur_px": 0.31666666666666665
+   }
+  },
+  {
+   "turbulence": "moderate (W20 30 kt)",
+   "bare_damping": 0.3,
+   "loop": "AP tau 0.5s",
+   "response": {
+    "label": "bare-airframe DR 0.300, AP tau 0.5s",
+    "damping": 0.32786668965136595,
+    "freq_hz": 0.1349923824067405,
+    "phi_deg": 3.66842878258846,
+    "p_deg_s": 9.496155763224047,
+    "r_deg_s": 8.576599863531326,
+    "psi_deg": 10.451165406091972,
+    "beta_deg": 12.30677670434227
+   },
+   "image": {
+    "blur_px": 0.8417182862371552,
+    "rs_smear_px": 120.24546946245074,
+    "rs_yaw_px": 73.90404514024932,
+    "footprint_shift_m": 19.753211350033432,
+    "side_overlap_left": 0.39597207625985814,
+    "forward_blur_px": 0.31666666666666665
+   }
+  },
+  {
+   "turbulence": "moderate (W20 30 kt)",
+   "bare_damping": 0.3,
+   "loop": "AP tau 1.0s",
+   "response": {
+    "label": "bare-airframe DR 0.300, AP tau 1.0s",
+    "damping": 0.5523468718619441,
+    "freq_hz": 0.16719006685048077,
+    "phi_deg": 5.095393479910348,
+    "p_deg_s": 9.973334101553057,
+    "r_deg_s": 6.87281497723714,
+    "psi_deg": 9.908620377848464,
+    "beta_deg": 10.656096950571035
+   },
+   "image": {
+    "blur_px": 0.8840143208834345,
+    "rs_smear_px": 126.2877601262049,
+    "rs_yaw_px": 59.222633257975126,
+    "footprint_shift_m": 27.760468065577765,
+    "side_overlap_left": 0.2929980958644835,
+    "forward_blur_px": 0.31666666666666665
+   }
+  }
+ ],
+ "coverage": [
+  {
+   "kit": "pi_zero",
+   "orientation": "portrait",
+   "pack": "3S1P",
+   "mass_kg": 1.2153591799894612,
+   "avionics_w": 5.75,
+   "trigger_hz": 0.5497685185185185,
+   "area_planning_ha": 57.247896285756724,
+   "area_cushion_ha": 42.66493378556606,
+   "stall_m_s": 7.868333496003919
+  },
+  {
+   "kit": "pi_zero",
+   "orientation": "portrait",
+   "pack": "3S2P",
+   "mass_kg": 1.4428179678373292,
+   "avionics_w": 5.75,
+   "trigger_hz": 0.5497685185185185,
+   "area_planning_ha": 118.51370495973879,
+   "area_cushion_ha": 90.73705535973477,
+   "stall_m_s": 8.57306679052737
+  },
+  {
+   "kit": "pi5",
+   "orientation": "portrait",
+   "pack": "3S1P",
+   "mass_kg": 1.2804591799894611,
+   "avionics_w": 8.75,
+   "trigger_hz": 0.5497685185185185,
+   "area_planning_ha": 50.07204034505867,
+   "area_cushion_ha": 35.85039575030987,
+   "stall_m_s": 8.076316038558257
+  },
+  {
+   "kit": "pi5",
+   "orientation": "landscape",
+   "pack": "3S1P",
+   "mass_kg": 1.2804591799894611,
+   "avionics_w": 8.75,
+   "trigger_hz": 0.9773662551440327,
+   "area_planning_ha": 93.64045823946526,
+   "area_cushion_ha": 67.65523107830631,
+   "stall_m_s": 8.076316038558257
+  },
+  {
+   "kit": "pi5",
+   "orientation": "portrait",
+   "pack": "3S2P",
+   "mass_kg": 1.5079179678373293,
+   "avionics_w": 8.75,
+   "trigger_hz": 0.5497685185185185,
+   "area_planning_ha": 106.958618726233,
+   "area_cushion_ha": 80.66339043790958,
+   "stall_m_s": 8.764341557993925
+  },
+  {
+   "kit": "pi5",
+   "orientation": "landscape",
+   "pack": "3S2P",
+   "mass_kg": 1.5079179678373293,
+   "avionics_w": 8.75,
+   "trigger_hz": 0.9773662551440327,
+   "area_planning_ha": 195.87182001553174,
+   "area_cushion_ha": 148.33279665395185,
+   "stall_m_s": 8.764341557993925
+  },
+  {
+   "kit": "kv260",
+   "orientation": "portrait",
+   "pack": "3S1P",
+   "mass_kg": 1.537709179989461,
+   "avionics_w": 13.75,
+   "trigger_hz": 0.5497685185185185,
+   "area_planning_ha": 37.82929013532248,
+   "area_cushion_ha": 27.380942533610323,
+   "stall_m_s": 8.85049456484166
+  },
+  {
+   "kit": "kv260",
+   "orientation": "landscape",
+   "pack": "3S1P",
+   "mass_kg": 1.537709179989461,
+   "avionics_w": 13.75,
+   "trigger_hz": 0.9773662551440327,
+   "area_planning_ha": 72.13546249423689,
+   "area_cushion_ha": 52.672757759527485,
+   "stall_m_s": 8.85049456484166
+  },
+  {
+   "kit": "kv260",
+   "orientation": "portrait",
+   "pack": "3S2P",
+   "mass_kg": 1.765167967837329,
+   "avionics_w": 13.75,
+   "trigger_hz": 0.5497685185185185,
+   "area_planning_ha": 84.96573695518873,
+   "area_cushion_ha": 63.15500315639565,
+   "stall_m_s": 9.482513181261485
+  },
+  {
+   "kit": "kv260",
+   "orientation": "landscape",
+   "pack": "3S2P",
+   "mass_kg": 1.765167967837329,
+   "avionics_w": 13.75,
+   "trigger_hz": 0.9773662551440327,
+   "area_planning_ha": 158.25237442523485,
+   "area_cushion_ha": 115.85186462290221,
+   "stall_m_s": 9.482513181261485
+  }
+ ],
+ "masses": [
+  {
+   "mass_kg": 1.2,
+   "stall_m_s": 7.818457130124604,
+   "wing_loading": 2.825153833365081,
+   "cruise_w": 35.588681617580626,
+   "climb_m_s": 4.790606452324099,
+   "launch_gradient": 0.5719272739308556,
+   "area_ha": 58.07171542987726
+  },
+  {
+   "mass_kg": 1.3,
+   "stall_m_s": 8.137708188031974,
+   "wing_loading": 3.0605833194788383,
+   "cruise_w": 37.15704491157955,
+   "climb_m_s": 4.35085097535762,
+   "launch_gradient": 0.5127484166510267,
+   "area_ha": 53.997806822210805
+  },
+  {
+   "mass_kg": 1.4,
+   "stall_m_s": 8.444898886992608,
+   "wing_loading": 3.2960128055925946,
+   "cruise_w": 38.80376399131531,
+   "climb_m_s": 3.9685790581528964,
+   "launch_gradient": 0.46220931111549884,
+   "area_ha": 50.07204034505867
+  },
+  {
+   "mass_kg": 1.5,
+   "stall_m_s": 8.741300811063267,
+   "wing_loading": 3.5314422917063517,
+   "cruise_w": 40.55891497150823,
+   "climb_m_s": 3.634380663564221,
+   "launch_gradient": 0.4185325127704875,
+   "area_ha": 49.54123229690231
+  },
+  {
+   "mass_kg": 1.6,
+   "stall_m_s": 9.027976657449978,
+   "wing_loading": 3.766871777820109,
+   "cruise_w": 42.4256868477061,
+   "climb_m_s": 3.3398386787818537,
+   "launch_gradient": 0.3804965795912488,
+   "area_ha": 46.29441599951042
+  },
+  {
+   "mass_kg": 1.7,
+   "stall_m_s": 9.305825336069233,
+   "wing_loading": 4.002301263933865,
+   "cruise_w": 44.391913975642005,
+   "climb_m_s": 3.0748221747407047,
+   "launch_gradient": 0.34700729964968796,
+   "area_ha": 42.66493378556606
+  },
+  {
+   "mass_kg": 1.8,
+   "stall_m_s": 9.57561527231511,
+   "wing_loading": 4.237730750047622,
+   "cruise_w": 46.45651802947828,
+   "climb_m_s": 2.838658077372253,
+   "launch_gradient": 0.31737796629402504,
+   "area_ha": 41.608063777834104
+  }
+ ]
+}

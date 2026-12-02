@@ -41,6 +41,7 @@ mission requirements ─▶ constraint analysis ─▶ airfoils ─▶ parametri
 | VSPAERO (M1.7) | found and fixed a rate-derivative bug; neutral point cross-check; 1.92 m design: stable, Dutch roll marginal (flight-tested as VAL-10) | [vspaero.md](docs/vspaero.md) |
 | CFD (M2.1) | OpenFOAM k-ω SST settles the neutral point; the CG band holds | [cfd.md](docs/cfd.md) |
 | Structure (M2.2) | gusts and fin tip strikes, not 4 g, size a telescoping carbon spar | [structures.md](docs/structures.md) |
+| Payload and imaging (M1.8, M1.9) | camera kit as a design input, thicker centre body; 3 cm needs ≤ 333 ft (plan 300 ft); fin trade costs little image quality, roll tune and rolling shutter matter more; Pi 5 landscape ~94 ha; hand-launch ceiling ~1.5 kg | [payload_imaging.md](docs/payload_imaging.md) |
 
 ![Constraint diagram](docs/img/constraint_diagram.png)
 
@@ -84,6 +85,8 @@ python -m manta_mapper.weights config/mission.toml --plots docs/img --report doc
 python -m manta_mapper.optimize config/mission.toml --report docs/optimizer_report.txt --json docs/optimizer_result.json --plots docs/img
 python -m manta_mapper.structures config/mission.toml --report docs/structures_report.txt --json docs/structures_result.json --plots docs/img
 python -m manta_mapper.composites config/mission.toml --report docs/composites_report.txt --json docs/composites_result.json --plots docs/img
+python -m manta_mapper.payload config/mission.toml --report docs/payload_report.txt --json docs/payload_result.json --plots docs/img
+python -m manta_mapper.imaging config/mission.toml --report docs/imaging_report.txt --json docs/imaging_result.json --plots docs/img
 python -m manta_mapper.cad --build printed --json cad/manta_cad.json --dxf cad/templates --stl cad/stl --render docs/img/cad_parts.png --report docs/cad_report.txt --plots docs/img
 pytest
 ```
@@ -112,6 +115,8 @@ src/manta_mapper/
   propulsion.py         prop (BEMT), motor, Li-ion pack, parts search, mission energy (M1.5)
   weights.py            weight build-up, CG placement, inertia, M1.5 report (M1.5)
   optimize.py           design-to-cost optimizer: screen + COBYLA, coarse/full VLM (M1.6)
+  payload.py            camera kit as a design input, centre-body thickness sweep (M1.8)
+  imaging.py            resolution, exposure, Dutch roll in turbulence, coverage, weight margin (M1.9)
   structures.py         load cases, telescoping spar sizing, sleeve and carry-through (M2.2)
   composites.py         laminate theory, skin wrinkling, panel torsion, pod sandwich belly (M2.6)
   cad.py                scripted CAD: print split, sleeve mounts, hatches, tray, packing, checks, recipe (M2.3)
