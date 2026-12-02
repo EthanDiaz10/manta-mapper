@@ -130,7 +130,6 @@ ITEMS: list[Item] = [
          notes="air module 28 x 53 x 10.7 mm, 23.5 g with antenna; needs a free UART on the F405 WING (it has six). "
                "NOT in the CAD yet: needs a spot in the pod and an antenna exit (pod-volume study). 915 MHz is a US "
                "ISM band and does not clash with the 2.4 GHz ELRS link"),
-    Item("shared", "Avionics", "5 V 3 A UBEC (2-pack)", "Pi + camera rail", 1, 11.99, AZ, _amz("B09WKCBXKK"), C1128),
     Item("shared", "Avionics", "Emax ES08MD II 12 g digital metal-gear servo", "elevons", 2, 10.85, "ReadyMadeRC",
          "https://www.readymaderc.com/products/details/emax-es08mdii-12g-digital-metal-gear-servo", C1202,
          notes="in stock; JR plug, servo arms and screws included"),
@@ -166,34 +165,20 @@ ITEMS: list[Item] = [
          C1202, notes="still sold out 2026-12-02 (listing also mentions XT30; buy the XT60 version). The other ready-made "
                       "3S 21700 packs at GetFPV are out of stock too. Fallback: P45B cells (GetFPV, in stock) welded 3S1P "
                       "by a battery shop with a JST-XH balance lead and 100 mm XT60 leads. Not needed until the test build"),
-    Item("shared", "Camera", "Raspberry Pi Zero 2 W", "camera computer", 1, 16.35, "SparkFun",
-         "https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/", C1128,
-         notes="ships with no GPIO header: solder the BEC and FC wires straight to the pads (or buy the 'WH' with headers)"),
     Item("shared", "Camera", "Raspberry Pi Camera Module 3, standard lens (not Wide)", "3 cm/px survey camera", 1, 32.95,
          "SparkFun", "https://sparkfun.com/products/21331", C1202),
-    Item("shared", "Camera", "Camera cable Mini-to-Standard (22 to 15 pin), 200 mm", "the 150 mm ribbon is too short", 1,
+    Item("shared", "Camera", "Camera cable Mini-to-Standard (22 to 15 pin), 200 mm", "Camera Module 3 to the Pi 5 (same 22-pin connector as the Zero)", 1,
          7.29, AZ, _amz("B0CNDBGTBZ"), C1128),
-    Item("shared", "Camera", "Geekworm C296 Pi Zero 2 W heatsink", "closed pod in summer", 1, 7.00, AZ, _amz("B09QMBCXLB"),
-         C1128),
-    Item("shared", "Camera", "Raspberry Pi 5, 4 GB", "camera-computer comparison: 12 MP stills at ~1 Hz with "
-         "headroom for a better sensor later (professor's review: test a Pi 4 and a Pi 5 against the Zero 2 W)", 1,
+    Item("shared", "Camera", "Raspberry Pi 5, 4 GB", "camera computer (Ethan, 2026-12-02: the only one; replaces the "
+         "Pi Zero 2 W). 12 MP full-res stills at ~1 Hz with headroom for a better sensor later", 1,
          110.00, "SparkFun", "https://www.sparkfun.com/raspberry-pi-5-4gb.html", C1202,
          notes="out of stock at SparkFun and Adafruit ($130) 2026-12-02; prices are up after the 2025-26 memory "
-               "rises. The 2 GB board is enough for still capture and costs less. 85 x 56 mm: does NOT fit the "
-               "current pod, which is the pod-volume question"),
-    Item("shared", "Camera", "Raspberry Pi 5 camera cable, 22-pin to 15-pin, 200 mm", "Camera Module 3 to the Pi 5",
-         1, 3.00, "SparkFun", "https://www.sparkfun.com/raspberry-pi-5-camera-cable-200mm.html", EST,
-         notes="$2.70 at Adafruit (checked 2026-12-02); bought with the SparkFun order to save a shipment"),
+               "rises. The AMD camera kit is compared against it when it arrives. 85 x 56 mm: the pod is being "
+               "resized for it"),
     Item("shared", "Camera", "Raspberry Pi 5 Active Cooler", "Pi 5 throttles without one in a closed pod", 1, 5.00,
          "SparkFun", "https://www.raspberrypi.com/products/active-cooler/", EST),
-    Item("shared", "Camera", "5 V 5 A UBEC", "the Pi 5 wants 5 A to run peripherals at full current; the 3 A UBEC "
-         "covers the Zero and the Pi 4", 1, 15.00, AZ, "https://www.amazon.com/s?k=5v+5a+ubec", EST),
-    Item("shared", "Camera", "Raspberry Pi 4 Model B, 4 GB", "camera-computer comparison (second candidate)", 1, 120.00,
-         "SparkFun", "https://www.sparkfun.com/raspberry-pi-4-model-b-4-gb.html", C1202,
-         notes="in stock; uses the Camera Module 3's own 15-pin cable. Heatsink from the Pi 5 cooler's spare "
-               "pads or a $5 kit"),
-    Item("shared", "Camera", "microSD cards, 32 GB (2 more)", "one card per Pi so each test keeps its setup", 2, 9.00, AZ,
-         "https://www.amazon.com/s?k=sandisk+32gb+microsd", EST),
+    Item("shared", "Camera", "5 V 5 A UBEC", "Pi 5 + camera rail: the Pi 5 wants 5 A to run peripherals at full current "
+         "(replaces the 3 A UBEC)", 1, 15.00, AZ, "https://www.amazon.com/s?k=5v+5a+ubec", EST),
     Item("shared", "Camera", "microSD card, 32 GB", "Pi OS + photos", 1, 9.00, AZ,
          "https://www.amazon.com/s?k=sandisk+32gb+microsd", EST, owned="owned"),
     Item("shared", "Wiring", "XT60 male/female with 10 cm 14 AWG leads (2 pairs)", "pack to FC", 1, 6.99, AZ,
@@ -204,8 +189,8 @@ ITEMS: list[Item] = [
     Item("shared", "Wiring", "Silicone hookup wire, 22 + 26 AWG, a few colours", "BEC in/out, Pi 5 V, Pi-FC UART for "
          "camera trigger and geotags", 1, 10.00, "Any US hobby or electronics shop", "", EST,
          notes="was missing: nothing on the list connected the Pi to the FC"),
-    Item("shared", "Wiring", "Lystaii M2 nylon standoff + screw kit", "camera and Pi Zero mounts", 1, 11.99, AZ,
-         _amz("B0BYSHZ2TD"), C1128, notes="M2 screws also fit the Pi Zero's 2.75 mm holes with a nut; no M2.5 kit needed"),
+    Item("shared", "Wiring", "Lystaii M2 nylon standoff + screw kit", "camera and Pi 5 mounts", 1, 11.99, AZ,
+         _amz("B0BYSHZ2TD"), C1128, notes="M2 screws also fit the Pi 5's 2.7 mm holes with a nut; no M2.5 kit needed"),
     Item("shared", "Radio and charging", "RadioMaster Pocket ELRS (Mode 2)", "transmitter; pick the ELRS version", 1, 79.99,
          AZ, _amz("B0CJ1YKGQX"), C1128),
     Item("shared", "Radio and charging", "Samsung 25R 18650 cells (4-pack)", "2 for the Pocket, 2 spares", 1, 28.89, AZ,
@@ -432,8 +417,9 @@ REVIEW_CHANGES: list[tuple[str, str]] = [
     ("Ground markers and GPS for map accuracy", "Section 7: ten DIY 24 in checkerboard targets, stakes, a 100 m tape "
      "and phone GNSS; RTK noted as an option (borrow from NMSU first)."),
     ("I want telemetry", "Added a Holybro SiK V3 915 MHz pair for full MAVLink telemetry. Not yet placed in the pod."),
-    ("Pi Zero is uneasy at full res and 1 Hz: buy a Pi 4 and a Pi 5 and test", "Added both (4 GB), with the Pi 5's "
-     "camera cable, cooler and a 5 A BEC, and two more microSD cards. Neither fits the current pod."),
+    ("Pi Zero is uneasy at full res and 1 Hz: buy a Pi 4 and a Pi 5 and test", "Ethan settled on the Pi 5 (4 GB) "
+     "as the only camera computer, since the AMD kit arrives for the comparison anyway. The Pi Zero 2 W, its heatsink "
+     "and the 3 A UBEC are out; the Pi 5, its Active Cooler and a 5 A UBEC are in. The pod is being resized for it."),
     ("Expensive tools only on the final design", "Software is not a cost item (university partnership); only "
      "physical tools are counted."),
 ]
@@ -662,7 +648,7 @@ def render_md(items=ITEMS) -> str:
     L.append("")
     L.append("Checked and fine as listed: spar tube lengths and pack counts (table above), 2 servos with 300 mm "
              "extensions, 200 mm camera cable and 100 mm motor-lead extension (M2.5 route lengths), XT60 pack-to-FC "
-             "pigtail, 5 V UBEC for the Pi (the FC's 5 V rail is left for the FC), ELRS receiver matching the "
+             "pigtail, 5 V 5 A UBEC for the Pi (the FC's 5 V rail is left for the FC), ELRS receiver matching the "
              "ELRS Pocket radio, airspeed sensor kit includes its pitot and tubing, 8 + 8 magnets per airframe, 3 mm "
              "carbon rod for the pins and fin pegs, one EPP sheet for both panels plus fins and skids, glass and "
              "Kevlar yardage. Spar tubes telescope on nominal sizes (12 OD into 12 ID etc.): dry-fit them on "
