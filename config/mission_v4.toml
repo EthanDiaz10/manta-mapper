@@ -1,0 +1,26 @@
+# M1.10 mission for the payload-driven version (v4): bigger pod, longer flights.
+# Changes from mission.toml (kept for the 1.92 m design) are marked M1.10.
+
+[survey]
+area_min_ha = 50.0        # M1.10: 50 ha even at pessimistic drag (was 25)
+area_stretch_ha = 100.0   # M1.10: about the VLOS limit, pilot at the centre (was 50)
+gsd_target_m = 0.03       # MIS-2
+forward_overlap = 0.75    # MIS-3
+side_overlap = 0.65       # MIS-3
+design_wind_m_s = 5.0     # MIS-5
+
+[environment]
+field_elevation_m = 1220.0  # NMSU area, ~3900-4030 ft MSL
+temperature_offset_K = 25.0  # ~32 C at the field: hot-summer sizing case
+
+[limits]
+max_stall_speed_m_s = 9.0     # AC-1 (hand launch)
+max_wing_loading_kg_m2 = 6.0  # AC-2
+battery_reserve = 0.30        # MIS-4
+energy_design_margin = 1.15   # M1.10: 15 % energy margin on the 100 ha mission (was 1.25 on 50 ha)
+min_airspeed_window_m_s = 3.0 # AC-9
+
+[camera]
+max_trigger_rate_hz = 1.5     # M1.10: Pi 5 must prove 1.5 Hz on the bench (CAM-1); plan uses <= 70 % = 1.05 Hz, needs 0.98
+trigger_rate_margin = 0.7     # CAM-1a
+long_side_across_track = true # M1.10: landscape, twice the swath (needs ~1 Hz)

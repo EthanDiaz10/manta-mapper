@@ -42,6 +42,7 @@ mission requirements ─▶ constraint analysis ─▶ airfoils ─▶ parametri
 | CFD (M2.1) | OpenFOAM k-ω SST settles the neutral point; the CG band holds | [cfd.md](docs/cfd.md) |
 | Structure (M2.2) | gusts and fin tip strikes, not 4 g, size a telescoping carbon spar | [structures.md](docs/structures.md) |
 | Payload and imaging (M1.8, M1.9) | camera kit as a design input, thicker centre body; 3 cm needs ≤ 333 ft (plan 300 ft); fin trade costs little image quality, roll tune and rolling shutter matter more; Pi 5 landscape ~94 ha; hand-launch ceiling ~1.5 kg | [payload_imaging.md](docs/payload_imaging.md) |
+| Design v4 (M1.10) | payload-sized: KV260-size bay, Pi 5, 100 ha per flight, 2.0 kg design with 15 % built-mass margin, both builds pass; 1.87 m span; hand launch with a bungee hi-start backup | [design_v4.md](docs/design_v4.md), [review_traceability.md](docs/review_traceability.md) |
 
 ![Constraint diagram](docs/img/constraint_diagram.png)
 

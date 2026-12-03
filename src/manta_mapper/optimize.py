@@ -91,27 +91,46 @@ VARIABLES: tuple[Variable, ...] = (
 )
 NAMES = tuple(v.name for v in VARIABLES)
 
+#: M1.10: the centre-body thickness as an optimizer variable (MH 78 thickness x scale, camber kept)
+POD_THICKNESS = Variable("pod_thickness_scale", 1.0, 1.7, "x", "centre-body thickness / MH 78's 14.5 % (M1.10)")
 
-def design_point(geom: BWBGeometry) -> dict[str, float]:
+
+def variables(s: "Settings | None" = None) -> tuple[Variable, ...]:
+    """The variables a run moves: the M1.6 ten with any bound overrides, plus the settings' extras."""
+    if s is None:
+        return VARIABLES
+    over = {n: (lo, hi) for n, lo, hi in s.bound_overrides}
+    base = tuple(replace(v, lo=over[v.name][0], hi=over[v.name][1]) if v.name in over else v for v in VARIABLES)
+    return base + tuple(s.extra_variables)
+
+
+def design_point(geom: BWBGeometry, s: "Settings | None" = None) -> dict[str, float]:
     """The optimizer's variables for an existing geometry."""
+    from .geometry import split_key
+
     d = {n: float(getattr(geom, n)) for n in NAMES if n != "taper"}
     d["taper"] = geom.tip_chord_m / geom.root_chord_m
-    return {n: d[n] for n in NAMES}
+    d["pod_thickness_scale"] = split_key(geom.pod_airfoil)[1]
+    return {v.name: d[v.name] for v in variables(s)}
 
 
 def make_geometry(x: dict[str, float], template: BWBGeometry | None = None) -> BWBGeometry:
     template = template or BWBGeometry()
     ch = {n: float(x[n]) for n in NAMES if n != "taper"}
     ch["tip_chord_m"] = float(x["root_chord_m"] * x["taper"])
+    if "pod_thickness_scale" in x:
+        from .geometry import split_key, thickened_key
+
+        ch["pod_airfoil"] = thickened_key(split_key(template.pod_airfoil)[0], round(float(x["pod_thickness_scale"]), 3))
     return replace(template, **ch)
 
 
-def to_unit(x: dict[str, float]) -> np.ndarray:
-    return np.array([v.scale(x[v.name]) for v in VARIABLES])
+def to_unit(x: dict[str, float], s: "Settings | None" = None) -> np.ndarray:
+    return np.array([v.scale(x[v.name]) for v in variables(s)])
 
 
-def from_unit(u) -> dict[str, float]:
-    return {v.name: v.unscale(ui) for v, ui in zip(VARIABLES, u)}
+def from_unit(u, s: "Settings | None" = None) -> dict[str, float]:
+    return {v.name: v.unscale(ui) for v, ui in zip(variables(s), u)}
 
 
 # --------------------------------------------------------------------------
@@ -154,11 +173,20 @@ class Settings:
     #: M1.8: centre-body thickness as a multiple of the MH 78's 14.5 % (camber line kept)
     pod_thickness_scale: float = 1.0
     telemetry_radio: bool = False  # M1.8: SiK MAVLink radio in the pod
+    #: M1.10: extra optimizer variables (e.g. POD_THICKNESS) and (name, lo, hi) bound overrides
+    extra_variables: tuple = ()
+    bound_overrides: tuple = ()
+    #: M1.10: propulsion catalogue ("m15" = M1.5-M1.6b parts, "m110" adds 2814 motors, 11-12 in props, 3S3P)
+    catalogue: str = "m15"
+    #: M1.10: builds every design must pass: "glass" (composite) and/or "printed" (EPP + printed pod test build).
+    #: Mass is the heavier of them, CG room the tighter, cost and inertia from the first.
+    builds: tuple = ("glass",)
 
-    def build(self, **kw):
+    def build(self, build: str = "glass", **kw):
         from . import weights as W
 
-        return W.BuildChoices(camera_kit=self.camera_kit, telemetry_radio=self.telemetry_radio, **kw)
+        extra = dict(W.FOAM_PRINTED) if build == "printed" else {}
+        return W.BuildChoices(camera_kit=self.camera_kit, telemetry_radio=self.telemetry_radio, **extra, **kw)
 
     def template(self) -> BWBGeometry:
         """The fixed (non-variable) part of every shape: pod section and payload boxes for the kit."""
@@ -226,7 +254,7 @@ class Evaluation:
         return k, self.constraints[k][3]
 
 
-def _shortlist(req: MissionRequirements, mass_kg: float):
+def _shortlist(req: MissionRequirements, mass_kg: float, catalogue: str = "m15"):
     """Motor/prop/pack sets that pass the checks that don't depend on the airframe shape.
 
     Static thrust, and motor and cell current at full static throttle, depend
@@ -237,11 +265,12 @@ def _shortlist(req: MissionRequirements, mass_kg: float):
     from . import propulsion as P
 
     air = P.Air.at(req.environment.field_elevation_m, req.environment.temperature_offset_K)
+    motors, props, packs, escs = P.catalogue(catalogue)
     out = []
-    for m in P.MOTORS:
-        for p in P.PROPS:
-            for pk in P.PACKS:
-                op = P.full_throttle(P.PropulsionSet(m, p, pk, P.ESCS[-1]), 0.0, air, P.SOC_LAUNCH)
+    for m in motors:
+        for p in props:
+            for pk in packs:
+                op = P.full_throttle(P.PropulsionSet(m, p, pk, escs[-1]), 0.0, air, P.SOC_LAUNCH)
                 if (op.thrust_n >= P.STATIC_THRUST_TO_WEIGHT * mass_kg * G0
                         and op.motor_current_a <= P.MOTOR_CURRENT_USE * m.max_current_a
                         and op.battery_current_a <= P.CELL_CURRENT_USE * pk.max_current_a):
@@ -252,24 +281,25 @@ def _shortlist(req: MissionRequirements, mass_kg: float):
 _SHORTLIST_CACHE: dict = {}
 
 
-def _select(req, cond, polar, full_catalogue: bool):
+def _select(req, cond, polar, full_catalogue: bool, catalogue: str = "m15"):
     """Cheapest feasible set (same rule as M1.5), or the least-bad one if none passes."""
     from . import propulsion as P
 
+    motors, props, packs, escs = P.catalogue(catalogue)
     if full_catalogue:
         try:
-            return P.select_propulsion(req, cond, polar).chosen, 0
+            return P.select_propulsion(req, cond, polar, motors, props, packs, escs).chosen, 0
         except RuntimeError:
-            triples = [(m, p, pk) for m in P.MOTORS for p in P.PROPS for pk in P.PACKS]
+            triples = [(m, p, pk) for m in motors for p in props for pk in packs]
     else:
-        key = (req, round(cond.mass_kg, 4))
+        key = (req, round(cond.mass_kg, 4), catalogue)
         if key not in _SHORTLIST_CACHE:
-            _SHORTLIST_CACHE[key] = _shortlist(req, cond.mass_kg)
+            _SHORTLIST_CACHE[key] = _shortlist(req, cond.mass_kg, catalogue)
         triples = _SHORTLIST_CACHE[key]
     results = []
     for m, p, pk in triples:
         perf = None
-        for esc in P.ESCS:
+        for esc in escs:
             perf = P.evaluate(P.PropulsionSet(m, p, pk, esc), cond, req, polar)
             if perf.checks["ESC current"][0]:
                 break
@@ -346,7 +376,7 @@ def _metrics(geom: BWBGeometry, req: MissionRequirements, s: Settings) -> tuple[
     # --- propulsion at the design mass --------------------------------------
     avionics_w = W.build_up(geom, W.default_propulsion(), s.build()).avionics_power_w
     cond = P.conditions(req, mass, geom.reference_area_m2, vs, avionics_w)
-    perf, n_fail = _select(req, cond, polar, full_catalogue=full)
+    perf, n_fail = _select(req, cond, polar, full_catalogue=full, catalogue=s.catalogue)
     m["propulsion_fails"] = float(n_fail)
     if perf is None:
         raise RuntimeError("no propulsion set to evaluate")
@@ -355,27 +385,36 @@ def _metrics(geom: BWBGeometry, req: MissionRequirements, s: Settings) -> tuple[
     m["cruise_power_w"] = perf.cruise.electrical_power_w
 
     # --- weights, CG, battery position ---------------------------------------
-    bu = W.build_up(geom, ps, s.build(cg_target_x_m=x10))  # first flights at the forward limit
-    m["mass_built_kg"] = bu.mass_kg(True)
-    m["mass_paper_kg"] = bu.mass_kg(False)
-    m["cost_usd"] = bu.cost_usd
-    m["ballast_kg"] = bu.ballast_kg
-    lo, hi = bu.battery_range_m
-    # where the pack has to go for each end of the CG band (unclamped), vs where it fits
-    others = [i for i in bu.items if not i.movable and not i.name.startswith("Nose ballast")]
-    bat = next(i for i in bu.items if i.movable)
-    m_o = sum(i.mass_as_built_kg for i in others)
-    mx_o = sum(i.mass_as_built_kg * i.cg[0] for i in others)
-    m_b = bat.mass_as_built_kg
-    x_bat10 = (x10 * (m_o + m_b) - mx_o) / m_b
-    x_bat5 = (x5 * (m_o + m_b) - mx_o) / m_b
-    m["battery_fwd_margin_m"] = x_bat10 - lo  # >= 0: no nose ballast at the forward CG
-    m["battery_aft_margin_m"] = hi - x_bat5  # >= 0: the pack can reach the aft CG
-    m["fit_problems"] = float(len(bu.fit_problems))
-    m["structure_g"] = bu.by_group(True).get("structure", 0.0) * 1000
+    # M1.10: every build in s.builds must pass; the heavier mass and the tighter CG room count
+    per_build = {}
+    for b in s.builds:
+        bu = W.build_up(geom, ps, s.build(b, cg_target_x_m=x10))  # first flights at the forward limit
+        lo, hi = bu.battery_range_m
+        # where the pack has to go for each end of the CG band (unclamped), vs where it fits
+        others = [i for i in bu.items if not i.movable and not i.name.startswith("Nose ballast")]
+        bat = next(i for i in bu.items if i.movable)
+        m_o = sum(i.mass_as_built_kg for i in others)
+        mx_o = sum(i.mass_as_built_kg * i.cg[0] for i in others)
+        m_b = bat.mass_as_built_kg
+        x_bat10 = (x10 * (m_o + m_b) - mx_o) / m_b
+        x_bat5 = (x5 * (m_o + m_b) - mx_o) / m_b
+        per_build[b] = dict(mass=bu.mass_kg(True), paper=bu.mass_kg(False), cost=bu.cost_usd, ballast=bu.ballast_kg,
+                            fwd=x_bat10 - lo, aft=hi - x_bat5, fit=float(len(bu.fit_problems)),
+                            structure=bu.by_group(True).get("structure", 0.0) * 1000)
+        if len(s.builds) > 1:
+            m[f"mass_built_{b}_kg"] = bu.mass_kg(True)
+    first = per_build[s.builds[0]]
+    m["mass_built_kg"] = max(v["mass"] for v in per_build.values())
+    m["mass_paper_kg"] = max(v["paper"] for v in per_build.values())
+    m["cost_usd"] = first["cost"]
+    m["ballast_kg"] = max(v["ballast"] for v in per_build.values())
+    m["battery_fwd_margin_m"] = min(v["fwd"] for v in per_build.values())  # >= 0: no nose ballast at the forward CG
+    m["battery_aft_margin_m"] = min(v["aft"] for v in per_build.values())  # >= 0: the pack can reach the aft CG
+    m["fit_problems"] = sum(v["fit"] for v in per_build.values())
+    m["structure_g"] = first["structure"]
 
     # --- flight modes at the design CG, real inertia scaled to design mass --
-    bu75 = W.build_up(geom, ps, s.build(cg_target_x_m=x75))
+    bu75 = W.build_up(geom, ps, s.build(s.builds[0], cg_target_x_m=x75))
     inertia = bu75.inertia(mass)
     d = S.derivatives(geom, model, x75, fl, mass, cruise)
     modes = S.flight_modes(d, inertia, geom, fl)
@@ -488,7 +527,7 @@ def latin_hypercube(n: int, d: int, seed: int) -> np.ndarray:
 
 
 def _eval_unit(u, req, s, corr, source):
-    return evaluate(from_unit(u), req, s, corr, source)
+    return evaluate(from_unit(u, s), req, s, corr, source)
 
 
 _THREAD_VARS = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")
@@ -534,7 +573,7 @@ def polish(start: dict[str, float], req: MissionRequirements, s: Settings, corr:
         u = np.clip(np.asarray(u, float), 0.0, 1.0)
         k = tuple(np.round(u, 6))
         if k not in cache:
-            e = evaluate(from_unit(u), req, s, corr, label)
+            e = evaluate(from_unit(u, s), req, s, corr, label)
             cache[k] = e
             history.append(e)
             if names is None and not e.error:
@@ -542,7 +581,7 @@ def polish(start: dict[str, float], req: MissionRequirements, s: Settings, corr:
                 obj0 = e.objective(s.usd_per_kg)
         return cache[k]
 
-    first = ev_at(to_unit(start))
+    first = ev_at(to_unit(start, s))
     if first.error:
         return history
     scale = max(abs(obj0), 1.0)
@@ -555,9 +594,10 @@ def polish(start: dict[str, float], req: MissionRequirements, s: Settings, corr:
     cons = [{"type": "ineq",
              "fun": (lambda u, n=n: -(ev_at(u).constraints[n][3] + buf if not ev_at(u).error else 10.0))}
             for n in names]
-    cons += [{"type": "ineq", "fun": (lambda u, i=i: u[i])} for i in range(len(VARIABLES))]
-    cons += [{"type": "ineq", "fun": (lambda u, i=i: 1 - u[i])} for i in range(len(VARIABLES))]
-    minimize(f, to_unit(start), method="COBYLA", constraints=cons,
+    nv = len(variables(s))
+    cons += [{"type": "ineq", "fun": (lambda u, i=i: u[i])} for i in range(nv)]
+    cons += [{"type": "ineq", "fun": (lambda u, i=i: 1 - u[i])} for i in range(nv)]
+    minimize(f, to_unit(start, s), method="COBYLA", constraints=cons,
              options=dict(maxiter=maxiter, rhobeg=rhobeg, tol=1e-3))
     return history
 
@@ -585,7 +625,9 @@ def optimize(req: MissionRequirements, settings: Settings | None = None, n_scree
              maxiter: int = 60, workers: int = 4, seed: int = 16, progress=print) -> Result:
     s = settings or Settings()
     t = {}
-    x0 = design_point(baseline(req, s.design_mass_kg))
+    x0 = design_point(baseline(req, s.design_mass_kg), s)
+    for v in variables(s):  # keep the start inside any overridden bounds
+        x0[v.name] = min(max(x0[v.name], v.lo), v.hi)
 
     t0 = time.time()
     progress("Calibrating coarse vs full VLM on the M1.3 baseline ...")
@@ -594,7 +636,7 @@ def optimize(req: MissionRequirements, settings: Settings | None = None, n_scree
 
     t0 = time.time()
     progress(f"Screening {n_screen} designs (Latin hypercube, {workers} workers) ...")
-    U = latin_hypercube(n_screen, len(VARIABLES), seed)
+    U = latin_hypercube(n_screen, len(variables(s)), seed)
     archive = _map(partial(_eval_unit, req=req, s=s, corr=corr, source="screen"), list(U), workers)
     t["screen"] = time.time() - t0
     n_ok = sum(e.feasible for e in archive)
@@ -608,7 +650,7 @@ def optimize(req: MissionRequirements, settings: Settings | None = None, n_scree
         ranked = sorted([e for e in archive if not e.error], key=lambda e: rank_key(e, s.usd_per_kg))
         starts, seen = [], []
         for e in ranked:  # distinct starts: at least 0.15 apart in the unit cube
-            u = to_unit(e.x)
+            u = to_unit(e.x, s)
             if all(np.linalg.norm(u - v) > 0.15 for v in seen):
                 starts.append(e.x)
                 seen.append(u)
@@ -626,7 +668,7 @@ def optimize(req: MissionRequirements, settings: Settings | None = None, n_scree
         ranked = sorted([e for e in archive if not e.error], key=lambda e: rank_key(e, s.usd_per_kg))
         picks, seen = [], []
         for e in ranked:  # top distinct designs
-            u = to_unit(e.x)
+            u = to_unit(e.x, s)
             if all(np.linalg.norm(u - v) > 0.05 for v in seen):
                 picks.append(e.x)
                 seen.append(u)
@@ -660,9 +702,9 @@ def optimize(req: MissionRequirements, settings: Settings | None = None, n_scree
         from . import weights as W
 
         cond = P.conditions(req, s.design_mass_kg, g.reference_area_m2, best.metrics["stall_speed_m_s"],
-                            W.build_up(g, W.default_propulsion()).avionics_power_w)
+                            W.build_up(g, W.default_propulsion(), s.build()).avionics_power_w)
         try:
-            sel = P.select_propulsion(req, cond, polar)
+            sel = P.select_propulsion(req, cond, polar, *P.catalogue(s.catalogue))
         except RuntimeError:
             sel = None
     return Result(req, s, base_full, corr, archive, finalists, best, sel, t, rounds)
@@ -711,7 +753,7 @@ def report(r: Result) -> str:
     out("")
     out("-- Design variables --")
     out(f"{'variable':<18} {'baseline':>9} {'optimum':>9} {'bounds':>15}  note")
-    for v in VARIABLES:
+    for v in variables(s):
         out(f"{v.name:<18} {b.x[v.name]:9.3f} {w.x[v.name]:9.3f} {v.lo:7.3f}-{v.hi:<7.3f}  {v.note}")
     if w.geom is not None:
         out(f"{'tip_chord_m':<18} {b.geom.tip_chord_m:9.3f} {w.geom.tip_chord_m:9.3f}")
@@ -768,7 +810,8 @@ def to_json(r: Result) -> dict:
                     constraints={k: dict(value=float(c[0]), limit=float(c[1]), sense=c[2], g=float(c[3]))
                                  for k, c in e.constraints.items()})
 
-    return dict(milestone="M1.6", settings={k: v for k, v in r.settings.__dict__.items()},
+    return dict(milestone="M1.6", settings={k: ([v.__dict__ for v in val] if k == "extra_variables" else val)
+                                            for k, val in r.settings.__dict__.items()},
                 baseline=ev(r.baseline), best=ev(r.best), finalists=[ev(e) for e in r.finalists],
                 correction=r.correction)
 
@@ -876,13 +919,20 @@ def main(argv: list[str] | None = None) -> None:  # pragma: no cover - CLI
     p.add_argument("--pod-thickness", type=float, default=1.0, help="M1.8 centre-body thickness x MH 78")
     p.add_argument("--sik", action="store_true", help="M1.8: carry the SiK telemetry radio")
     p.add_argument("--design-mass", type=float, default=1.5, help="design mass for the aero checks, kg")
+    p.add_argument("--catalogue", default="m15", choices=("m15", "m110"), help="propulsion catalogue")
+    p.add_argument("--builds", default="glass", help="comma list of builds every design must pass: glass,printed")
+    p.add_argument("--free-pod-thickness", action="store_true", help="M1.10: centre-body thickness is a variable")
+    p.add_argument("--wide-pod", action="store_true", help="M1.10: pod chord 0.38-0.60 m, half-width 0.085-0.15 m")
     p.add_argument("--report", help="save the text report here")
     p.add_argument("--json", help="save the optimum and finalists here")
     p.add_argument("--plots", help="directory for the plots")
     a = p.parse_args(argv)
     req = MissionRequirements.from_toml(a.mission) if a.mission else MissionRequirements()
     s = Settings(usd_per_kg=a.usd_per_kg, camera_kit=a.camera_kit, pod_thickness_scale=a.pod_thickness,
-                 design_mass_kg=a.design_mass, telemetry_radio=a.sik, **(ROBUST if a.margins == "robust" else {}))
+                 design_mass_kg=a.design_mass, telemetry_radio=a.sik, catalogue=a.catalogue,
+                 builds=tuple(a.builds.split(",")), extra_variables=(POD_THICKNESS,) if a.free_pod_thickness else (),
+                 bound_overrides=(("pod_chord_m", 0.38, 0.60), ("pod_half_width_m", 0.085, 0.15)) if a.wide_pod else (),
+                 **(ROBUST if a.margins == "robust" else {}))
     if a.quick:
         a.screen, a.polish, a.maxiter = 24, 1, 12
     r = optimize(req, s, n_screen=a.screen, n_polish=a.polish, maxiter=a.maxiter, workers=a.workers, seed=a.seed,

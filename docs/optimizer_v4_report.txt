@@ -1,0 +1,89 @@
+== Manta Mapper: design-to-cost optimizer (M1.6) ==
+Objective: parts cost + $100/kg x as-built mass. Checks at 2 kg, design day (1220 m, ISA+25).
+Evaluations: 477 coarse (146 feasible), 3 finalists at full resolution; 1 round(s). Time: calibrate 1.5 min, screen 4.0 min, polish 1 8.9 min, verify 1 1.4 min
+
+-- Design variables --
+variable            baseline   optimum          bounds  note
+span_m                 2.134     1.872   1.300-2.400    tip to tip, wing only (no hard limit, Ethan 2026-11-27)
+root_chord_m           0.280     0.306   0.220-0.340    outer-panel root chord
+taper                  0.571     0.419   0.400-0.900    outer-panel tip chord / root chord
+sweep_le_deg          25.000    25.581  12.000-35.000   outer-panel leading-edge sweep
+washout_deg            5.000     4.226   2.000-8.000    tip nose-down twist
+dihedral_deg           3.000     0.767   0.000-6.000    outer-panel dihedral
+fin_length_m           0.065     0.109   0.050-0.110    tip fin length
+fin_droop_deg         45.000    15.968 -50.000-60.000   fin angle below horizontal (negative: points up, M1.6b)
+pod_chord_m            0.440     0.387   0.380-0.600    centre pod chord
+pod_half_width_m       0.100     0.111   0.085-0.150    centreline to pod edge
+pod_thickness_scale     1.000     1.694   1.000-1.700    centre-body thickness / MH 78's 14.5 % (M1.10)
+tip_chord_m            0.160     0.128
+
+-- Results (full resolution) --
+                                          baseline   optimum
+span, m                                      2.134     1.872
+wing area, m^2                               0.536     0.465
+aspect ratio                                  8.50      7.53
+stall at forward CG, design mass, m/s         8.73      8.78
+outer elevon margin at stall, %                 18        13
+neutral point, % MAC                          34.4      33.6
+cruise L/D (model)                            18.8      17.9
+cruise power at L/D 12, design mass, W        54.0      52.9
+Dutch roll damping                           0.061     0.092
+short period, Hz                              1.73      1.98
+spiral divergence (1/doubling time), 1/s     0.004     0.082
+pod pitch at cruise, deg                       5.4       6.1
+fin ground clearance, mm                        39        34
+bank angle before a tip touches, deg           2.0       1.9
+structure, as built, g                         748       675
+mass as built, kg                            1.739     1.682
+parts cost, $                                  667       659
+objective, $                                 841.4     826.9
+feasible                                     False      True
+Propulsion: baseline SunnySky X2814 1100KV + folding 11x6 + 3S2P Samsung 50S; optimum SunnySky X2814 1100KV + folding 11x6 + 3S2P Samsung 50S
+
+-- Constraints at the optimum (g <= 0 passes; g = -1 is one 'typical size' of margin) --
+constraint                                               value     limit       g  baseline g
+payload floor / needed (AC-12)                           1.003 >=1         -0.03    3.84
+stall speed at forward CG, m/s (AC-1)                    8.776 <=8.8       -0.05   -0.15
+spiral divergence, 1/doubling time, 1/s                0.08229 <=0.08333   -0.05   -3.97
+Dutch roll damping                                     0.09203 >=0.09      -0.10    1.43
+spar depth at tip, m                                   0.01255 >=0.012     -0.27   -1.83
+as-built mass, kg (margin to design mass)                1.682 <=1.7       -0.37    0.77
+bank angle before a tip touches, deg (AC-13)             1.886 >=1.5       -0.39   -0.49
+propulsion checks failed (AC-5, AC-6, MIS-4)                 0 <=0         -0.50   -0.50
+parts too tall for the pod                                   0 <=0         -0.50    1.50
+tip stall margin (centre stalls first)                  0.1276 >=0.1       -0.55   -1.54
+elevon used at stall, deg                                13.09 <=15        -0.64   -2.55
+tip chord, m (AC-13)                                    0.1283 >=0.12      -0.83   -4.00
+airspeed window, m/s (AC-9)                              4.003 >=3         -1.00   -1.07
+cruise elevon at SM 10 %, |deg| (AC-8)                   1.958 <=3         -1.04   -2.12
+Cn_beta (weathercock), /rad                           0.006268 >=0         -1.25   -0.78
+cruise elevon at SM 5 %, |deg| (AC-8)                    1.563 <=3         -1.44    0.46
+stall starts inboard of elevon (rel. span)            -0.07468 <=0         -1.49   -1.98
+wing loading, kg/m^2 (AC-2)                              4.299 <=6         -1.70   -2.27
+fin ground clearance, m (AC-13)                        0.03428 >=0.025     -1.86   -2.72
+pod pitch at cruise vs camera wedge, |deg| (CAM-4)     0.06914 <=2         -1.93   -1.41
+battery aft room at SM 5 %, m                          0.02495 >=0         -2.49   17.47
+short-period damping                                    0.5581 >=0.3       -2.58   -3.22
+payload bay height margin, m (AC-12)                   0.04278 >=0         -8.56   -2.33
+battery fwd room at SM 10 %, m (no ballast)             0.1112 >=0        -11.12  -27.21
+short-period damping (upper)                            0.5581 <=2        -14.42  -13.78
+
+-- Finalists (full resolution) --
+1. objective $826.9, 1682 g, $659, span 1.872 m, sweep 25.6 deg, feasible; tightest: payload floor / needed (AC-12) (g -0.03)
+2. objective $827.4, 1687 g, $659, span 1.877 m, sweep 25.0 deg, feasible; tightest: stall speed at forward CG, m/s (AC-1) (g -0.02)
+3. objective $827.8, 1690 g, $659, span 1.891 m, sweep 25.6 deg, feasible; tightest: payload floor / needed (AC-12) (g -0.14)
+
+-- Does the price on weight change the answer? (best feasible coarse design) --
+  $    0/kg: 1682 g, $659, span 1.872 m, root chord 0.306 m, taper 0.42, pod 0.387 x 0.222 m
+  $  100/kg: 1682 g, $659, span 1.872 m, root chord 0.306 m, taper 0.42, pod 0.387 x 0.222 m
+  $  300/kg: 1682 g, $659, span 1.872 m, root chord 0.306 m, taper 0.42, pod 0.387 x 0.222 m
+
+-- Coarse-to-full correction (added to coarse results; calibrated on the baseline) --
+  np_pct_mac -0.11, stall_speed_m_s +0.027, tip_stall_margin -0.0114, stall_first_strip_rel -0.0052, stall_elevon_deg +1.05, cruise_elevon_sm5_deg +0.906, cruise_elevon_sm10_deg +0.928, pod_pitch_cruise_deg -0.134, cruise_ld +0.042, dutch_roll_damping -0.00481, short_period_damping -0.000443, spiral_rate_per_s -0.0122, cn_beta -0.00061
+
+-- Propulsion catalogue at the optimum (feasible sets) --
+  SunnySky X2814 900KV + folding 12x6 + 3S2P Samsung 50S + 40 A BLHeli_S ESC: $119, cruise 54 W, static T/W 0.64
+  SunnySky X2814 900KV + folding 12x6 + 3S2P Molicel P45B + 40 A BLHeli_S ESC: $122, cruise 54 W, static T/W 0.67
+  SunnySky X2814 1100KV + folding 11x6 + 3S2P Samsung 50S + 60 A BLHeli_32 ESC: $130, cruise 53 W, static T/W 0.69
+  SunnySky X2814 1100KV + folding 11x6 + 3S2P Molicel P45B + 60 A BLHeli_32 ESC: $133, cruise 53 W, static T/W 0.72
+  SunnySky X2814 900KV + folding 12x6 + 3S3P Molicel P45B + 40 A BLHeli_S ESC: $143, cruise 54 W, static T/W 0.68

@@ -1,0 +1,1153 @@
+{
+ "milestone": "M1.6",
+ "settings": {
+  "design_mass_kg": 2.0,
+  "usd_per_kg": 100.0,
+  "stall_margin_m_s": 0.2,
+  "stall_sm": 0.1,
+  "tip_stall_margin": 0.1,
+  "max_stall_elevon_deg": 15.0,
+  "max_cruise_elevon_deg": 3.0,
+  "camera_mount_deg": 6.0,
+  "camera_tolerance_deg": 2.0,
+  "min_dutch_roll_damping": 0.09,
+  "short_period_damping": [
+   0.3,
+   2.0
+  ],
+  "min_spiral_double_s": 12.0,
+  "min_fin_clearance_m": 0.025,
+  "min_tip_strike_bank_deg": 1.5,
+  "min_tip_chord_m": 0.12,
+  "payload_floor_margin": 0.0,
+  "max_built_fraction": 0.85,
+  "fidelity": "coarse",
+  "search_buffer": 0.2,
+  "camera_kit": "pi5_bay",
+  "pod_thickness_scale": 1.0,
+  "telemetry_radio": true,
+  "extra_variables": [
+   {
+    "name": "pod_thickness_scale",
+    "lo": 1.0,
+    "hi": 1.7,
+    "unit": "x",
+    "note": "centre-body thickness / MH 78's 14.5 % (M1.10)"
+   }
+  ],
+  "bound_overrides": [
+   [
+    "pod_chord_m",
+    0.38,
+    0.6
+   ],
+   [
+    "pod_half_width_m",
+    0.085,
+    0.15
+   ]
+  ],
+  "catalogue": "m110",
+  "builds": [
+   "glass",
+   "printed"
+  ]
+ },
+ "baseline": {
+  "x": {
+   "span_m": 2.1342851617979695,
+   "root_chord_m": 0.28,
+   "taper": 0.5714285714285714,
+   "sweep_le_deg": 25.0,
+   "washout_deg": 5.0,
+   "dihedral_deg": 3.0,
+   "fin_length_m": 0.065,
+   "fin_droop_deg": 45.0,
+   "pod_chord_m": 0.44,
+   "pod_half_width_m": 0.1,
+   "pod_thickness_scale": 1.0
+  },
+  "tip_chord_m": 0.16,
+  "feasible": false,
+  "objective": 841.3615479340629,
+  "propulsion": "SunnySky X2814 1100KV + folding 11x6 + 3S2P Samsung 50S",
+  "metrics": {
+   "payload_floor_ratio": 0.6164535159693496,
+   "bay_height_margin_m": 0.011667652351006481,
+   "spar_depth_tip_m": 0.015651338106182088,
+   "spar_needed_m": 0.012,
+   "fin_clearance_m": 0.0386113910009884,
+   "tip_strike_bank_deg": 1.986680524200929,
+   "tip_chord_m": 0.16,
+   "area_m2": 0.5359427355955534,
+   "span_m": 2.1342851617979695,
+   "aspect_ratio": 8.499365415988256,
+   "wing_loading_kg_m2": 3.7317419701146775,
+   "np_pct_mac": 34.368696761215745,
+   "x_np_m": 0.35622827594736384,
+   "mac_m": 0.27577923450025194,
+   "cruise_elevon_sm5_deg": 3.4608994632164922,
+   "cruise_elevon_sm10_deg": 0.8802192160299578,
+   "pod_pitch_cruise_deg": 5.40622365428908,
+   "stall_speed_m_s": 8.727023241000323,
+   "tip_stall_margin": 0.17687253149919402,
+   "stall_first_strip_rel": -0.0988991472486586,
+   "stall_elevon_deg": -7.354531936811191,
+   "cruise_ld": 18.836739096133932,
+   "cruise_cd": 0.02006576961575128,
+   "best_ld_model": 19.4462281345834,
+   "propulsion_fails": 0.0,
+   "static_tw": 0.6932681647446365,
+   "cruise_power_w": 53.975398735433004,
+   "mass_built_glass_kg": 1.7178062003291843,
+   "mass_built_printed_kg": 1.7386202150067984,
+   "mass_built_kg": 1.7386202150067984,
+   "mass_paper_kg": 1.5661867621102892,
+   "cost_usd": 667.499526433383,
+   "ballast_kg": 0.0,
+   "battery_fwd_margin_m": 0.2721074108843586,
+   "battery_aft_margin_m": -0.17468495784612553,
+   "fit_problems": 2.0,
+   "structure_g": 748.2474124813164,
+   "dutch_roll_damping": 0.061397692324618586,
+   "short_period_damping": 0.6224953401612797,
+   "short_period_hz": 1.7333250012571493,
+   "spiral_rate_per_s": 0.003976869527076841,
+   "cn_beta": 0.003898173182783327,
+   "window_low_m_s": 11.34513021330042
+  },
+  "constraints": {
+   "stall speed at forward CG, m/s (AC-1)": {
+    "value": 8.727023241000323,
+    "limit": 8.8,
+    "sense": "<=",
+    "g": -0.14595351799935585
+   },
+   "tip stall margin (centre stalls first)": {
+    "value": 0.17687253149919402,
+    "limit": 0.1,
+    "sense": ">=",
+    "g": -1.5374506299838802
+   },
+   "stall starts inboard of elevon (rel. span)": {
+    "value": -0.0988991472486586,
+    "limit": 0.0,
+    "sense": "<=",
+    "g": -1.9779829449731718
+   },
+   "elevon used at stall, deg": {
+    "value": 7.354531936811191,
+    "limit": 15.0,
+    "sense": "<=",
+    "g": -2.5484893543962697
+   },
+   "cruise elevon at SM 5 %, |deg| (AC-8)": {
+    "value": 3.4608994632164922,
+    "limit": 3.0,
+    "sense": "<=",
+    "g": 0.4608994632164922
+   },
+   "cruise elevon at SM 10 %, |deg| (AC-8)": {
+    "value": 0.8802192160299578,
+    "limit": 3.0,
+    "sense": "<=",
+    "g": -2.119780783970042
+   },
+   "pod pitch at cruise vs camera wedge, |deg| (CAM-4)": {
+    "value": 0.5937763457109204,
+    "limit": 2.0,
+    "sense": "<=",
+    "g": -1.4062236542890796
+   },
+   "Dutch roll damping": {
+    "value": 0.061397692324618586,
+    "limit": 0.09,
+    "sense": ">=",
+    "g": 1.4301153837690705
+   },
+   "short-period damping": {
+    "value": 0.6224953401612797,
+    "limit": 0.3,
+    "sense": ">=",
+    "g": -3.224953401612797
+   },
+   "short-period damping (upper)": {
+    "value": 0.6224953401612797,
+    "limit": 2.0,
+    "sense": "<=",
+    "g": -13.7750465983872
+   },
+   "spiral divergence, 1/doubling time, 1/s": {
+    "value": 0.003976869527076841,
+    "limit": 0.08333333333333333,
+    "sense": "<=",
+    "g": -3.9678231903128247
+   },
+   "Cn_beta (weathercock), /rad": {
+    "value": 0.003898173182783327,
+    "limit": 0.0,
+    "sense": ">=",
+    "g": -0.7796346365566654
+   },
+   "wing loading, kg/m^2 (AC-2)": {
+    "value": 3.7317419701146775,
+    "limit": 6.0,
+    "sense": "<=",
+    "g": -2.2682580298853225
+   },
+   "airspeed window, m/s (AC-9)": {
+    "value": 4.066869786699579,
+    "limit": 3.0,
+    "sense": ">=",
+    "g": -1.0668697866995789
+   },
+   "propulsion checks failed (AC-5, AC-6, MIS-4)": {
+    "value": 0.0,
+    "limit": 0.0,
+    "sense": "<=",
+    "g": -0.5
+   },
+   "payload floor / needed (AC-12)": {
+    "value": 0.6164535159693496,
+    "limit": 1.0,
+    "sense": ">=",
+    "g": 3.835464840306504
+   },
+   "payload bay height margin, m (AC-12)": {
+    "value": 0.011667652351006481,
+    "limit": 0.0,
+    "sense": ">=",
+    "g": -2.3335304702012962
+   },
+   "parts too tall for the pod": {
+    "value": 2.0,
+    "limit": 0.0,
+    "sense": "<=",
+    "g": 1.5
+   },
+   "spar depth at tip, m": {
+    "value": 0.015651338106182088,
+    "limit": 0.012,
+    "sense": ">=",
+    "g": -1.825669053091044
+   },
+   "fin ground clearance, m (AC-13)": {
+    "value": 0.0386113910009884,
+    "limit": 0.025,
+    "sense": ">=",
+    "g": -2.7222782001976795
+   },
+   "bank angle before a tip touches, deg (AC-13)": {
+    "value": 1.986680524200929,
+    "limit": 1.5,
+    "sense": ">=",
+    "g": -0.4866805242009291
+   },
+   "tip chord, m (AC-13)": {
+    "value": 0.16,
+    "limit": 0.12,
+    "sense": ">=",
+    "g": -4.000000000000001
+   },
+   "battery fwd room at SM 10 %, m (no ballast)": {
+    "value": 0.2721074108843586,
+    "limit": 0.0,
+    "sense": ">=",
+    "g": -27.210741088435856
+   },
+   "battery aft room at SM 5 %, m": {
+    "value": -0.17468495784612553,
+    "limit": 0.0,
+    "sense": ">=",
+    "g": 17.468495784612553
+   },
+   "as-built mass, kg (margin to design mass)": {
+    "value": 1.7386202150067984,
+    "limit": 1.7,
+    "sense": "<=",
+    "g": 0.7724043001359693
+   }
+  }
+ },
+ "best": {
+  "x": {
+   "span_m": 1.872065887611054,
+   "root_chord_m": 0.3064359464270421,
+   "taper": 0.4186286908713463,
+   "sweep_le_deg": 25.58065592945229,
+   "washout_deg": 4.225545056426691,
+   "dihedral_deg": 0.7673638247759624,
+   "fin_length_m": 0.10902029771179911,
+   "fin_droop_deg": 15.96813342009743,
+   "pod_chord_m": 0.3869232918751279,
+   "pod_half_width_m": 0.11095852430594869,
+   "pod_thickness_scale": 1.6940760059306927
+  },
+  "tip_chord_m": 0.12828287908867464,
+  "feasible": true,
+  "objective": 826.8610213734186,
+  "propulsion": "SunnySky X2814 1100KV + folding 11x6 + 3S2P Samsung 50S",
+  "metrics": {
+   "payload_floor_ratio": 1.002723966508123,
+   "bay_height_margin_m": 0.042779860691348814,
+   "spar_depth_tip_m": 0.012548741961570766,
+   "spar_needed_m": 0.012,
+   "fin_clearance_m": 0.03428138498931001,
+   "tip_strike_bank_deg": 1.886415112436483,
+   "tip_chord_m": 0.12828287908867464,
+   "area_m2": 0.4652314906029628,
+   "span_m": 1.872065887611054,
+   "aspect_ratio": 7.533089995724044,
+   "wing_loading_kg_m2": 4.298935133148236,
+   "np_pct_mac": 33.57926179650852,
+   "x_np_m": 0.25942730363853683,
+   "mac_m": 0.27273065498499943,
+   "cruise_elevon_sm5_deg": 1.5633331461668298,
+   "cruise_elevon_sm10_deg": -1.9582775004309676,
+   "pod_pitch_cruise_deg": 6.069143504274926,
+   "stall_speed_m_s": 8.775953291636544,
+   "tip_stall_margin": 0.1275836951033017,
+   "stall_first_strip_rel": -0.07468315886153039,
+   "stall_elevon_deg": -13.090718709978823,
+   "cruise_ld": 17.865679797955707,
+   "cruise_cd": 0.024354681624453034,
+   "best_ld_model": 18.008702381404124,
+   "propulsion_fails": 0.0,
+   "static_tw": 0.6932681647446365,
+   "cruise_power_w": 52.92266301536553,
+   "mass_built_glass_kg": 1.6444541824677343,
+   "mass_built_printed_kg": 1.6815338919036684,
+   "mass_built_kg": 1.6815338919036684,
+   "mass_paper_kg": 1.5164646301590474,
+   "cost_usd": 658.7076321830517,
+   "ballast_kg": 0.0,
+   "battery_fwd_margin_m": 0.11115015488716484,
+   "battery_aft_margin_m": 0.02494957759462893,
+   "fit_problems": 0.0,
+   "structure_g": 674.8953946198666,
+   "dutch_roll_damping": 0.09203097119082276,
+   "short_period_damping": 0.5581483499606802,
+   "short_period_hz": 1.9835380969789458,
+   "spiral_rate_per_s": 0.08229424485348283,
+   "cn_beta": 0.006268213507106586,
+   "window_low_m_s": 11.408739279127508
+  },
+  "constraints": {
+   "stall speed at forward CG, m/s (AC-1)": {
+    "value": 8.775953291636544,
+    "limit": 8.8,
+    "sense": "<=",
+    "g": -0.04809341672691403
+   },
+   "tip stall margin (centre stalls first)": {
+    "value": 0.1275836951033017,
+    "limit": 0.1,
+    "sense": ">=",
+    "g": -0.5516739020660338
+   },
+   "stall starts inboard of elevon (rel. span)": {
+    "value": -0.07468315886153039,
+    "limit": 0.0,
+    "sense": "<=",
+    "g": -1.4936631772306077
+   },
+   "elevon used at stall, deg": {
+    "value": 13.090718709978823,
+    "limit": 15.0,
+    "sense": "<=",
+    "g": -0.6364270966737257
+   },
+   "cruise elevon at SM 5 %, |deg| (AC-8)": {
+    "value": 1.5633331461668298,
+    "limit": 3.0,
+    "sense": "<=",
+    "g": -1.4366668538331702
+   },
+   "cruise elevon at SM 10 %, |deg| (AC-8)": {
+    "value": 1.9582775004309676,
+    "limit": 3.0,
+    "sense": "<=",
+    "g": -1.0417224995690324
+   },
+   "pod pitch at cruise vs camera wedge, |deg| (CAM-4)": {
+    "value": 0.06914350427492622,
+    "limit": 2.0,
+    "sense": "<=",
+    "g": -1.9308564957250738
+   },
+   "Dutch roll damping": {
+    "value": 0.09203097119082276,
+    "limit": 0.09,
+    "sense": ">=",
+    "g": -0.10154855954113834
+   },
+   "short-period damping": {
+    "value": 0.5581483499606802,
+    "limit": 0.3,
+    "sense": ">=",
+    "g": -2.5814834996068017
+   },
+   "short-period damping (upper)": {
+    "value": 0.5581483499606802,
+    "limit": 2.0,
+    "sense": "<=",
+    "g": -14.4185165003932
+   },
+   "spiral divergence, 1/doubling time, 1/s": {
+    "value": 0.08229424485348283,
+    "limit": 0.08333333333333333,
+    "sense": "<=",
+    "g": -0.051954423992525006
+   },
+   "Cn_beta (weathercock), /rad": {
+    "value": 0.006268213507106586,
+    "limit": 0.0,
+    "sense": ">=",
+    "g": -1.2536427014213172
+   },
+   "wing loading, kg/m^2 (AC-2)": {
+    "value": 4.298935133148236,
+    "limit": 6.0,
+    "sense": "<=",
+    "g": -1.7010648668517643
+   },
+   "airspeed window, m/s (AC-9)": {
+    "value": 4.0032607208724915,
+    "limit": 3.0,
+    "sense": ">=",
+    "g": -1.0032607208724915
+   },
+   "propulsion checks failed (AC-5, AC-6, MIS-4)": {
+    "value": 0.0,
+    "limit": 0.0,
+    "sense": "<=",
+    "g": -0.5
+   },
+   "payload floor / needed (AC-12)": {
+    "value": 1.002723966508123,
+    "limit": 1.0,
+    "sense": ">=",
+    "g": -0.027239665081228992
+   },
+   "payload bay height margin, m (AC-12)": {
+    "value": 0.042779860691348814,
+    "limit": 0.0,
+    "sense": ">=",
+    "g": -8.555972138269762
+   },
+   "parts too tall for the pod": {
+    "value": 0.0,
+    "limit": 0.0,
+    "sense": "<=",
+    "g": -0.5
+   },
+   "spar depth at tip, m": {
+    "value": 0.012548741961570766,
+    "limit": 0.012,
+    "sense": ">=",
+    "g": -0.2743709807853829
+   },
+   "fin ground clearance, m (AC-13)": {
+    "value": 0.03428138498931001,
+    "limit": 0.025,
+    "sense": ">=",
+    "g": -1.856276997862001
+   },
+   "bank angle before a tip touches, deg (AC-13)": {
+    "value": 1.886415112436483,
+    "limit": 1.5,
+    "sense": ">=",
+    "g": -0.38641511243648297
+   },
+   "tip chord, m (AC-13)": {
+    "value": 0.12828287908867464,
+    "limit": 0.12,
+    "sense": ">=",
+    "g": -0.8282879088674644
+   },
+   "battery fwd room at SM 10 %, m (no ballast)": {
+    "value": 0.11115015488716484,
+    "limit": 0.0,
+    "sense": ">=",
+    "g": -11.115015488716484
+   },
+   "battery aft room at SM 5 %, m": {
+    "value": 0.02494957759462893,
+    "limit": 0.0,
+    "sense": ">=",
+    "g": -2.494957759462893
+   },
+   "as-built mass, kg (margin to design mass)": {
+    "value": 1.6815338919036684,
+    "limit": 1.7,
+    "sense": "<=",
+    "g": -0.3693221619266307
+   }
+  }
+ },
+ "finalists": [
+  {
+   "x": {
+    "span_m": 1.872065887611054,
+    "root_chord_m": 0.3064359464270421,
+    "taper": 0.4186286908713463,
+    "sweep_le_deg": 25.58065592945229,
+    "washout_deg": 4.225545056426691,
+    "dihedral_deg": 0.7673638247759624,
+    "fin_length_m": 0.10902029771179911,
+    "fin_droop_deg": 15.96813342009743,
+    "pod_chord_m": 0.3869232918751279,
+    "pod_half_width_m": 0.11095852430594869,
+    "pod_thickness_scale": 1.6940760059306927
+   },
+   "tip_chord_m": 0.12828287908867464,
+   "feasible": true,
+   "objective": 826.8610213734186,
+   "propulsion": "SunnySky X2814 1100KV + folding 11x6 + 3S2P Samsung 50S",
+   "metrics": {
+    "payload_floor_ratio": 1.002723966508123,
+    "bay_height_margin_m": 0.042779860691348814,
+    "spar_depth_tip_m": 0.012548741961570766,
+    "spar_needed_m": 0.012,
+    "fin_clearance_m": 0.03428138498931001,
+    "tip_strike_bank_deg": 1.886415112436483,
+    "tip_chord_m": 0.12828287908867464,
+    "area_m2": 0.4652314906029628,
+    "span_m": 1.872065887611054,
+    "aspect_ratio": 7.533089995724044,
+    "wing_loading_kg_m2": 4.298935133148236,
+    "np_pct_mac": 33.57926179650852,
+    "x_np_m": 0.25942730363853683,
+    "mac_m": 0.27273065498499943,
+    "cruise_elevon_sm5_deg": 1.5633331461668298,
+    "cruise_elevon_sm10_deg": -1.9582775004309676,
+    "pod_pitch_cruise_deg": 6.069143504274926,
+    "stall_speed_m_s": 8.775953291636544,
+    "tip_stall_margin": 0.1275836951033017,
+    "stall_first_strip_rel": -0.07468315886153039,
+    "stall_elevon_deg": -13.090718709978823,
+    "cruise_ld": 17.865679797955707,
+    "cruise_cd": 0.024354681624453034,
+    "best_ld_model": 18.008702381404124,
+    "propulsion_fails": 0.0,
+    "static_tw": 0.6932681647446365,
+    "cruise_power_w": 52.92266301536553,
+    "mass_built_glass_kg": 1.6444541824677343,
+    "mass_built_printed_kg": 1.6815338919036684,
+    "mass_built_kg": 1.6815338919036684,
+    "mass_paper_kg": 1.5164646301590474,
+    "cost_usd": 658.7076321830517,
+    "ballast_kg": 0.0,
+    "battery_fwd_margin_m": 0.11115015488716484,
+    "battery_aft_margin_m": 0.02494957759462893,
+    "fit_problems": 0.0,
+    "structure_g": 674.8953946198666,
+    "dutch_roll_damping": 0.09203097119082276,
+    "short_period_damping": 0.5581483499606802,
+    "short_period_hz": 1.9835380969789458,
+    "spiral_rate_per_s": 0.08229424485348283,
+    "cn_beta": 0.006268213507106586,
+    "window_low_m_s": 11.408739279127508
+   },
+   "constraints": {
+    "stall speed at forward CG, m/s (AC-1)": {
+     "value": 8.775953291636544,
+     "limit": 8.8,
+     "sense": "<=",
+     "g": -0.04809341672691403
+    },
+    "tip stall margin (centre stalls first)": {
+     "value": 0.1275836951033017,
+     "limit": 0.1,
+     "sense": ">=",
+     "g": -0.5516739020660338
+    },
+    "stall starts inboard of elevon (rel. span)": {
+     "value": -0.07468315886153039,
+     "limit": 0.0,
+     "sense": "<=",
+     "g": -1.4936631772306077
+    },
+    "elevon used at stall, deg": {
+     "value": 13.090718709978823,
+     "limit": 15.0,
+     "sense": "<=",
+     "g": -0.6364270966737257
+    },
+    "cruise elevon at SM 5 %, |deg| (AC-8)": {
+     "value": 1.5633331461668298,
+     "limit": 3.0,
+     "sense": "<=",
+     "g": -1.4366668538331702
+    },
+    "cruise elevon at SM 10 %, |deg| (AC-8)": {
+     "value": 1.9582775004309676,
+     "limit": 3.0,
+     "sense": "<=",
+     "g": -1.0417224995690324
+    },
+    "pod pitch at cruise vs camera wedge, |deg| (CAM-4)": {
+     "value": 0.06914350427492622,
+     "limit": 2.0,
+     "sense": "<=",
+     "g": -1.9308564957250738
+    },
+    "Dutch roll damping": {
+     "value": 0.09203097119082276,
+     "limit": 0.09,
+     "sense": ">=",
+     "g": -0.10154855954113834
+    },
+    "short-period damping": {
+     "value": 0.5581483499606802,
+     "limit": 0.3,
+     "sense": ">=",
+     "g": -2.5814834996068017
+    },
+    "short-period damping (upper)": {
+     "value": 0.5581483499606802,
+     "limit": 2.0,
+     "sense": "<=",
+     "g": -14.4185165003932
+    },
+    "spiral divergence, 1/doubling time, 1/s": {
+     "value": 0.08229424485348283,
+     "limit": 0.08333333333333333,
+     "sense": "<=",
+     "g": -0.051954423992525006
+    },
+    "Cn_beta (weathercock), /rad": {
+     "value": 0.006268213507106586,
+     "limit": 0.0,
+     "sense": ">=",
+     "g": -1.2536427014213172
+    },
+    "wing loading, kg/m^2 (AC-2)": {
+     "value": 4.298935133148236,
+     "limit": 6.0,
+     "sense": "<=",
+     "g": -1.7010648668517643
+    },
+    "airspeed window, m/s (AC-9)": {
+     "value": 4.0032607208724915,
+     "limit": 3.0,
+     "sense": ">=",
+     "g": -1.0032607208724915
+    },
+    "propulsion checks failed (AC-5, AC-6, MIS-4)": {
+     "value": 0.0,
+     "limit": 0.0,
+     "sense": "<=",
+     "g": -0.5
+    },
+    "payload floor / needed (AC-12)": {
+     "value": 1.002723966508123,
+     "limit": 1.0,
+     "sense": ">=",
+     "g": -0.027239665081228992
+    },
+    "payload bay height margin, m (AC-12)": {
+     "value": 0.042779860691348814,
+     "limit": 0.0,
+     "sense": ">=",
+     "g": -8.555972138269762
+    },
+    "parts too tall for the pod": {
+     "value": 0.0,
+     "limit": 0.0,
+     "sense": "<=",
+     "g": -0.5
+    },
+    "spar depth at tip, m": {
+     "value": 0.012548741961570766,
+     "limit": 0.012,
+     "sense": ">=",
+     "g": -0.2743709807853829
+    },
+    "fin ground clearance, m (AC-13)": {
+     "value": 0.03428138498931001,
+     "limit": 0.025,
+     "sense": ">=",
+     "g": -1.856276997862001
+    },
+    "bank angle before a tip touches, deg (AC-13)": {
+     "value": 1.886415112436483,
+     "limit": 1.5,
+     "sense": ">=",
+     "g": -0.38641511243648297
+    },
+    "tip chord, m (AC-13)": {
+     "value": 0.12828287908867464,
+     "limit": 0.12,
+     "sense": ">=",
+     "g": -0.8282879088674644
+    },
+    "battery fwd room at SM 10 %, m (no ballast)": {
+     "value": 0.11115015488716484,
+     "limit": 0.0,
+     "sense": ">=",
+     "g": -11.115015488716484
+    },
+    "battery aft room at SM 5 %, m": {
+     "value": 0.02494957759462893,
+     "limit": 0.0,
+     "sense": ">=",
+     "g": -2.494957759462893
+    },
+    "as-built mass, kg (margin to design mass)": {
+     "value": 1.6815338919036684,
+     "limit": 1.7,
+     "sense": "<=",
+     "g": -0.3693221619266307
+    }
+   }
+  },
+  {
+   "x": {
+    "span_m": 1.8773024835322842,
+    "root_chord_m": 0.3041513975550388,
+    "taper": 0.43806107529178295,
+    "sweep_le_deg": 25.01548578084379,
+    "washout_deg": 4.066609945139159,
+    "dihedral_deg": 0.49006431803582795,
+    "fin_length_m": 0.11,
+    "fin_droop_deg": 13.060971171588747,
+    "pod_chord_m": 0.3917155355257053,
+    "pod_half_width_m": 0.11078517877116986,
+    "pod_thickness_scale": 1.7
+   },
+   "tip_chord_m": 0.13323688826445884,
+   "feasible": true,
+   "objective": 827.4428362315075,
+   "propulsion": "SunnySky X2814 1100KV + folding 11x6 + 3S2P Samsung 50S",
+   "metrics": {
+    "payload_floor_ratio": 1.0306914252844486,
+    "bay_height_margin_m": 0.044293672213236615,
+    "spar_depth_tip_m": 0.01303334741526656,
+    "spar_needed_m": 0.012,
+    "fin_clearance_m": 0.036291834032980044,
+    "tip_strike_bank_deg": 1.9874964509443607,
+    "tip_chord_m": 0.13323688826445884,
+    "area_m2": 0.4695697612237265,
+    "span_m": 1.8773024835322842,
+    "aspect_ratio": 7.505305719627347,
+    "wing_loading_kg_m2": 4.259218044168521,
+    "np_pct_mac": 33.640450322343575,
+    "x_np_m": 0.2638548732067564,
+    "mac_m": 0.2739680443742888,
+    "cruise_elevon_sm5_deg": 1.394195940851188,
+    "cruise_elevon_sm10_deg": -2.1161000144060758,
+    "pod_pitch_cruise_deg": 6.016026260888365,
+    "stall_speed_m_s": 8.788661034132147,
+    "tip_stall_margin": 0.14704245102580316,
+    "stall_first_strip_rel": -0.0846904489941576,
+    "stall_elevon_deg": -13.159328856421576,
+    "cruise_ld": 17.83946129899235,
+    "cruise_cd": 0.024167632676272695,
+    "best_ld_model": 17.995375802335474,
+    "propulsion_fails": 0.0,
+    "static_tw": 0.6932681647446365,
+    "cruise_power_w": 52.96746218449494,
+    "mass_built_glass_kg": 1.6494364614263228,
+    "mass_built_printed_kg": 1.6871151883607434,
+    "mass_built_kg": 1.6871151883607434,
+    "mass_paper_kg": 1.5211160394848058,
+    "cost_usd": 658.7313173954332,
+    "ballast_kg": 0.0,
+    "battery_fwd_margin_m": 0.11580809825453409,
+    "battery_aft_margin_m": 0.02401800771599305,
+    "fit_problems": 0.0,
+    "structure_g": 679.8776735784547,
+    "dutch_roll_damping": 0.09356680823587372,
+    "short_period_damping": 0.5594230341350399,
+    "short_period_hz": 1.9865764715534384,
+    "spiral_rate_per_s": 0.08141915383991812,
+    "cn_beta": 0.00587869546016336,
+    "window_low_m_s": 11.425259344371792
+   },
+   "constraints": {
+    "stall speed at forward CG, m/s (AC-1)": {
+     "value": 8.788661034132147,
+     "limit": 8.8,
+     "sense": "<=",
+     "g": -0.02267793173570709
+    },
+    "tip stall margin (centre stalls first)": {
+     "value": 0.14704245102580316,
+     "limit": 0.1,
+     "sense": ">=",
+     "g": -0.940849020516063
+    },
+    "stall starts inboard of elevon (rel. span)": {
+     "value": -0.0846904489941576,
+     "limit": 0.0,
+     "sense": "<=",
+     "g": -1.693808979883152
+    },
+    "elevon used at stall, deg": {
+     "value": 13.159328856421576,
+     "limit": 15.0,
+     "sense": "<=",
+     "g": -0.6135570478594747
+    },
+    "cruise elevon at SM 5 %, |deg| (AC-8)": {
+     "value": 1.394195940851188,
+     "limit": 3.0,
+     "sense": "<=",
+     "g": -1.605804059148812
+    },
+    "cruise elevon at SM 10 %, |deg| (AC-8)": {
+     "value": 2.1161000144060758,
+     "limit": 3.0,
+     "sense": "<=",
+     "g": -0.8838999855939242
+    },
+    "pod pitch at cruise vs camera wedge, |deg| (CAM-4)": {
+     "value": 0.01602626088836523,
+     "limit": 2.0,
+     "sense": "<=",
+     "g": -1.9839737391116348
+    },
+    "Dutch roll damping": {
+     "value": 0.09356680823587372,
+     "limit": 0.09,
+     "sense": ">=",
+     "g": -0.1783404117936864
+    },
+    "short-period damping": {
+     "value": 0.5594230341350399,
+     "limit": 0.3,
+     "sense": ">=",
+     "g": -2.594230341350399
+    },
+    "short-period damping (upper)": {
+     "value": 0.5594230341350399,
+     "limit": 2.0,
+     "sense": "<=",
+     "g": -14.4057696586496
+    },
+    "spiral divergence, 1/doubling time, 1/s": {
+     "value": 0.08141915383991812,
+     "limit": 0.08333333333333333,
+     "sense": "<=",
+     "g": -0.09570897467076067
+    },
+    "Cn_beta (weathercock), /rad": {
+     "value": 0.00587869546016336,
+     "limit": 0.0,
+     "sense": ">=",
+     "g": -1.175739092032672
+    },
+    "wing loading, kg/m^2 (AC-2)": {
+     "value": 4.259218044168521,
+     "limit": 6.0,
+     "sense": "<=",
+     "g": -1.740781955831479
+    },
+    "airspeed window, m/s (AC-9)": {
+     "value": 3.986740655628207,
+     "limit": 3.0,
+     "sense": ">=",
+     "g": -0.986740655628207
+    },
+    "propulsion checks failed (AC-5, AC-6, MIS-4)": {
+     "value": 0.0,
+     "limit": 0.0,
+     "sense": "<=",
+     "g": -0.5
+    },
+    "payload floor / needed (AC-12)": {
+     "value": 1.0306914252844486,
+     "limit": 1.0,
+     "sense": ">=",
+     "g": -0.3069142528444857
+    },
+    "payload bay height margin, m (AC-12)": {
+     "value": 0.044293672213236615,
+     "limit": 0.0,
+     "sense": ">=",
+     "g": -8.858734442647323
+    },
+    "parts too tall for the pod": {
+     "value": 0.0,
+     "limit": 0.0,
+     "sense": "<=",
+     "g": -0.5
+    },
+    "spar depth at tip, m": {
+     "value": 0.01303334741526656,
+     "limit": 0.012,
+     "sense": ">=",
+     "g": -0.5166737076332797
+    },
+    "fin ground clearance, m (AC-13)": {
+     "value": 0.036291834032980044,
+     "limit": 0.025,
+     "sense": ">=",
+     "g": -2.2583668065960087
+    },
+    "bank angle before a tip touches, deg (AC-13)": {
+     "value": 1.9874964509443607,
+     "limit": 1.5,
+     "sense": ">=",
+     "g": -0.48749645094436067
+    },
+    "tip chord, m (AC-13)": {
+     "value": 0.13323688826445884,
+     "limit": 0.12,
+     "sense": ">=",
+     "g": -1.3236888264458846
+    },
+    "battery fwd room at SM 10 %, m (no ballast)": {
+     "value": 0.11580809825453409,
+     "limit": 0.0,
+     "sense": ">=",
+     "g": -11.580809825453409
+    },
+    "battery aft room at SM 5 %, m": {
+     "value": 0.02401800771599305,
+     "limit": 0.0,
+     "sense": ">=",
+     "g": -2.401800771599305
+    },
+    "as-built mass, kg (margin to design mass)": {
+     "value": 1.6871151883607434,
+     "limit": 1.7,
+     "sense": "<=",
+     "g": -0.25769623278513176
+    }
+   }
+  },
+  {
+   "x": {
+    "span_m": 1.8910481575340952,
+    "root_chord_m": 0.3079748304427632,
+    "taper": 0.42253145999959696,
+    "sweep_le_deg": 25.63792612934013,
+    "washout_deg": 4.172325778395792,
+    "dihedral_deg": 0.5655154810285898,
+    "fin_length_m": 0.11,
+    "fin_droop_deg": 13.958465616439248,
+    "pod_chord_m": 0.39057935501641816,
+    "pod_half_width_m": 0.11024838691599888,
+    "pod_thickness_scale": 1.7
+   },
+   "tip_chord_m": 0.13012905475010905,
+   "feasible": true,
+   "objective": 827.818085094279,
+   "propulsion": "SunnySky X2814 1100KV + folding 11x6 + 3S2P Samsung 50S",
+   "metrics": {
+    "payload_floor_ratio": 1.014062186640547,
+    "bay_height_margin_m": 0.04401437005742721,
+    "spar_depth_tip_m": 0.01272933645832398,
+    "spar_needed_m": 0.012,
+    "fin_clearance_m": 0.03565815172283431,
+    "tip_strike_bank_deg": 1.9408219566363543,
+    "tip_chord_m": 0.13012905475010905,
+    "area_m2": 0.47289503753491624,
+    "span_m": 1.8910481575340952,
+    "aspect_ratio": 7.562065258189683,
+    "wing_loading_kg_m2": 4.229268318029939,
+    "np_pct_mac": 33.73873696490003,
+    "x_np_m": 0.26468603192375884,
+    "mac_m": 0.27429078159266457,
+    "cruise_elevon_sm5_deg": 1.5913894123895083,
+    "cruise_elevon_sm10_deg": -1.8497592339875375,
+    "pod_pitch_cruise_deg": 5.956373682822943,
+    "stall_speed_m_s": 8.704565791021047,
+    "tip_stall_margin": 0.12854248091134368,
+    "stall_first_strip_rel": -0.06494587676060487,
+    "stall_elevon_deg": -13.022204884445582,
+    "cruise_ld": 17.882503097970567,
+    "cruise_cd": 0.023940510851715398,
+    "best_ld_model": 18.067690610552486,
+    "propulsion_fails": 0.0,
+    "static_tw": 0.6932681647446365,
+    "cruise_power_w": 53.02716581039917,
+    "mass_built_glass_kg": 1.654024229470769,
+    "mass_built_printed_kg": 1.6902920480110586,
+    "mass_built_kg": 1.6902920480110586,
+    "mass_paper_kg": 1.5239208597391545,
+    "cost_usd": 658.7888802931732,
+    "ballast_kg": 0.0,
+    "battery_fwd_margin_m": 0.11884601404803263,
+    "battery_aft_margin_m": 0.018654156008152234,
+    "fit_problems": 0.0,
+    "structure_g": 684.4654416229009,
+    "dutch_roll_damping": 0.09290306731990361,
+    "short_period_damping": 0.5656058376517387,
+    "short_period_hz": 1.9905683201179631,
+    "spiral_rate_per_s": 0.08032990740586712,
+    "cn_beta": 0.005942130767667936,
+    "window_low_m_s": 11.31593552832736
+   },
+   "constraints": {
+    "stall speed at forward CG, m/s (AC-1)": {
+     "value": 8.704565791021047,
+     "limit": 8.8,
+     "sense": "<=",
+     "g": -0.19086841795790832
+    },
+    "tip stall margin (centre stalls first)": {
+     "value": 0.12854248091134368,
+     "limit": 0.1,
+     "sense": ">=",
+     "g": -0.5708496182268735
+    },
+    "stall starts inboard of elevon (rel. span)": {
+     "value": -0.06494587676060487,
+     "limit": 0.0,
+     "sense": "<=",
+     "g": -1.2989175352120974
+    },
+    "elevon used at stall, deg": {
+     "value": 13.022204884445582,
+     "limit": 15.0,
+     "sense": "<=",
+     "g": -0.6592650385181393
+    },
+    "cruise elevon at SM 5 %, |deg| (AC-8)": {
+     "value": 1.5913894123895083,
+     "limit": 3.0,
+     "sense": "<=",
+     "g": -1.4086105876104917
+    },
+    "cruise elevon at SM 10 %, |deg| (AC-8)": {
+     "value": 1.8497592339875375,
+     "limit": 3.0,
+     "sense": "<=",
+     "g": -1.1502407660124625
+    },
+    "pod pitch at cruise vs camera wedge, |deg| (CAM-4)": {
+     "value": 0.043626317177056784,
+     "limit": 2.0,
+     "sense": "<=",
+     "g": -1.9563736828229432
+    },
+    "Dutch roll damping": {
+     "value": 0.09290306731990361,
+     "limit": 0.09,
+     "sense": ">=",
+     "g": -0.14515336599518064
+    },
+    "short-period damping": {
+     "value": 0.5656058376517387,
+     "limit": 0.3,
+     "sense": ">=",
+     "g": -2.6560583765173864
+    },
+    "short-period damping (upper)": {
+     "value": 0.5656058376517387,
+     "limit": 2.0,
+     "sense": "<=",
+     "g": -14.343941623482612
+    },
+    "spiral divergence, 1/doubling time, 1/s": {
+     "value": 0.08032990740586712,
+     "limit": 0.08333333333333333,
+     "sense": "<=",
+     "g": -0.15017129637331025
+    },
+    "Cn_beta (weathercock), /rad": {
+     "value": 0.005942130767667936,
+     "limit": 0.0,
+     "sense": ">=",
+     "g": -1.1884261535335872
+    },
+    "wing loading, kg/m^2 (AC-2)": {
+     "value": 4.229268318029939,
+     "limit": 6.0,
+     "sense": "<=",
+     "g": -1.7707316819700614
+    },
+    "airspeed window, m/s (AC-9)": {
+     "value": 4.096064471672639,
+     "limit": 3.0,
+     "sense": ">=",
+     "g": -1.0960644716726389
+    },
+    "propulsion checks failed (AC-5, AC-6, MIS-4)": {
+     "value": 0.0,
+     "limit": 0.0,
+     "sense": "<=",
+     "g": -0.5
+    },
+    "payload floor / needed (AC-12)": {
+     "value": 1.014062186640547,
+     "limit": 1.0,
+     "sense": ">=",
+     "g": -0.14062186640547036
+    },
+    "payload bay height margin, m (AC-12)": {
+     "value": 0.04401437005742721,
+     "limit": 0.0,
+     "sense": ">=",
+     "g": -8.802874011485443
+    },
+    "parts too tall for the pod": {
+     "value": 0.0,
+     "limit": 0.0,
+     "sense": "<=",
+     "g": -0.5
+    },
+    "spar depth at tip, m": {
+     "value": 0.01272933645832398,
+     "limit": 0.012,
+     "sense": ">=",
+     "g": -0.36466822916199
+    },
+    "fin ground clearance, m (AC-13)": {
+     "value": 0.03565815172283431,
+     "limit": 0.025,
+     "sense": ">=",
+     "g": -2.131630344566862
+    },
+    "bank angle before a tip touches, deg (AC-13)": {
+     "value": 1.9408219566363543,
+     "limit": 1.5,
+     "sense": ">=",
+     "g": -0.44082195663635426
+    },
+    "tip chord, m (AC-13)": {
+     "value": 0.13012905475010905,
+     "limit": 0.12,
+     "sense": ">=",
+     "g": -1.0129054750109057
+    },
+    "battery fwd room at SM 10 %, m (no ballast)": {
+     "value": 0.11884601404803263,
+     "limit": 0.0,
+     "sense": ">=",
+     "g": -11.884601404803263
+    },
+    "battery aft room at SM 5 %, m": {
+     "value": 0.018654156008152234,
+     "limit": 0.0,
+     "sense": ">=",
+     "g": -1.8654156008152234
+    },
+    "as-built mass, kg (margin to design mass)": {
+     "value": 1.6902920480110586,
+     "limit": 1.7,
+     "sense": "<=",
+     "g": -0.1941590397788273
+    }
+   }
+  }
+ ],
+ "correction": {
+  "np_pct_mac": -0.10953748980313804,
+  "stall_speed_m_s": 0.027038073206426816,
+  "tip_stall_margin": -0.01143204568189693,
+  "stall_first_strip_rel": -0.005195041976550574,
+  "stall_elevon_deg": 1.0543242285037122,
+  "cruise_elevon_sm5_deg": 0.9058236929152734,
+  "cruise_elevon_sm10_deg": 0.928154394211818,
+  "pod_pitch_cruise_deg": -0.13367610621645376,
+  "cruise_ld": 0.042015270898723145,
+  "dutch_roll_damping": -0.004814194580249745,
+  "short_period_damping": -0.00044293958944741085,
+  "spiral_rate_per_s": -0.01223178079107766,
+  "cn_beta": -0.0006095018816598364
+ }
+}

@@ -235,6 +235,13 @@ CAMERA_KITS: dict[str, dict] = {
         computer=Part("Raspberry Pi 5 4 GB + Active Cooler", 0.065, 65, (0.085, 0.056, 0.025), 5.0, "camera"),
         extra=(Part("5 V 5 A buck BEC (Pi 5 wants 5 A for full USB power)", 0.010, 10, (0.030, 0.020, 0.010),
                     0.0, "camera"),)),
+    #: M1.10 sizing envelope: a bay the size of the AMD KV260 board, with the Pi 5 kit's mass and power
+    #: (option A of the M1.10 sizing decision). The AMD kit itself flies only once weighed against this allowance.
+    "pi5_bay": dict(
+        computer=Part("Payload bay: KV260-size board (119 x 140 x 36 mm), Pi 5 mass and power", 0.065, 65,
+                      (0.119, 0.140, 0.036), 5.0, "camera"),
+        extra=(Part("5 V 5 A buck BEC (Pi 5 wants 5 A for full USB power)", 0.010, 10, (0.030, 0.020, 0.010),
+                    0.0, "camera"),)),
     "kv260": dict(
         computer=Part("AMD Kria KV260 (K26 SOM + carrier + fan heatsink), mass/power ASSUMED", 0.300, 0,
                       (0.119, 0.140, 0.036), 10.0, "camera"),

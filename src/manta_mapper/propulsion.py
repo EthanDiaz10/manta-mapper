@@ -233,6 +233,28 @@ ESCS = (
     ESC("40 A BLHeli_S ESC", 40, 0.035, 18),
 )
 
+#: M1.10 catalogue extension for the heavier payload-driven designs (1.7-2.2 kg): a 2814-class motor,
+#: 11-12 in folding props, 3S2P/3S3P packs, a 60 A ESC. Motor and ESC figures are typical published
+#: values for these classes, to be checked against the datasheet of the part actually bought.
+#: Kept separate so earlier optimizer runs (catalogue "m15") reproduce exactly.
+MOTORS_M110 = MOTORS + (
+    Motor("SunnySky X2814 900KV", 900, 0.058, 0.70, 0.107, 32, 42, length_m=0.042, diameter_m=0.035),
+    Motor("SunnySky X2814 1100KV", 1100, 0.045, 0.90, 0.107, 38, 42, length_m=0.042, diameter_m=0.035),
+)
+PROPS_M110 = PROPS + tuple(
+    Prop(f"folding {d:g}x{p:g} (nylon blades, 40 mm yoke, spinner)", d, p, m, c)
+    for d, p, m, c in ((11, 6, 0.022, 11), (11, 7, 0.023, 11), (12, 6, 0.025, 12))
+)
+PACKS_M110 = PACKS + (Pack(CELLS[1], 3, 2), Pack(CELLS[2], 3, 3))
+ESCS_M110 = ESCS + (ESC("60 A BLHeli_32 ESC", 60, 0.050, 30),)
+
+
+def catalogue(name: str = "m15"):
+    """(motors, props, packs, escs) for a named catalogue: "m15" (M1.5-M1.6b) or "m110" (M1.10)."""
+    if name == "m110":
+        return MOTORS_M110, PROPS_M110, PACKS_M110, ESCS_M110
+    return MOTORS, PROPS, PACKS, ESCS
+
 # --------------------------------------------------------------------------
 # Li-ion cell voltage
 # --------------------------------------------------------------------------
@@ -709,7 +731,7 @@ class Selection:
 
 def pack_energy_checks(ps: PropulsionSet, cond: Conditions, req: MissionRequirements,
                        model_polar: QuadraticPolar) -> dict[str, tuple[bool, str]]:
-    """The battery-size rules: MIS-4a on the model, 50 ha at planning drag, 25 ha at pessimistic."""
+    """The battery-size rules: MIS-4a on the model, stretch area at planning drag, minimum area at pessimistic."""
     s = req.survey
     e_model = mission_energy(ps, cond, req, model_polar, s.area_stretch_ha)
     need = req.limits.energy_design_margin * e_model.energy_wh / (1 - req.limits.battery_reserve)
@@ -719,7 +741,7 @@ def pack_energy_checks(ps: PropulsionSet, cond: Conditions, req: MissionRequirem
     return {
         "MIS-4a pack size": (ps.pack.usable_energy_wh >= need,
                              f"{ps.pack.usable_energy_wh:.1f} Wh usable vs {need:.1f} Wh "
-                             f"({req.limits.energy_design_margin:g} x 50 ha on the model polar, with reserve)"),
+                             f"({req.limits.energy_design_margin:g} x {s.area_stretch_ha:g} ha on the model polar, with reserve)"),
         f"{s.area_stretch_ha:g} ha at L/D {LD_PLANNING:g}": (e_plan.reserve >= r, f"lands with {e_plan.reserve:.0%}"),
         f"{s.area_min_ha:g} ha at L/D {LD_PESSIMISTIC:g}": (e_pess.reserve >= r, f"lands with {e_pess.reserve:.0%}"),
     }
