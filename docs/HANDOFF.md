@@ -812,6 +812,7 @@ This is what each item was and whether the repo has it.
 | `uploads/` AMD Kria KR260 datasheet (12-page PDF) | the AMD kit's datasheet | **no** |
 | `uploads/` about 20 PNGs and 1 AVI | Ethan's Fusion screenshots and screen recording | partly (selected ones in `docs/img/fusion/`) |
 | `handoff/Manta_Mapper_Handoff.pdf` | this report as a PDF | the markdown is `docs/HANDOFF.md` |
+| `handoff/Professor_Review_2026-12-02.pdf`, `handoff/AMD_Kria_KR260_Datasheet.pdf` | named copies of the two uploaded PDFs above | no |
 
 **Claude Docs from the old account** may not open from the new institution
 account. If they're needed, export them from the old account first: the
