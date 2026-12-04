@@ -86,8 +86,9 @@ COMPOSITE_SECTIONS = ("composite", "comp_tools")
 #: Las Cruces combined gross receipts (sales) tax, 2026 (Avalara, checked 2026-12-02). Online sellers
 #: charge New Mexico GRT at the delivery address.
 TAX_RATE = 0.0839
-#: Contingency on everything still to buy (parts + shipping + tax): the professor's review, 2026-12-02.
-CONTINGENCY = 0.15
+#: Contingency on everything still to buy (parts + shipping + tax). The professor's review (2026-12-02) asked
+#: for 15 %; Ethan chose to drop it (2026-12-04), so it is 0 and the budget is parts + shipping + tax.
+CONTINGENCY = 0.0
 #: Shipping per order, by seller (estimates). Amazon assumes free shipping on orders over $35; in-store
 #: and fee lines ship nothing. Resin, foam sheet and batteries carry hazmat or oversize charges.
 SHIPPING_USD = {
@@ -266,15 +267,17 @@ ITEMS: list[Item] = [
     Item("epp", "Spar", "Carbon tube 12x10 x 1000 mm", "root spar, 2 x 403 mm", 1, 19.99, AZ, _amz("B0CF1NCXBR"), C1128),
     Item("epp", "Spar", "Carbon tube 10x8 x 500 mm (2-pack)", "mid spar, 2 x 214 mm (one tube left over)", 1, 20.98, AZ,
          _amz("B0FD9ZDGCY"), C1128),
-    Item("epp", "Spar", "Carbon tube 8x6 x 500 mm (2-pack)", "tip spar, 2 x ~390 mm at 1.92 m", 1, 25.45, AZ,
+    Item("epp", "Spar", "Carbon tube 8x6 x 500 mm (2-pack)", "tip spar, 2 x ~391 mm at 1.87 m", 1, 25.45, AZ,
          _amz("B0CGXLXH6F"), C1128),
     Item("epp", "Spar", "Carbon tube 14x12 x 400 mm (2-pack)", "pod sleeves 2 x 120 mm (one tube left over)", 1, 22.99,
          AZ, _amz("B0DSK31N4Y"), C1128),
     Item("epp", "Spar", "Carbon strip 10 x 1 x 1000 mm, pultruded", "carry-through caps, 2 x 309 mm", 1, 20.94, AZ,
          _amz("B09Q8FF7RR"), C1128),
-    Item("epp", "Wing", "EPP foam 1.9 lb (1.5 ok), 1.5 x 24 x 48 in", "both panels + fins + skid rails", 1, 40.00,
+    Item("epp", "Wing", "EPP foam 1.9 lb (1.5 ok), 1.5 x 24 x 48 in", "one panel per sheet + fins + skid rails", 2, 40.00,
          "FoamByMail", "https://www.foambymail.com/EPP15/expanded-polypropylene-foam-1-5lb.html", EST,
-         notes="price in their configurator; save the offcuts for the composite build's fins and skids"),
+         notes="price in their configurator. Two sheets since the v4 planform (PR 30): its 25.6 deg sweep makes the "
+               "two-panel nest 1220 mm long, longer than a 48 in (1219 mm) sheet. Save the offcuts for the "
+               "composite build's fins and skids"),
     Item("epp", "Wing", "Laminating film 1.5-1.7 mil, by the foot", "skin over the EPP panels and fins", 15, 1.25,
          "RaceDayQuads", "https://www.racedayquads.com/products/laminating-film-by-the-foot-choose-your-thickness",
          EST, notes="WREKD film"),
@@ -419,7 +422,8 @@ REVIEW_CHANGES: list[tuple[str, str]] = [
      "3S2P too. Hand launch stays; a bungee hi-start is an optional backup (below the totals)."),
     ("Shipping and tax are real", "Added per-seller shipping estimates and Las Cruces GRT (8.39 %) on everything "
      "still to buy, per phase."),
-    ("Contingency at 15 %", "Added on top of parts, shipping and tax."),
+    ("Contingency at 15 %", "Added on 2026-12-02, then dropped by Ethan's choice on 2026-12-04: the budget is parts "
+     "+ shipping + tax. The spares and crash spar set (section 6) still cover the likely failures."),
     ("Flight spares: servos, blades, a spare battery", "Section 6: two servos, two pairs of folding blades, a second "
      "3S1P pack and spare horns."),
     ("Reused test-airframe tubes: what if we crash?", "Section 6: a full crash spar set (12x10, 10x8, 8x6), separate "
@@ -496,6 +500,17 @@ def totals(items=ITEMS) -> dict:
 # Sizing check against the current optimum (docs/optimizer_result.json)
 # --------------------------------------------------------------------------
 
+def current_design_json() -> Path:
+    """The current design's optimizer result: v4 (PR 30, 1.87 m) once merged, else the 1.92 m optimum."""
+    docs = Path(__file__).resolve().parents[2] / "docs"
+    v4 = docs / "optimizer_v4_result.json"
+    return v4 if v4.exists() else docs / "optimizer_result.json"
+
+
+def epp_sheets(items=ITEMS) -> int:
+    return int(sum(i.qty for i in items if i.section == "epp" and i.item.startswith("EPP foam")))
+
+
 def sizing_check(result_json: str | Path | None = None) -> dict:
     """Do the bought lengths and sheets still cover the current geometry?
 
@@ -503,7 +518,7 @@ def sizing_check(result_json: str | Path | None = None) -> dict:
     (M2.2 layout: 8x6 from 417 mm to the tip), whether two panels nest on one 24 x 48 in EPP sheet,
     and how much 2 oz glass the panel skins need against the 3 yd pack.
     """
-    p = Path(result_json) if result_json else Path(__file__).resolve().parents[2] / "docs" / "optimizer_result.json"
+    p = Path(result_json) if result_json else current_design_json()
     best = json.loads(p.read_text())["best"]
     x = best["x"]
     span, cr, taper, sweep = x["span_m"], x["root_chord_m"], x["taper"], x["sweep_le_deg"]
@@ -520,6 +535,10 @@ def sizing_check(result_json: str | Path | None = None) -> dict:
     nest_len = semi + le_offset  # two panels nested nose-to-tail make a parallelogram this long
     nest_w = cr + ct
     sheet_l, sheet_w = 48 * 0.0254, 24 * 0.0254
+    one_len, one_w = semi, le_offset + ct  # a single panel, span along the sheet
+    sheets = epp_sheets()
+    nest_fits = nest_len <= sheet_l - 0.03 and nest_w <= sheet_w - 0.10
+    one_fits = one_len <= sheet_l - 0.03 and one_w <= sheet_w - 0.03
     panel_area = semi * (cr + ct) / 2
     wetted_both = 2 * 2 * panel_area * 1.03
     glass_pack = 3 * 0.9144 * 40 * 0.0254
@@ -532,7 +551,10 @@ def sizing_check(result_json: str | Path | None = None) -> dict:
         "root_tubes_ok": 2 * 0.403 <= 1.0,
         "epp_nest_m": (nest_len, nest_w),
         "epp_sheet_m": (sheet_l, sheet_w),
-        "epp_ok": nest_len <= sheet_l - 0.03 and nest_w <= sheet_w - 0.10,
+        "epp_one_panel_m": (one_len, one_w),
+        "epp_sheets": sheets,
+        "epp_nest_fits": nest_fits,
+        "epp_ok": nest_fits or (sheets >= 2 and one_fits),
         "glass_needed_m2": wetted_both,
         "glass_pack_m2": glass_pack,
         "glass_ok": wetted_both * 1.6 <= glass_pack,  # +-45 bias cut wastes up to ~60 %
@@ -572,8 +594,8 @@ def render_md(items=ITEMS) -> str:
     s, sn = t["sections"], t["sections_without_owned"]
     L = []
     L.append("# Bill of materials: test airframe, then composite airframe\n")
-    L.append("Every project cost for building and flying the Manta Mapper at the current 1.92 m baseline "
-             "(PR 19): electronics, both airframes, all tooling and consumables, radio, charger and FAA fees. "
+    L.append("Every project cost for building and flying the Manta Mapper at the current 1.87 m v4 design "
+             "(PR 30): electronics, both airframes, all tooling and consumables, radio, charger and FAA fees. "
              "Items Ethan already owns or borrows are listed too and marked, so the first total is the true "
              "project cost and the second is what is left to buy. The build plan is a cheaper test airframe "
              "first (printed LW-ASA pod + EPP panels under film), then the composite airframe (vacuum-bagged "
@@ -597,15 +619,18 @@ def render_md(items=ITEMS) -> str:
     L.append(f"Owned or borrowed items are worth about {_money(t['owned_value'])}. "
              f"Of the full test-then-composite total, {_money(t['checked_value'])} is checked prices and "
              f"{_money(t['estimate_value'])} is estimates.\n")
-    L.append("## Budget to plan on: shipping, tax and 15 % contingency\n")
+    L.append("## Budget to plan on: parts, shipping and tax\n")
     L.append("Parts still to buy, plus shipping (one order per seller per phase: Amazon free over $35, hobby "
              "and electronics shops ~$9, hazmat resin and oversize foam more), New Mexico gross receipts tax at "
-             f"the Las Cruces rate ({TAX_RATE*100:.2f} %), and a {CONTINGENCY*100:.0f} % contingency on all of it.\n")
+             f"the Las Cruces rate ({TAX_RATE*100:.2f} %)"
+             + (f", and a {CONTINGENCY*100:.0f} % contingency on all of it" if CONTINGENCY else
+                ". No contingency (Ethan, 2026-12-04)") + ".\n")
     bt, bc = t["budget_test"], t["budget_composite"]
     L.append("| | Test build + flight tests | Composite add-on | Whole project |")
     L.append("|---|---:|---:|---:|")
     for key, name in (("parts_to_buy", "Parts to buy"), ("shipping", "Shipping (estimate)"),
-                      ("tax", f"Tax ({TAX_RATE*100:.2f} %)"), ("contingency", f"Contingency ({CONTINGENCY*100:.0f} %)")):
+                      ("tax", f"Tax ({TAX_RATE*100:.2f} %)"),
+                      *((("contingency", f"Contingency ({CONTINGENCY*100:.0f} %)"),) if CONTINGENCY else ())):
         L.append(f"| {name} | {_money(bt[key])} | {_money(bc[key])} | {_money(bt[key] + bc[key])} |")
     L.append(f"| **Budget** | **{_money(bt['budget'])}** | **{_money(bc['budget'])}** | "
              f"**{_money(t['budget_whole_project'])}** |")
@@ -621,8 +646,8 @@ def render_md(items=ITEMS) -> str:
     for f, c in REVIEW_CHANGES:
         L.append(f"| {f} | {c} |")
     L.append("")
-    L.append("## Sized for the 1.92 m baseline\n")
-    L.append("The quantities were checked against the merged optimum (`docs/optimizer_result.json`):\n")
+    L.append(f"## Sized for the current design ({sc['span_m']:.2f} m span)\n")
+    L.append(f"The quantities were checked against the merged design (`docs/{current_design_json().name}`):\n")
     nl, nw = sc["epp_nest_m"]
     sl, sw = sc["epp_sheet_m"]
     ok = lambda b: "✓" if b else "**NO**"  # noqa: E731
@@ -631,12 +656,19 @@ def render_md(items=ITEMS) -> str:
     L.append(f"| Tip tube (8x6) cut length per panel | {sc['tip_tube_cut_m']*1000:.0f} mm | 500 mm tube each | "
              f"{ok(sc['tip_tube_ok'])} |")
     L.append(f"| Root tube (12x10), both panels | 2 x 403 mm | 1000 mm | {ok(sc['root_tubes_ok'])} |")
-    L.append(f"| Two EPP panels nested on one sheet | {nl*1000:.0f} x {nw*1000:.0f} mm | {sl*1000:.0f} x "
-             f"{sw*1000:.0f} mm (strip left for fins and skids) | {ok(sc['epp_ok'])} |")
+    ol, ow = sc["epp_one_panel_m"]
+    if sc["epp_nest_fits"]:
+        L.append(f"| Two EPP panels nested on one sheet | {nl*1000:.0f} x {nw*1000:.0f} mm | {sl*1000:.0f} x "
+                 f"{sw*1000:.0f} mm (strip left for fins and skids) | {ok(sc['epp_ok'])} |")
+    else:
+        L.append(f"| EPP: two panels nested ({nl*1000:.0f} x {nw*1000:.0f} mm) overrun one sheet, so one panel per "
+                 f"sheet | {ol*1000:.0f} x {ow*1000:.0f} mm each | {sc['epp_sheets']} sheets of {sl*1000:.0f} x "
+                 f"{sw*1000:.0f} mm (offcuts for fins and skids) | {ok(sc['epp_ok'])} |")
     L.append(f"| 2 oz glass for both panel skins (+-45, up to 60 % bias waste) | {sc['glass_needed_m2']:.2f} m² "
              f"x 1.6 | {sc['glass_pack_m2']:.2f} m² | {ok(sc['glass_ok'])} |")
     L.append("")
-    L.append("The VSPAERO check of the 1.92 m design (2026-12-01) confirms the planform's lift, drag and yaw "
+    L.append("The planform is the v4 design (PR 30, `docs/design_v4.md`), sized at 2.0 kg. Earlier note on the "
+             "1.92 m design: the VSPAERO check (2026-12-01) confirms the planform's lift, drag and yaw "
              "stiffness. Dutch roll damping came out marginal (0.079 against a 0.09 margin); a fix, if needed, "
              "would be at the fins (length, droop, maybe a slightly bigger EPP fin), which the EPP offcuts "
              "already cover. Span, chords, sweep and the pod are not expected to change.\n")
@@ -666,7 +698,7 @@ def render_md(items=ITEMS) -> str:
              "extensions, 200 mm camera cable and 100 mm motor-lead extension (M2.5 route lengths), XT60 pack-to-FC "
              "pigtail, 5 V 5 A UBEC for the Pi (the FC's 5 V rail is left for the FC), ELRS receiver matching the "
              "ELRS Pocket radio, airspeed sensor kit includes its pitot and tubing, 8 + 8 magnets per airframe, 3 mm "
-             "carbon rod for the pins and fin pegs, one EPP sheet for both panels plus fins and skids, glass and "
+             "carbon rod for the pins and fin pegs, EPP sheets (see the sizing table), glass and "
              "Kevlar yardage. Spar tubes telescope on nominal sizes (12 OD into 12 ID etc.): dry-fit them on "
              "arrival; sand the inner tube for the bonded overlaps, and keep the 12x10 spar to 14x12 sleeve a "
              "sliding fit.\n")
@@ -675,7 +707,7 @@ def render_md(items=ITEMS) -> str:
     L.append("- **Electronics, radio, charger** (section 1) are bought once and move to the composite airframe.")
     L.append("- **Spar:** the test airframe uses one full set. The composite build needs new 12x10 and 8x6 tubes "
              "and a new cap strip; the 10x8 and 14x12 2-packs each leave a spare tube that covers the second set.")
-    L.append("- **EPP offcuts** from the test sheet make the composite build's breakaway fins and skid rails.")
+    L.append("- **EPP offcuts** from the test sheets make the composite build's breakaway fins and skid rails.")
     L.append("- **LW-ASA:** ~190 g is left after the test build for the composite build's printed internals "
              "(camera mount, nacelle, ribs).")
     L.append("- **Hot-wire rig** cuts the EPP panels first, then the XPS cores.\n")

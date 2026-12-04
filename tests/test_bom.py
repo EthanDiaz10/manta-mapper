@@ -24,7 +24,8 @@ def test_bought_sizes_cover_the_current_baseline():
     assert c["tip_tube_ok"] and c["root_tubes_ok"] and c["epp_ok"] and c["glass_ok"]
 
 
-def test_budget_adds_shipping_tax_and_contingency():
+def test_budget_adds_shipping_and_tax_without_contingency():
+    assert bom.CONTINGENCY == 0  # Ethan dropped the contingency, 2026-12-04
     t = bom.totals()
     for b in (t["budget_test"], t["budget_composite"]):
         base = b["parts_to_buy"] + b["shipping"] + b["tax"]
