@@ -12,6 +12,8 @@ orthomosaic, elevation model and 3D model.
 
 ![Manta Mapper in Fusion 360](docs/img/fusion/m23_hero.png)
 
+New here? [docs/HANDOFF.md](docs/HANDOFF.md) has the full project state, every decision and the working rules.
+
 The project is told in three stages. See [docs/requirements.md](docs/requirements.md)
 for the numbered requirements and validation targets and
 [docs/plan.md](docs/plan.md) for every milestone.
