@@ -86,8 +86,9 @@ COMPOSITE_SECTIONS = ("composite", "comp_tools")
 #: Las Cruces combined gross receipts (sales) tax, 2026 (Avalara, checked 2026-12-02). Online sellers
 #: charge New Mexico GRT at the delivery address.
 TAX_RATE = 0.0839
-#: Contingency on everything still to buy (parts + shipping + tax): the professor's review, 2026-12-02.
-CONTINGENCY = 0.15
+#: Contingency on everything still to buy (parts + shipping + tax). The professor's review (2026-12-02) asked
+#: for 15 %; Ethan chose to drop it (2026-12-04), so it is 0 and the budget is parts + shipping + tax.
+CONTINGENCY = 0.0
 #: Shipping per order, by seller (estimates). Amazon assumes free shipping on orders over $35; in-store
 #: and fee lines ship nothing. Resin, foam sheet and batteries carry hazmat or oversize charges.
 SHIPPING_USD = {
@@ -421,7 +422,8 @@ REVIEW_CHANGES: list[tuple[str, str]] = [
      "3S2P too. Hand launch stays; a bungee hi-start is an optional backup (below the totals)."),
     ("Shipping and tax are real", "Added per-seller shipping estimates and Las Cruces GRT (8.39 %) on everything "
      "still to buy, per phase."),
-    ("Contingency at 15 %", "Added on top of parts, shipping and tax."),
+    ("Contingency at 15 %", "Added on 2026-12-02, then dropped by Ethan's choice on 2026-12-04: the budget is parts "
+     "+ shipping + tax. The spares and crash spar set (section 6) still cover the likely failures."),
     ("Flight spares: servos, blades, a spare battery", "Section 6: two servos, two pairs of folding blades, a second "
      "3S1P pack and spare horns."),
     ("Reused test-airframe tubes: what if we crash?", "Section 6: a full crash spar set (12x10, 10x8, 8x6), separate "
@@ -617,15 +619,18 @@ def render_md(items=ITEMS) -> str:
     L.append(f"Owned or borrowed items are worth about {_money(t['owned_value'])}. "
              f"Of the full test-then-composite total, {_money(t['checked_value'])} is checked prices and "
              f"{_money(t['estimate_value'])} is estimates.\n")
-    L.append("## Budget to plan on: shipping, tax and 15 % contingency\n")
+    L.append("## Budget to plan on: parts, shipping and tax\n")
     L.append("Parts still to buy, plus shipping (one order per seller per phase: Amazon free over $35, hobby "
              "and electronics shops ~$9, hazmat resin and oversize foam more), New Mexico gross receipts tax at "
-             f"the Las Cruces rate ({TAX_RATE*100:.2f} %), and a {CONTINGENCY*100:.0f} % contingency on all of it.\n")
+             f"the Las Cruces rate ({TAX_RATE*100:.2f} %)"
+             + (f", and a {CONTINGENCY*100:.0f} % contingency on all of it" if CONTINGENCY else
+                ". No contingency (Ethan, 2026-12-04)") + ".\n")
     bt, bc = t["budget_test"], t["budget_composite"]
     L.append("| | Test build + flight tests | Composite add-on | Whole project |")
     L.append("|---|---:|---:|---:|")
     for key, name in (("parts_to_buy", "Parts to buy"), ("shipping", "Shipping (estimate)"),
-                      ("tax", f"Tax ({TAX_RATE*100:.2f} %)"), ("contingency", f"Contingency ({CONTINGENCY*100:.0f} %)")):
+                      ("tax", f"Tax ({TAX_RATE*100:.2f} %)"),
+                      *((("contingency", f"Contingency ({CONTINGENCY*100:.0f} %)"),) if CONTINGENCY else ())):
         L.append(f"| {name} | {_money(bt[key])} | {_money(bc[key])} | {_money(bt[key] + bc[key])} |")
     L.append(f"| **Budget** | **{_money(bt['budget'])}** | **{_money(bc['budget'])}** | "
              f"**{_money(t['budget_whole_project'])}** |")

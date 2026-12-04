@@ -26,7 +26,7 @@ points to what we decided, why, and where the work is.
 | 14 | Hinges for the elevons? | Blenderm hinge tape | Cheap, light, repairable | PR 28 |
 | 15 | Shipping and tax are real | Per-seller shipping and Las Cruces GRT 8.39 % | | PR 28 |
 | 16 | Crash replacement for the reused spar tubes | A full spare spar set | | PR 28 |
-| 17 | Flight spares (servos, blades, a battery), 15 % contingency | Two servos, blade pairs, a second pack, and 15 % contingency | | PR 28 |
+| 17 | Flight spares (servos, blades, a battery), 15 % contingency | Two servos, blade pairs, a second 3S2P pack and a crash spar set. **No contingency** (added in PR 28, dropped by Ethan on 2026-12-04): the budget is parts + shipping + tax, $2,480 for the whole project | The spares cover the likely failures | PR 28, PR 32 |
 | 18 | No markers or GPS in the BOM for map accuracy | 10 checkerboard targets, stakes, tape, phone GNSS. RTK is optional (borrow from NMSU) | VAL-9 needs surveyed points | PR 28 |
 | 19 | "I want telemetry" | SiK 915 MHz MAVLink pair. **The air unit is sized into the v4 pod** (mass, power, place) | Full telemetry, not just ELRS link stats | PR 28, PR 29 |
 | 20 | Compare with quadcopters; why and for what use | At 3 cm, a quad covers about a quarter of the area per battery, and heat and altitude hurt it more | Who we beat, and where | PR 27 |
