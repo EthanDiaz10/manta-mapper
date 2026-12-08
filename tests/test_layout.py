@@ -34,3 +34,11 @@ def test_overlap_is_caught(req):
 def test_propulsion_set_is_v5_pick():
     p = L.propulsion_set(dict(L.DEFAULT_PROPULSION))
     assert (p.pack.series, p.pack.parallel, p.pack.cell.name) == (4, 1, "Molicel P45B")
+
+
+def test_v5b_fits_with_forward_band(req):
+    spec = L.load_spec("config/layout_v5b.toml")
+    assert spec.np_shift_mm == -12.0
+    r = L.run(spec, req)
+    assert not [c.name for c in r.checks if not c.ok]
+    assert r.cg["band"][0] == pytest.approx(L.run(L.load_spec(SPEC), req).cg["band"][0] - 12.0)

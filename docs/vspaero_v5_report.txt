@@ -1,0 +1,85 @@
+Manta Mapper M1.7: VSPAERO check of the optimizer finalists  (v5 baseline + 2 variants, 2026-12-08, laptop, VLM only)
+==============================================================
+
+F1: span 1.800 m, area 0.4487 m^2, MAC 272 mm, CG 238 mm (SM 7.5 %), cruise 14.0 m/s, alpha 5.83 deg
+
+                                 AeroSandbox       VSPAERO vlm
+  CL_alpha, /rad                       4.801             4.499
+  CL at alpha 0                      -0.1152           -0.0867
+  neutral point, % MAC                 33.94             29.45
+  neutral point, mm                    258.3             246.1
+  CDi at cruise CL                   0.00699           0.00976
+  CD total at cruise                 0.02352           0.02628
+  CY_beta                            -0.0030           -0.0121
+  Cl_beta                            -0.0223           -0.0408
+  Cn_beta                             0.0054            0.0070
+  CY_p                                0.1626            0.0487
+  Cl_p                               -0.5796           -0.5676
+  Cn_p                               -0.0469           -0.0429
+  CY_r                               -0.0122            0.0001
+  Cl_r                                0.0746            0.0399
+  Cn_r                               -0.0004           -0.0121
+  Cm_q                               -1.9040           -1.0108
+
+  PIPE-4 (VSPAERO vs AeroSandbox):
+    VSPAERO vlm    CL_alpha  -6.3 % ok   NP -4.49 % MAC FAIL   CD +11.7 % ok
+
+  Dutch roll damping (same inertia, profile yaw damping and trim; VSPAERO rows swap in its derivatives):
+    AeroSandbox (pipeline)   zeta  0.073   0.31 Hz   BELOW 0.09   spiral   -14.2 s   roll tau 0.059 s
+    VSPAERO vlm              zeta  0.081   0.37 Hz   BELOW 0.09   spiral   +22.3 s   roll tau 0.060 s
+    VSPAERO vlm, AeroSandbox r-terms zeta  0.049   0.37 Hz   BELOW 0.09   spiral   -16.6 s   roll tau 0.060 s
+    [vlm] CY_beta raw -0.0121 -> beta sign +1; Cl_beta raw +0.0413 -> moment sign -1; Cl_p raw +0.5615 -> rate sign +1
+    [vlm] rates read as body axes (mismatch vs AeroSandbox on Cl_r, Cn_p, Cn_r: body 1.13, stability 2.15)
+    [vlm] sideslip derivatives from explicit +-4 deg sideslip runs
+
+F2: span 1.800 m, area 0.4487 m^2, MAC 272 mm, CG 238 mm (SM 7.5 %), cruise 14.0 m/s, alpha 5.81 deg
+
+                                 AeroSandbox       VSPAERO vlm
+  CL_alpha, /rad                       4.817             4.512
+  CL at alpha 0                      -0.1155           -0.0868
+  neutral point, % MAC                 34.23             29.69
+  neutral point, mm                    259.1             246.8
+  CDi at cruise CL                   0.00695           0.00971
+  CD total at cruise                 0.02351           0.02627
+  CY_beta                            -0.0036           -0.0130
+  Cl_beta                            -0.0239           -0.0420
+  Cn_beta                             0.0054            0.0071
+  CY_p                                0.1619            0.0459
+  Cl_p                               -0.5868           -0.5709
+  Cn_p                               -0.0477           -0.0412
+  CY_r                               -0.0119            0.0006
+  Cl_r                                0.0757            0.0383
+  Cn_r                               -0.0004           -0.0118
+  Cm_q                               -1.9189           -0.9636
+
+  PIPE-4 (VSPAERO vs AeroSandbox):
+    VSPAERO vlm    CL_alpha  -6.3 % ok   NP -4.53 % MAC FAIL   CD +11.7 % ok
+
+  Dutch roll damping (same inertia, profile yaw damping and trim; VSPAERO rows swap in its derivatives):
+    AeroSandbox (pipeline)   zeta  0.072   0.31 Hz   BELOW 0.09   spiral   -14.7 s   roll tau 0.059 s
+    VSPAERO vlm              zeta  0.078   0.37 Hz   BELOW 0.09   spiral   +21.5 s   roll tau 0.060 s
+    VSPAERO vlm, AeroSandbox r-terms zeta  0.048   0.37 Hz   BELOW 0.09   spiral   -16.5 s   roll tau 0.060 s
+
+F3: span 1.800 m, area 0.4487 m^2, MAC 272 mm, CG 240 mm (SM 7.5 %), cruise 14.0 m/s, alpha 5.78 deg
+
+                                 AeroSandbox       VSPAERO vlm
+  CL_alpha, /rad                       4.851             4.539
+  neutral point, % MAC                 34.77             30.16
+  neutral point, mm                    260.6             248.1
+  CD total at cruise                 0.02351           0.02626
+  Cl_beta                            -0.0187           -0.0364
+  Cn_beta                             0.0060            0.0075
+  Cl_r                                0.0763            0.0784
+  Cn_r                               -0.0004           -0.0067
+  Cm_q                               -1.9461           -1.6838
+
+  PIPE-4 (VSPAERO vs AeroSandbox):
+    VSPAERO vlm    CL_alpha  -6.4 % ok   NP -4.60 % MAC FAIL   CD +11.7 % ok
+
+  Dutch roll damping:
+    AeroSandbox (pipeline)   zeta  0.079   0.31 Hz   BELOW 0.09   spiral   -12.4 s   roll tau 0.058 s
+    VSPAERO vlm              zeta  0.082   0.37 Hz   BELOW 0.09   spiral   -25.2 s   roll tau 0.064 s
+    VSPAERO vlm, AeroSandbox r-terms zeta  0.052   0.37 Hz   BELOW 0.09   spiral   -13.4 s   roll tau 0.064 s
+
+Spiral sign (stability.Mode.time_constant_s): positive = halves (stable), negative = doubles (divergent).
+Full JSON and plots: vsp_v5_results.zip on the laptop (not committed; F3 rows above abridged from it).
