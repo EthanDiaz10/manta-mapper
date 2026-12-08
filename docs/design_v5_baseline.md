@@ -9,7 +9,8 @@ for the professor is the Claude Doc "Manta Mapper: Why the Concept Design Proces
 ## Frozen requirements (Ethan, 2026-12-07)
 
 - The Raspberry Pi 5 is the flight computer. The AMD Kria kit is **bench-only** and has no bay in the aircraft.
-- 100 ha per flight at 3 cm/px, with a 15 % energy margin on top of a 30 % reserve (config/mission_v4.toml).
+- 100 ha per flight at 3 cm/px, with a 15 % energy margin on top of a **20 % landing reserve** (config/mission_v5.toml;
+  Ethan lowered the reserve from 30 % on 2026-12-08).
 - Hand launch: stall <= 8.8 m/s at the design mass and forward CG, held 0.2 m/s inside the limit (robust margins).
 - As-built mass <= 85 % of the design mass, in both the printed/EPP test build and the glass build.
 - The professor's other asks stay (telemetry radio, Remote ID, spares and so on).
@@ -29,8 +30,8 @@ for the professor is the Claude Doc "Manta Mapper: Why the Concept Design Proces
 | Dutch roll damping | 0.092 | **0.087** (requirement 0.08, robust target 0.09) |
 | Spiral doubling time | 12.2 s | **12.0 s** (limit 12 s) |
 | Propulsion | X2814 1100KV, 11x6, 3S2P Samsung 50S | **X2814 900KV, folding 10x7, 4S1P Molicel P45B** |
-| 100 ha survey lands with (L/D 12, need 30 %) | 54 % | **34 % at 1.8 kg / 42 % at 1.48 kg built** |
-| Flight time to 30 % reserve, built, 14 m/s | | **~47 min** (L/D 12; ~41 min at L/D 10, ~61 min on the model polar) |
+| 100 ha survey lands with (L/D 12) | 54 % (need 30 %) | **34 % at 1.8 kg / 42 % built** (need 20 %); 24 % / 33 % at L/D 10 |
+| Flight time to 20 % reserve, built, 14 m/s | | **~53 min** (L/D 12; ~46 min at L/D 10, ~69 min on the model polar) |
 | Payload | KV260-size bay + Pi 5 | **Pi 5 only** |
 | Pod | 387 x 222 mm, 1.69 x MH 78 | 387 x 222 mm, **1.60 x MH 78** |
 
@@ -57,8 +58,10 @@ Wing: root chord 0.290 m, taper 0.46 (tip chord 0.137 m), LE sweep 25 deg, washo
   coarse model (0.06-0.08), so this is the first thing to verify on the laptop.
 - **The block masses and sizes are catalogue values.** They need weighing: the Pi 5 with its cooler, the wrapped
   4S1P pack and the db120.
-- **The battery margin is thinner than v4's.** A 100 ha survey (about 37 min) lands with 34 % at the design
-  mass and 42 % at the built mass. It still passes every pack rule. A 4S1P Samsung 50S would add about 10 % energy,
+- **The battery margin is thinner than v4's, so the reserve was reset.** A 100 ha survey (about 37 min) lands with
+  34 % at the design mass and 42 % at the built mass, against the new 20 % reserve. Even at pessimistic drag
+  (L/D 10) it lands with 24 %. A lighter 3S1P pack now meets the energy rule on paper, but it fails the hot-day
+  thrust and cell-current checks, so the 4S1P stays. A 4S1P Samsung 50S would add about 10 % energy,
   but its cells exceed their current rating (26.9 A vs 25 A) in the full-throttle climb.
 - **The printed/EPP build is the heavier one** (1.479 kg) and sets the 85 % check.
 

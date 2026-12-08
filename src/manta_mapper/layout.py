@@ -510,7 +510,7 @@ def main(argv: list[str] | None = None) -> None:  # pragma: no cover - CLI
 
     p = argparse.ArgumentParser(prog="manta_mapper.layout", description="M3.1 layout-first pod check.")
     p.add_argument("layout", help="layout TOML")
-    p.add_argument("--mission", default=str(ROOT / "config" / "mission_v4.toml"))
+    p.add_argument("--mission", default=str(ROOT / "config" / "mission_v5.toml"))
     p.add_argument("--report")
     p.add_argument("--plot")
     p.add_argument("--min-thickness", action="store_true", help="also find the thinnest pod that holds the layout")

@@ -11,7 +11,7 @@ SPEC = "config/layout_v5.toml"
 
 @pytest.fixture(scope="module")
 def req():
-    return MissionRequirements.from_toml("config/mission_v4.toml")
+    return MissionRequirements.from_toml("config/mission_v5.toml")
 
 
 def test_v5_layout_fits_and_balances(req):
