@@ -97,3 +97,12 @@ Lift slope (-6 %) and cruise drag (+12 %) agree. Spiral is fine: stable or slowe
 about the 0.08 requirement, short of the 0.09 robust target, as with M1.6b (VSPAERO 0.079). The forward NP fails PIPE-4
 (3 % limit). In M2.1 the CFD put the NP aft of the VLM, so CFD settles it, but the layout should hold a CG band that
 is safe for the VSPAERO NP: about 12 mm forward, which needs the pack about 60 mm further forward (x ~117 mm).
+
+### v5b layout: CG band held for the VSPAERO neutral point
+
+`config/layout_v5b.toml` (the v5 layout is kept beside it) moves the CG band 12 mm forward (`np_shift_mm = -12`), to
+224.5-237.9 mm. The pack is turned (90 mm along x) and sits at x = 89 +- 10 mm in the nose with the SiK and the db120
+beside it. The Pi 5 is turned and sits behind the spar at x = 196 mm. Everything fits with 5 mm clearance and the CG
+sits at the forward end of the band. Report: [layout_v5b_report.txt](layout_v5b_report.txt).
+
+![v5b layout](img/layout/layout_v5b.png)
