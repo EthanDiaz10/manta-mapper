@@ -13,7 +13,7 @@ def test_totals_add_up():
 def test_every_item_is_sectioned_and_marked():
     for i in bom.ITEMS:
         assert i.section in bom.SECTIONS
-        assert i.price in (bom.C1128, bom.C1201, bom.C1202, bom.EST)
+        assert i.price in (bom.C1128, bom.C1201, bom.C1202, bom.C1208, bom.EST)
         assert i.owned in ("", "owned", "borrowed")
     # the aramid belly ply is baseline now (2026-12-02)
     assert any("Kevlar 285" in i.item and i.section == "composite" for i in bom.ITEMS)
@@ -24,8 +24,8 @@ def test_bought_sizes_cover_the_current_baseline():
     assert c["tip_tube_ok"] and c["root_tubes_ok"] and c["epp_ok"] and c["glass_ok"]
 
 
-def test_budget_adds_shipping_and_tax_without_contingency():
-    assert bom.CONTINGENCY == 0  # Ethan dropped the contingency, 2026-12-04
+def test_budget_adds_shipping_tax_and_contingency():
+    assert bom.CONTINGENCY == 0.15  # Ethan added it back as a rule of thumb, 2026-12-07
     t = bom.totals()
     for b in (t["budget_test"], t["budget_composite"]):
         base = b["parts_to_buy"] + b["shipping"] + b["tax"]
@@ -38,7 +38,15 @@ def test_budget_adds_shipping_and_tax_without_contingency():
 def test_review_items_are_on_the_list():
     names = " ".join(i.item for i in bom.ITEMS)
     for word in ("SiK Telemetry", "Raspberry Pi 5", "Blenderm", "Ground control targets",
-                 "tape measure", "Samsung 50S", "X2814 1100", "11x6"):
+                 "tape measure", "4S1P Molicel P45B", "X2814 V3 900", "10x7"):
         assert word in names, word
+    for gone in ("Samsung 50S", "3S2P", "11x6", "X2814 1100"):  # v4 propulsion replaced by v5 (rev 6)
+        assert gone not in names, gone
     assert "Raspberry Pi 4" not in names and "Pi Zero 2 W" not in names  # Pi 5 only (Ethan, 2026-12-02)
     assert sum(1 for i in bom.ITEMS if i.section == "spares" and i.group == "Crash spar set") == 3
+
+
+def test_v5_sizing_needs_one_epp_sheet():
+    c = bom.sizing_check()
+    assert abs(c["span_m"] - 1.80) < 1e-9
+    assert c["epp_nest_fits"] and c["epp_sheets"] == 1
