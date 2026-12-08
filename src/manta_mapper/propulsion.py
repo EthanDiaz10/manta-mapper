@@ -249,8 +249,15 @@ PACKS_M110 = PACKS + (Pack(CELLS[1], 3, 2), Pack(CELLS[2], 3, 3))
 ESCS_M110 = ESCS + (ESC("60 A BLHeli_32 ESC", 60, 0.050, 30),)
 
 
+#: M3.1 (layout-first): 4S1P packs. The same energy as 3S2P in two thirds of the cells, so about 150 g lighter;
+#: the motors and props above already cover 4S (the propulsion checks screen RPM, current and power).
+PACKS_M31 = PACKS_M110 + (Pack(CELLS[2], 4, 1), Pack(CELLS[1], 4, 1))
+
+
 def catalogue(name: str = "m15"):
-    """(motors, props, packs, escs) for a named catalogue: "m15" (M1.5-M1.6b) or "m110" (M1.10)."""
+    """(motors, props, packs, escs) for a named catalogue: "m15" (M1.5-M1.6b), "m110" (M1.10) or "m31" (M3.1)."""
+    if name == "m31":
+        return MOTORS_M110, PROPS_M110, PACKS_M31, ESCS_M110
     if name == "m110":
         return MOTORS_M110, PROPS_M110, PACKS_M110, ESCS_M110
     return MOTORS, PROPS, PACKS, ESCS
