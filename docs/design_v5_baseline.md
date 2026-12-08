@@ -106,3 +106,7 @@ beside it. The Pi 5 is turned and sits behind the spar at x = 196 mm. Everything
 sits at the forward end of the band. Report: [layout_v5b_report.txt](layout_v5b_report.txt).
 
 ![v5b layout](img/layout/layout_v5b.png)
+
+**Decision (Ethan, 2026-12-08):** accept Dutch roll damping of about 0.08 (meets the 0.08 requirement, short of the 0.09
+robust target) and measure it in flight with yaw doublets (VAL-10), as for the 1.92 m design. The v5b layout carries the
+forward CG band until CFD settles the neutral point.
