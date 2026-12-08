@@ -61,7 +61,10 @@ Wing: root chord 0.290 m, taper 0.46 (tip chord 0.137 m), LE sweep 25 deg, washo
 - **The battery margin is thinner than v4's, so the reserve was reset.** A 100 ha survey (about 37 min) lands with
   34 % at the design mass and 42 % at the built mass, against the new 20 % reserve. Even at pessimistic drag
   (L/D 10) it lands with 24 %. A lighter 3S1P pack now meets the energy rule on paper, but it fails the hot-day
-  thrust and cell-current checks, so the 4S1P stays. A 4S1P Samsung 50S would add about 10 % energy,
+  thrust and cell-current checks, so the 4S1P stays.
+- **Those survey numbers plan at 101.6 m (exactly 3.0 cm).** The flight plan is 92 m (2.7 cm nominal, 3.0 cm worst
+  case). At 92 m the 100 ha survey takes ~40 min and lands with 29 % at 1.8 kg and 37 % as built (L/D 12). At
+  L/D 10 it lands with 27 % as built and 18 % at the full design mass, the one corner under the 20 % reserve. A 4S1P Samsung 50S would add about 10 % energy,
   but its cells exceed their current rating (26.9 A vs 25 A) in the full-throttle climb.
 - **The printed/EPP build is the heavier one** (1.479 kg) and sets the 85 % check.
 
