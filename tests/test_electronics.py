@@ -37,7 +37,8 @@ def test_every_electronics_check_passes(lay, recipe):
 def test_every_bought_part_is_placed_and_in_the_recipe(lay, recipe):
     names = {p["name"] for p in recipe.parts}
     placed = {p.name for p in lay.electronics.placed}
-    keys = {key for key in E.PARTS if key not in E.REMOTE_ID_KEYS.values()} | {"remote_id"}  # one Remote ID, either module
+    v4_only = set(E.PAYLOAD_KEYS_V4.values()) | set(E.KIT_KEYS["v4"].values())  # the design v4 kit (M2.10)
+    keys = {key for key in E.PARTS if key not in E.REMOTE_ID_KEYS.values() and key not in v4_only} | {"remote_id"}
     assert {p.key for p in lay.electronics.placed if p.name == "elec_remote_id"} == {E.REMOTE_ID_KEYS[lay.st.remote_id]}
     for key in sorted(keys):
         if key == "servo":

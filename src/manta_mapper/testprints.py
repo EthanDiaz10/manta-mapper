@@ -323,7 +323,7 @@ def weigh_rows(lay, part_stats: dict, cstats: dict) -> list[dict]:
 
     from .cad import cad_build_choices
 
-    ch = cad_build_choices(lay.st.build)
+    ch = cad_build_choices(lay.st)
     REPLACED_WEIGHT_LINES = replaced_weight_lines(ch)
     rows = []
     for name, s in part_stats.items():
@@ -336,7 +336,7 @@ def weigh_rows(lay, part_stats: dict, cstats: dict) -> list[dict]:
     pay = {p.name: (p.lo[0] + p.hi[0]) / 2 for p in lay.payload}
     from .cad import cad_build_choices
 
-    bu = W.build_up(lay.geom, W.default_propulsion(), cad_build_choices(lay.st.build))
+    bu = W.build_up(lay.geom, W.default_propulsion(), cad_build_choices(lay.st))
     for k, it in enumerate(bu.items):
         if it.name.startswith(REPLACED_WEIGHT_LINES):
             continue

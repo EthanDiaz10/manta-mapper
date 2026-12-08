@@ -45,7 +45,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 
 import numpy as np
@@ -216,7 +216,18 @@ class CadSettings:
     mold_pitch_mm: float = 70.0  # spacing of keys and bolts along the flange
     petg_wall_mm: float = 1.6  # slicer: 4 perimeters / top and bottom layers
     petg_infill: float = 0.15  # slicer: gyroid infill
+    # --- equipment set (M2.10) -------------------------------------------------
+    #: "m25": the M1.5-M2.7b kit (Pi Zero, X2216, 3S1P P45B, 40 A ESC), which v1-v3.1 were built with;
+    #: "v4": the design v4 kit (M1.10): KV260-size payload bay with a Pi 5, SiK radio, 5 V 5 A BEC, X2814 + folding
+    #: 11x6, 3S2P Samsung 50S in two layers, 60 A ESC (see :data:`EQUIPMENT`)
+    equipment: str = "m25"
+    #: CG band (forward = first flights, aft) in mm from the nose; None = the M1.4/M2.1 band of the 1.92 m wing
+    cg_band_mm: tuple[float, float] | None = None
 
+
+#: v4 CG band, mm from the nose: the v4 optimum's neutral point 259.4 mm, MAC 272.7 mm (coarse model) at
+#: static margin 10 % and 5 % (docs/optimizer_v4_result.json: x_np_m - 0.10 / 0.05 x mac_m)
+V4_CG_BAND_MM = (232.2, 245.8)
 
 #: CAD iterations the current code regenerates (cad/iterations/README.md): the settings that rebuild each one.
 #: v1 (1.84 m wing) needs the M1.7 geometry and is kept only as its frozen recipe.
@@ -225,11 +236,74 @@ ITERATIONS = {
     "v3": dict(build="molded", remote_id="generic", hold_tray=False),  # molded fiberglass pod (M2.7)
     "v2.1": dict(build="printed"),  # v2 + the BlueMark db120 Remote ID beside the battery (M2.7b)
     "v3.1": dict(build="molded"),  # v3 + the db120 (M2.7b)
+    # M2.10: design v4 (M1.10, 1.87 m, 2.0 kg design mass) with its own kit, in both builds. The CG band is the v4
+    # optimum's (docs/optimizer_v4_result.json): static margin 10 % (forward, first flights) to 5 % (aft).
+    "v4p": dict(build="printed", equipment="v4", hold_tray=False, cg_band_mm=V4_CG_BAND_MM,
+                tongue_len_mm=45.0, motor_pattern_mm=(19.0, 25.0)),  # printed pod + EPP panels (test build)
+    "v4g": dict(build="molded", equipment="v4", hold_tray=False, cg_band_mm=V4_CG_BAND_MM,
+                motor_pattern_mm=(19.0, 25.0)),  # molded glass pod + glass panels (composite build)
 }
+#: optimizer result each iteration's geometry comes from (repo-relative); the others use docs/optimizer_result.json
+ITERATION_DESIGNS = {"v4p": "docs/optimizer_v4_result.json", "v4g": "docs/optimizer_v4_result.json"}
 
 
 def iteration_settings(name: str) -> CadSettings:
     return CadSettings(**ITERATIONS[name])
+
+
+def iteration_design(name: str | None) -> Path | None:
+    """Optimizer result JSON an iteration's geometry comes from (None: the default docs/optimizer_result.json)."""
+    rel = ITERATION_DESIGNS.get(name or "")
+    return Path(__file__).resolve().parents[2] / rel if rel else None
+
+
+@dataclass(frozen=True)
+class Equipment:
+    """What a kit puts in the pod that the layout has to know about."""
+
+    battery_mm: tuple[float, float, float]  # pack L (x) x W (y) x H (z)
+    motor_d_mm: float  # can diameter (sets the nacelle's aft radius)
+    motor_len_mm: float  # firewall face to the prop adapter's front
+    prop_d_in: float
+
+
+#: the kits (``CadSettings.equipment``)
+EQUIPMENT = {
+    "m25": Equipment((75.0, 66.0, 23.0), 28.0, 34.0, 10.0),
+    #: 3S2P Samsung 50S as two layers of three cells (66 mm wide fits the 90 mm hatch; six abreast, 132 mm, would not)
+    "v4": Equipment((75.0, 66.0, 45.5), 35.0, 42.0, 11.0),
+}
+
+
+def equipment(st: CadSettings) -> Equipment:
+    if st.equipment not in EQUIPMENT:
+        raise ValueError(f"equipment must be one of {tuple(EQUIPMENT)}")
+    return EQUIPMENT[st.equipment]
+
+
+def cad_propulsion(st: CadSettings):
+    """The weights.py propulsion set of a kit: M1.5's for "m25", the v4 pick (PR 30) for "v4"."""
+    from . import propulsion as P
+    from . import weights as W
+
+    if st.equipment != "v4":
+        return W.default_propulsion()
+    motors, props, packs, escs = P.catalogue("m110")
+    motor = next(m for m in motors if m.name == "SunnySky X2814 1100KV")
+    prop = next(p for p in props if p.diameter_in == 11 and p.pitch_in == 6 and p.name.startswith("folding"))
+    pack = next(p for p in packs if p.cell.name == "Samsung 50S" and p.parallel == 2 and p.series == 3)
+    esc = next(e for e in escs if e.max_current_a == 60)
+    return P.PropulsionSet(motor, prop, pack, esc)
+
+
+def cg_band(st: CadSettings) -> tuple[float, float]:
+    """(forward, aft) CG limits in mm. The forward one is the CG target (first flights)."""
+    if st.cg_band_mm is not None:
+        return tuple(st.cg_band_mm)
+    from . import weights as W
+
+    x = W.BuildChoices().cg_target_x_m * 1000
+    return (x, x + 14.0)  # M1.4/M2.1 band: 261-275 mm
 
 
 # --------------------------------------------------------------------------
@@ -701,11 +775,27 @@ REMOTE_ID = {
 }
 
 
+#: design v4 kit (M1.10, ``equipment="v4"``): the Pi Zero gives way to a payload bay the size of the AMD KV260 board
+#: (119 x 140 x 36 mm) holding the Pi 5 (65 g with its Active Cooler); the 3 A BEC to a 5 V 5 A one; the 40 A ESC to
+#: a 60 A one; and the SiK telemetry air unit is added. Masses are the weights.py ones (catalogue / datasheet).
+PAYLOAD_V4_SWAP = {
+    "Pi Zero 2 W": PayloadSpec("payload bay", "Payload bay", (119, 140, 36), 65, (0.45, 0), centre=True),
+    "ESC": PayloadSpec("ESC", "ESC", (68, 28, 12), 50, (0.74, -45), corridor=("flight controller", 6.0)),
+    "BEC": PayloadSpec("BEC", "5 V 5 A buck", (30, 20, 10), 10, (0.62, 0)),
+}
+PAYLOAD_V4_ADD = (PayloadSpec("SiK radio", "SiK", (53, 28, 11), 25, (0.20, 50)),)
+
+
 def payload_specs(st: CadSettings) -> tuple[PayloadSpec, ...]:
-    """What the packer places for these settings: :data:`PAYLOAD` with the chosen Remote ID module."""
+    """What the packer places for these settings: :data:`PAYLOAD` with the chosen Remote ID module (and, for the v4
+    kit, :data:`PAYLOAD_V4_SWAP` / :data:`PAYLOAD_V4_ADD`)."""
     if st.remote_id not in REMOTE_ID:
         raise ValueError(f"remote_id must be one of {tuple(REMOTE_ID)}")
-    return tuple(REMOTE_ID[st.remote_id] if p.name == "Remote ID" else p for p in PAYLOAD)
+    equipment(st)
+    out = tuple(REMOTE_ID[st.remote_id] if p.name == "Remote ID" else p for p in PAYLOAD)
+    if st.equipment == "v4":  # the v2.1/v3.1 pinned spot beside the old pack is gone: the packer places the db120
+        out = tuple(PAYLOAD_V4_SWAP.get(p.name, replace(p, fixed=None) if p.fixed else p) for p in out) + PAYLOAD_V4_ADD
+    return out
 
 
 def _height_map(pod: PodShape, step: float):
@@ -846,7 +936,7 @@ def layout(geom: BWBGeometry, st: CadSettings | None = None, battery_x_mm: float
     # --- nacelle (pusher motor), skid --------------------------------------------
     x_fw = c0 + st.motor_overhang_mm
     x_a = x_fw - st.nacelle_len_mm
-    r_b = 28.0 / 2 + 3.0
+    r_b = equipment(st).motor_d_mm / 2 + 3.0
     tl = st.tongue_len_molded_mm if pod.molded else st.tongue_len_mm
     nacelle = dict(x_a=x_a, x_fw=x_fw, x_te=c0, r_a=st.nacelle_front_r_mm, r_b=r_b, z=0.0,
                    tongue=dict(x0=x_a - tl, x1=x_a + 12, w=st.tongue_w_mm, t=st.tongue_t_mm),
@@ -875,12 +965,12 @@ def layout(geom: BWBGeometry, st: CadSettings | None = None, battery_x_mm: float
     # --- battery + payload: pack, move the battery to hold the CG, repeat ------------
     from . import weights as W
 
-    bu = W.build_up(geom, W.default_propulsion(), cad_build_choices(st.build))
+    bu = W.build_up(geom, cad_propulsion(st), cad_build_choices(st))
     specs = payload_specs(st)
     x_target = bu.choices.cg_target_x_m * 1000
     m_bat = next(it.mass_kg for it in bu.items if it.movable) * 1000
     base_x = bu.battery_x_m * 1000 if battery_x_mm is None else battery_x_mm
-    bat_L, bat_W, bat_H = 75.0, 66.0, 23.0
+    bat_L, bat_W, bat_H = equipment(st).battery_mm
     rail_y = bat_W / 2 + 1.0 + st.rail_w_mm / 2
     hmap = _height_map(pod, 2.5)
     y_limit = pod.root_y - st.end_plate_mm - st.rib_web_mm - 2
@@ -1008,7 +1098,7 @@ def closed_layout(geom: BWBGeometry, st: CadSettings | None = None, structures_j
 def cad_build_seed(lay: Layout) -> float:
     from . import weights as W
 
-    return W.build_up(lay.geom, W.default_propulsion(), cad_build_choices(lay.st.build)).battery_x_m * 1000
+    return W.build_up(lay.geom, cad_propulsion(lay.st), cad_build_choices(lay.st)).battery_x_m * 1000
 
 
 # --------------------------------------------------------------------------
@@ -1210,8 +1300,9 @@ def folded_prop_pitch_deg(lay: Layout) -> float:
     st, sk, nc = lay.st, lay.skid, lay.nacelle
     # pivot: aft bottom corner of the skid rails
     px, pz = sk["x1"], sk["z_bottom"]
-    blade = 0.5 * 10 * 25.4 - 20  # folded blade length behind the hub
-    hub_x = nc["x_fw"] + 34 + 10
+    eq = equipment(st)
+    blade = 0.5 * eq.prop_d_in * 25.4 - 20  # folded blade length behind the hub
+    hub_x = nc["x_fw"] + eq.motor_len_mm + 10
     pts = [(nc["x_fw"], nc["z"] - nc["r_b"]), (hub_x + blade, nc["z"] - st.folded_prop_drop_mm)]
     return min(math.degrees(math.atan2(z - pz, x - px)) for x, z in pts)
 
@@ -1862,14 +1953,21 @@ def report(lay: Layout, recipe: Recipe, mesh_stats: dict | None = None) -> str:
 REPLACED_WEIGHT_LINES = ("Centre pod", "Replaceable nose cap", "Motor mount plate", "Printed camera mount")
 
 
-def cad_build_choices(build: str = "molded"):
+def cad_build_choices(build: "str | CadSettings" = "molded"):
     """The weights.py build the CAD lays out. M2.7: the composite build (fiberglass panels, molded pod) is the
-    default, as in weights.py; ``build="printed"`` is the M2.5 printed pod on EPP panels (the test build)."""
+    default, as in weights.py; ``build="printed"`` is the M2.5 printed pod on EPP panels (the test build).
+    Given the CAD settings, the kit counts too: v4 books the payload bay (Pi 5 mass and power), the SiK radio and
+    its own CG target, as the M1.10 optimizer did."""
     from . import weights as W
 
+    st = build if isinstance(build, CadSettings) else None
+    build = st.build if st else build
     if build not in BUILDS:
         raise ValueError(f"build must be one of {BUILDS}")
-    return W.BuildChoices() if build == "molded" else W.BuildChoices(**W.FOAM_PRINTED)
+    kw = {} if build == "molded" else dict(W.FOAM_PRINTED)
+    if st is not None and st.equipment == "v4":
+        kw.update(camera_kit="pi5_bay", telemetry_radio=True, cg_target_x_m=cg_band(st)[0] / 1000)
+    return W.BuildChoices(**kw)
 
 
 #: printed parts that only exist when the pod shell is printed
@@ -1903,7 +2001,7 @@ def mass_feedback(lay: Layout, stats: dict) -> dict:
     the printed internals plus the glass shell, belly core and lids from :func:`cad_molds.shell_masses`."""
     from . import weights as W
 
-    bu = W.build_up(lay.geom, W.default_propulsion(), cad_build_choices(lay.st.build))
+    bu = W.build_up(lay.geom, cad_propulsion(lay.st), cad_build_choices(lay.st))
     old = [(it.mass_kg * 1000, it.cg[0] * 1000) for it in bu.items
            if it.name.startswith(replaced_weight_lines(bu.choices))]
     # battery stops are modelled at the origin but sit at the ends of the pack (M2.5 fix: M2.3 counted them at x = 5 mm)
@@ -2046,7 +2144,7 @@ def main(argv: list[str] | None = None) -> None:  # pragma: no cover - CLI
     p.add_argument("--iteration", choices=tuple(ITERATIONS),
                    help="rebuild a kept CAD iteration (overrides --build): v2/v3 = before the db120, v2.1/v3.1 = with it")
     a = p.parse_args(argv)
-    geom = load_geometry(a.design)
+    geom = load_geometry(a.design or iteration_design(a.iteration))
     lay = closed_layout(geom, iteration_settings(a.iteration) if a.iteration else CadSettings(build=a.build))
     rec = build_recipe(lay)
     stats = None
