@@ -109,6 +109,26 @@ PARTS: dict[str, Part] = {p.key: p for p in (
          "Emax ES08MD II: 23 x 11.5 x 24 mm, 32.5 mm across the ears, 12 g",
          StepSource("emax_es08md.step", GRABCAD + "emax%20es08md", "manual", GRABCAD_LIC)),
     Part("xt60", "XT60 pair, mated", (30, 15.8, 8.2), 8, "#e8c21a", ("Wiring",), "Amass XT60: 15.8 x 8.2 mm, 16 mm each"),
+    # --- design v4 kit (M1.10 / M2.10, ``CadSettings.equipment="v4"``) -----------------------------------------
+    Part("battery_3s2p", "3S2P Samsung 50S 21700 pack, six cells abreast (shrink-wrapped, 12 AWG leads)", (75, 132, 23), 455,
+         "#2b6cb0", ("Battery",), "Samsung INR21700-50S: 21.25 +- 0.1 x 70.6 mm, 72 g per cell; weights.py pack mass",
+         StepSource("samsung_50s_21700.step", GRABCAD + "21700%20cell", "manual", GRABCAD_LIC)),
+    Part("payload_bay", "Payload bay: KV260-size envelope (119 x 140 x 36 mm) on a printed tray, holding a Raspberry Pi 5 "
+         "+ Active Cooler", (140, 119, 36), 65, "#1f7a3a", ("Payload bay", "32 GB"),
+         "AMD Kria KV260 kit envelope 119 x 140 x 36 mm (bay); Raspberry Pi 5 mechanical drawing: 85 x 56 mm, holes "
+         "58 x 49 mm M2.5; Active Cooler about 22 mm above the board; weights.py mass (Pi 5 + cooler)"),
+    Part("sik", "Holybro SiK Telemetry Radio V3 100 mW 915 MHz (air unit) + dipole", (53, 28, 10.7), 25, "#444444", ("SiK",),
+         "Holybro SiK V3 docs: 28 x 53 x 10.7 mm without antenna, 23.5 g with antenna"),
+    Part("bec5a", "5 V 5 A buck BEC for the Pi 5", (30, 20, 10), 10, "#555555", ("5 V 5 A buck", "5 V 3 A buck"),
+         "typical 5 A buck in heat shrink (it replaces the Pi Zero's 3 A BEC)"),
+    Part("esc60", "60 A BLHeli_32 ESC (shrink-wrapped)", (68, 28, 12), 50, "#3a3a8c", ("ESC",),
+         "typical 60 A BLHeli_32 fixed-wing ESC: about 68 x 28 x 12 mm in heat shrink; catalogue mass 50 g"),
+    Part("motor_x2814", "SunnySky X2814 1100KV + collet prop adapter", (42, 35, 35), 107, "#b0b0b0", ("Motor",),
+         "SunnySky X2814: 35 mm can, 36 mm body, 4 mm shaft, 106 g; cross mount 19/25 mm M3 (check against the "
+         "bracket that comes with the motor)",
+         StepSource("sunnysky_x2814.step", GRABCAD + "x2814%20motor", "manual", GRABCAD_LIC)),
+    Part("prop_11x6", "Folding 11x6 prop, 40 mm yoke, 30 mm spinner", (30, 279, 30), 22, "#f2f2f2", ("Prop",),
+         "11 in diameter, 40 mm yoke"),
 )}
 
 #: The payload names cad.py packs, mapped to parts here.
@@ -119,9 +139,31 @@ PAYLOAD_KEYS = {"camera + mount": "camera_module_3", "Pi Zero 2 W": "pi_zero_2w"
 REMOTE_ID_KEYS = {"generic": "remote_id", "db120": "remote_id_db120"}
 
 
+#: design v4 kit: payload names and the parts that take the place of the M2.5 ones
+PAYLOAD_KEYS_V4 = {"payload bay": "payload_bay", "ESC": "esc60", "BEC": "bec5a", "SiK radio": "sik",
+                   "battery": "battery_3s2p"}
+#: the battery, motor and prop of each kit (the components keep the names elec_battery, elec_motor and elec_prop)
+KIT_KEYS = {"m25": dict(battery="battery", motor="motor", prop="prop"),
+            "v4": dict(battery="battery_3s2p", motor="motor_x2814", prop="prop_11x6")}
+
+
 def payload_key(name: str, st) -> str:
     """Part key for a packed payload item under these CAD settings."""
-    return REMOTE_ID_KEYS[st.remote_id] if name == "Remote ID" else PAYLOAD_KEYS[name]
+    if name == "Remote ID":
+        return REMOTE_ID_KEYS[st.remote_id]
+    if getattr(st, "equipment", "m25") == "v4" and name in PAYLOAD_KEYS_V4:
+        return PAYLOAD_KEYS_V4[name]
+    return PAYLOAD_KEYS[name]
+
+
+def kit_key(role: str, st) -> str:
+    """Part key of the battery, motor or prop for these CAD settings."""
+    return KIT_KEYS[getattr(st, "equipment", "m25")][role]
+
+
+#: name of the camera computer's component (the Pi Zero, or the v4 payload bay with the Pi 5 in it)
+def computer_name(st) -> str:
+    return "elec_payload_bay" if getattr(st, "equipment", "m25") == "v4" else "elec_pi_zero_2w"
 
 #: Wire, by gauge: radius of the modelled bundle (mm) and mass per metre of bundle (g).
 WIRE = {
@@ -336,11 +378,84 @@ def m_xt60(k: Kit, p: Part):
         k.box("grip", (min(s * 15.5, s * 11.5), -W / 2 - 0.4, 1), (max(s * 15.5, s * 11.5), W / 2 + 0.4, H - 1))
 
 
+def m_battery_flat(k: Kit, p: Part):
+    """Cells side by side across the pack (y), axes along x."""
+    L, W, H = p.size_mm
+    r, lc = 21.25 / 2, 70.6
+    n = int(round((W - 2) / (2 * r)))
+    ys = (np.arange(n) - (n - 1) / 2) * 2 * r
+    for y in ys:
+        k.cyl("cell", (-lc / 2, y, H / 2), (lc / 2, y, H / 2), r)
+    k.box("wrap", (-lc / 2 - 0.3, ys[0], H / 2 - r + 0.2), (lc / 2 + 0.3, ys[-1], H / 2 + r - 0.2))
+    for s_ in (-1, 1):  # nickel strip + fish paper at each end
+        k.box("end", (min(s_ * lc / 2, s_ * (lc / 2 + 1.6)), -W / 2 + 1, 1.5), (max(s_ * lc / 2, s_ * (lc / 2 + 1.6)), W / 2 - 1, H - 1.5))
+    k.box("balance", (lc / 2 + 1.5, 10, 6), (L / 2, 24, 15))
+    k.box("power", (lc / 2 + 1.5, -22, 4), (L / 2, -6, 17))
+
+
+def m_payload_bay(k: Kit, p: Part):
+    """The bay envelope as a printed tray with corner posts (so the KV260-size room shows), and the Pi 5 on standoffs
+    at its aft end with the CSI/DSI connectors facing forward. x along the bay's 140 mm side."""
+    L, W, H = p.size_mm
+    k.box("tray", (-L / 2, -W / 2, 0), (L / 2, W / 2, 2.0))
+    for x in (-L / 2, L / 2 - 4):
+        for y in (-W / 2, W / 2 - 4):
+            k.box("post", (x, y, 2.0), (x + 4, y + 4, H))
+    k.box("rail_l", (-L / 2, -W / 2, H - 2), (L / 2, -W / 2 + 4, H))
+    k.box("rail_r", (-L / 2, W / 2 - 4, H - 2), (L / 2, W / 2, H))
+    # Pi 5 (85 x 56 board, holes 58 x 49) turned so its long side runs across the bay
+    cx, z0 = L / 2 - 6 - 28, 2.0 + 5.0
+    for dx in (-24.5, 24.5):
+        for dy in (-29.0, 29.0):
+            k.cyl("standoff", (cx + dx, dy, 2.0), (cx + dx, dy, z0), 2.5)
+    k.box("pi5_pcb", (cx - 28, -42.5, z0), (cx + 28, 42.5, z0 + 1.6))
+    zt = z0 + 1.6
+    k.box("cooler", (cx - 22, -20, zt), (cx + 18, 20, zt + 8))
+    k.cyl("fan", (cx - 2, 0, zt + 8), (cx - 2, 0, zt + 18), 15)
+    k.box("usb_eth", (cx + 28 - 21, 25, zt), (cx + 28 + 2, 42.5 + 2, zt + 16))
+    k.box("usb_eth2", (cx + 28 - 21, -42.5 - 2, zt), (cx + 28 + 2, -12, zt + 16))
+    k.box("csi", (cx - 28 - 0.5, -10, zt), (cx - 24, -2, zt + 5))
+    k.box("csi2", (cx - 28 - 0.5, 2, zt), (cx - 24, 10, zt + 5))
+    k.box("gpio", (cx - 28 + 3, -32, zt), (cx - 28 + 8, 32, zt + 8.5))
+
+
+def m_sik(k: Kit, p: Part):
+    m_small_box(k, p)
+    L, W, H = p.size_mm
+    k.cyl("sma", (L / 2 - 1, 0, H / 2), (L / 2 + 8, 0, H / 2), 3.2)
+    k.cyl("dipole", (L / 2 + 8, 0, H / 2), (L / 2 + 8, 0, H / 2 + 0.01), 0.5)  # placeholder: the antenna goes outside
+
+
+def m_motor_x2814(k: Kit, p: Part):
+    """Axis along +x from the firewall face (x = 0): cross bracket, 35 mm can, prop adapter."""
+    k.box("mount_a", (0, -21.0, -3), (3, 21.0, 3))
+    k.box("mount_b", (0, -3, -21.0), (3, 3, 21.0))
+    k.cyl("base", (3, 0, 0), (7, 0, 0), 16.5)
+    k.cyl("bell", (7, 0, 0), (36, 0, 0), 17.5)
+    k.cyl("cap", (36, 0, 0), (38, 0, 0), 17.5, 13.0)
+    k.cyl("adapter", (38, 0, 0), (52, 0, 0), 6.0, 5.0)
+
+
+def m_prop_d(k: Kit, p: Part):
+    """Folding prop of the part's diameter (see :func:`m_prop`)."""
+    R_ = p.size_mm[1] / 2
+    k.cyl("backplate", (0, 0, 0), (4, 0, 0), 15)
+    k.cyl("spinner", (4, 0, 0), (30, 0, 0), 15, 3)
+    k.box("yoke", (2, -20, -4), (10, 20, 4))
+    for s_ in (-1, 1):
+        for (r0, r1, c, pitch) in ((20, 0.55 * R_, 21, 22), (0.55 * R_, R_, 15, 12)):
+            name = f"blade{'R' if s_ > 0 else 'L'}"
+            b = k.R.box(k._nm(name), (-1.2, min(s_ * r0, s_ * r1), -c / 2), (1.2, max(s_ * r0, s_ * r1), c / 2))
+            k.items.append(k.R.move(k._nm(name + "_m"), k.R.rotate(k._nm(name + "_r"), b, (0, 1, 0), s_ * pitch), (6, 0, 0)))
+
+
 BUILDERS = {"battery": m_battery, "flight_controller": m_flight_controller, "pi_zero_2w": m_pi_zero_2w,
             "camera_module_3": m_camera_module_3, "gps": m_gps, "airspeed": m_airspeed, "esc": m_esc,
             "receiver": lambda k, p: m_small_box(k, p), "remote_id": lambda k, p: m_small_box(k, p, antenna=22),
             "remote_id_db120": lambda k, p: m_db120(k, p),
-            "bec": lambda k, p: m_small_box(k, p), "motor": m_motor, "prop": m_prop, "servo": m_servo, "xt60": m_xt60}
+            "bec": lambda k, p: m_small_box(k, p), "motor": m_motor, "prop": m_prop, "servo": m_servo, "xt60": m_xt60,
+            "battery_3s2p": m_battery_flat, "payload_bay": m_payload_bay, "sik": m_sik, "bec5a": lambda k, p: m_small_box(k, p),
+            "esc60": m_esc, "motor_x2814": m_motor_x2814, "prop_11x6": m_prop_d}
 
 #: Local envelope of each model (lo, hi), for fitting STEP files in Fusion.
 def local_envelope(key: str) -> tuple[list[float], list[float]]:
@@ -349,8 +464,14 @@ def local_envelope(key: str) -> tuple[list[float], list[float]]:
         return [-12.5, -9.46, -10.5], [12.5, 14.54, 1.0]
     if key == "motor":
         return [0, -17.5, -17.5], [44, 17.5, 17.5]
+    if key == "motor_x2814":
+        return [0, -21.0, -21.0], [52, 21.0, 21.0]
     if key == "prop":
         return [0, -127, -15], [30, 127, 15]
+    if key == "prop_11x6":
+        return [0, -W / 2, -15], [30, W / 2, 15]
+    if key == "sik":
+        return [-L / 2, -W / 2, 0], [L / 2 + 8, W / 2, H]
     if key == "pi_zero_2w":
         return [-34, -15.5, 0], [34.5, 15, 11.5]
     if key == "servo":  # ears, lead exit and the output boss (the horn is outside the panel)
@@ -429,7 +550,11 @@ def place_all(lay: Layout) -> list[Placed]:
             rot = [((0, 0, 1), 90.0 if turned else 180.0)]
         if key == "airspeed":
             rot = []  # ports forward, to the pitot
-        add(key, "elec_remote_id" if b.name == "Remote ID" else f"elec_{key}", rot, (c[0], c[1], b.lo[2]))
+        if key == "payload_bay":  # the envelope's 140 mm side is its local x: unturned means 140 across
+            rot = [] if (b.hi[0] - b.lo[0]) > (b.hi[1] - b.lo[1]) else [((0, 0, 1), 90.0)]
+        name = ("elec_remote_id" if b.name == "Remote ID" else "elec_battery" if key == "battery_3s2p"
+                else "elec_esc" if key == "esc60" else "elec_bec" if key == "bec5a" else f"elec_{key}")
+        add(key, name, rot, (c[0], c[1], b.lo[2]))
 
     # camera: on the tilted mount face, lens down through the window, ribbon connector to the right (Pi side)
     cam = lay.camera
@@ -449,8 +574,9 @@ def place_all(lay: Layout) -> list[Placed]:
     add("xt60", "elec_xt60", [((0, 0, 1), 90.0)], (x_xt, 0.0, z_xt))
 
     # motor on the firewall, prop on the adapter
-    add("motor", "elec_motor", [], (nc["x_fw"], 0.0, nc["z"]))
-    add("prop", "elec_prop", [], (nc["x_fw"] + 44, 0.0, nc["z"]))
+    mk = kit_key("motor", st)
+    add(mk, "elec_motor", [], (nc["x_fw"], 0.0, nc["z"]))
+    add(kit_key("prop", st), "elec_prop", [], (nc["x_fw"] + local_envelope(mk)[1][0], 0.0, nc["z"]))
 
     # servos: on their side in the panel pockets (the panel is only 12-21 mm deep, an upright 24 mm servo
     # can't fit), flush with the lower skin, shaft spanwise towards the root, horn down through the skin
@@ -516,7 +642,8 @@ def route_all(lay: Layout, placed: list[Placed]) -> list[Route]:
     B = {p.name: p.box for p in placed}
     nc, cam = lay.nacelle, lay.camera
     fc, esc, xt = B["elec_flight_controller"], B["elec_esc"], B["elec_xt60"]
-    bat, pi, rx, rid, bec, asp = (B["elec_battery"], B["elec_pi_zero_2w"], B["elec_receiver"], B["elec_remote_id"],
+    PI = computer_name(lay.st)
+    bat, pi, rx, rid, bec, asp = (B["elec_battery"], B[PI], B["elec_receiver"], B["elec_remote_id"],
                                   B["elec_bec"], B["elec_airspeed"])
     gps = B["elec_gps"]
     fc_in = fc.lo[1] if fc.lo[1] > 0 else fc.hi[1]  # FC edge nearest the centreline
@@ -612,23 +739,23 @@ def route_all(lay: Layout, placed: list[Placed]) -> list[Route]:
                    exempt=("elec_xt60", "elec_bec"), inside_pod=(0, 3)))
     R.append(Route("BEC to Pi 5 V", "5V pair", [_P(bec.lo[0] + 2, bec.lo[1] + 3, bec.lo[2] + 3), _P(bec.lo[0] - 6, bec.lo[1] - 2, pi.hi[2] + 2),
                                                 _P(pi.hi[0] - 8, pi.hi[1] - 3, pi.hi[2] + 2), _P(pi.hi[0] - 8, pi.hi[1] - 3, pi.hi[2] - 6)],
-                   exempt=("elec_bec", "elec_pi_zero_2w"), inside_pod=(0, 3)))
+                   exempt=("elec_bec", PI), inside_pod=(0, 3)))
     # camera ribbon: camera connector (+y) -> along the side wall outside the battery rails -> Pi's CSI connector
     cpl = pl["elec_camera_module_3"]
     c0 = cpl.world((0, 14.54, 3.2))
-    if pl["elec_pi_zero_2w"].rot[0][1] == 90.0:  # Pi turned, connector inboard, beside the camera (M2.7 molded build)
+    if pl[PI].rot and pl[PI].rot[0][1] == 90.0 and PI == "elec_pi_zero_2w":  # Pi turned, connector inboard, beside the camera (M2.7 molded build)
         sp = 1.0 if pi.lo[1] > 0 else -1.0
         csi = _P(0.5 * (pi.lo[0] + pi.hi[0]), pi.lo[1] if sp > 0 else pi.hi[1], pi.lo[2] + 3.5)
         R.append(Route("camera ribbon", "ribbon", [c0, _P(c0[0], c0[1] + 3, c0[2]), _P(c0[0], c0[1] + 3, csi[2]),
                                                    _P(csi[0], csi[1] - sp * 3, csi[2]), csi],
-                       exempt=("elec_camera_module_3", "elec_pi_zero_2w", "camera + mount"), inside_pod=(1, 4),
+                       exempt=("elec_camera_module_3", PI, "camera + mount"), inside_pod=(1, 4),
                        supplied="camera ribbon", note="short ribbon straight across to the Pi beside the camera"))
     else:
         csi = _P(pi.lo[0], 0.5 * (pi.lo[1] + pi.hi[1]), pi.lo[2] + 3.5)
         yw = lane
         R.append(Route("camera ribbon", "ribbon", [c0, _P(c0[0], yw, c0[2]), _P(c0[0], yw, -2), _P(csi[0] - 6, yw, -2),
                                                    _P(csi[0] - 6, csi[1], csi[2]), csi],
-                       exempt=("elec_camera_module_3", "elec_pi_zero_2w", "camera + mount"), inside_pod=(1, 5),
+                       exempt=("elec_camera_module_3", PI, "camera + mount"), inside_pod=(1, 5),
                        supplied="camera ribbon", note="flat ribbon on edge along the side wall; the pack slides past it"))
     # pitot: tube out through the nose on the centreline, two silicone lines back to the sensor ports
     z_n = 0.5 * sum(lay.pod.z_in(6.0, 0))
@@ -653,7 +780,7 @@ def _obstacles(lay: Layout, placed: list[Placed]) -> list[Box3]:
     obs.append(Box3("battery travel", np.array([bat["x_min"] - bat["L"] / 2, -bat["W"] / 2, bat["z0"]]),
                     np.array([bat["x_max"] + bat["L"] / 2, bat["W"] / 2, bat["z0"] + bat["H"]])))
     for p in placed:
-        if p.key in ("motor", "prop", "servo"):
+        if p.key in ("motor", "prop", "servo", "motor_x2814", "prop_11x6"):
             continue
         obs.append(p.box)
     cb = next(b for b in lay.payload if b.name == "camera + mount")
@@ -737,12 +864,12 @@ def run_checks(lay: Layout, placed: list[Placed], routes: list[Route]) -> tuple[
 
     # 4. every part goes in through a hatch: its smallest plan footprint fits the opening
     for p in placed:
-        if p.key in ("motor", "prop", "servo", "gps", "camera_module_3"):
+        if p.key in ("motor", "prop", "servo", "gps", "camera_module_3", "motor_x2814", "prop_11x6"):
             continue
         L, W = sorted(np.round(p.box.hi[:2] - p.box.lo[:2], 1))[::-1]
         best = None
         for h in lay.hatches:
-            if p.key == "battery" and h["name"] != "front":
+            if p.key in ("battery", "battery_3s2p") and h["name"] != "front":
                 continue  # M2.3: the pack goes in at the front hatch, over the camera, and slides aft under the strip
             hl, hw = h["x1"] - h["x0"], 2 * h["half_w"]
             room = min(hl - L, hw - W)
@@ -770,7 +897,7 @@ def run_checks(lay: Layout, placed: list[Placed], routes: list[Route]) -> tuple[
     # 6. prop disc clears the pod trailing edge
     prop = pl["elec_prop"]
     x_disc = prop.t[0] + 6 - 1.2 - 10 * math.sin(math.radians(22))  # blade LE at the root
-    R_ = 127.0
+    R_ = PARTS[prop.key].size_mm[1] / 2
     te = max((pod.station(y).le_x + pod.station(y).chord) for y in np.linspace(-R_, R_, 41))
     ch.append(Check("prop blades clear the pod trailing edge", x_disc - te, 15.0, ">=",
                     note="axial gap; also keeps the blades out of the thickest TE wake"))
@@ -811,7 +938,7 @@ def printed_masses(R: Recipe, lay: Layout) -> list[tuple[float, float]] | None:
 
     from .cad import cad_build_choices
 
-    ch = cad_build_choices(lay.st.build)
+    ch = cad_build_choices(lay.st)
     out = []
     for name, st_ in stats.items():
         if not st_["airframe"] or not counts_as_printed(name, ch):
@@ -835,7 +962,9 @@ def cg_check(lay: Layout, placed: list[Placed], routes: list[Route], printed=Non
 
     from .cad import cad_build_choices
 
-    bu = W.build_up(lay.geom, W.default_propulsion(), cad_build_choices(lay.st.build))
+    from .cad import cad_propulsion
+
+    bu = W.build_up(lay.geom, cad_propulsion(lay.st), cad_build_choices(lay.st))
     REPLACED_WEIGHT_LINES = replaced_weight_lines(bu.choices)
     rows = []  # (mass g, x mm, label, replaced?)
     used = set()
@@ -863,7 +992,7 @@ def cg_check(lay: Layout, placed: list[Placed], routes: list[Route], printed=Non
     m = sum(r[0] for r in rows)
     x = sum(r[0] * r[1] for r in rows) / m
     harness = sum(r.length / 1000 * (WIRE[r.kind][1] if r.kind in WIRE else 2.0) for r in routes)
-    m_bat = PARTS["battery"].mass_g
+    m_bat = PARTS[kit_key("battery", lay.st)].mass_g
     target = bu.choices.cg_target_x_m * 1000
     shift = (target - x) * m / m_bat
     e_new = sum(r[0] for r in rows if r[3])
@@ -1003,11 +1132,15 @@ def build(lay: Layout, R: Recipe | None = None) -> Electronics:
     e = Electronics(placed, routes, checks, notes)
     e.cg = cg_check(lay, placed, routes, printed_masses(R, lay) if R is not None else None)
     c = e.cg
-    lo_band, hi_band = c["target"], c["target"] + 14
-    e.checks.append(Check("CG inside the 261-275 mm band with the pack at its nominal slot",
+    from .cad import cg_band
+
+    lo_band, hi_band = cg_band(lay.st)
+    v4 = lay.st.cg_band_mm is not None
+    e.checks.append(Check(f"CG inside the {lo_band:.0f}-{hi_band:.0f} mm band with the pack at its nominal slot",
                           min(c["cg_x"] - lo_band, hi_band - c["cg_x"]), 0.0, ">=",
-                          note="M1.4/M2.1 band: static margin about 9 % at the forward end, 5 % at the aft end"))
-    e.checks.append(Check("pack shift that puts the CG on the 261 mm target, inside the tray travel",
+                          note=("v4 band: static margin 10 % at the forward end, 5 % at the aft end (coarse-model NP)" if v4
+                                else "M1.4/M2.1 band: static margin about 9 % at the forward end, 5 % at the aft end")))
+    e.checks.append(Check(f"pack shift that puts the CG on the {lo_band:.0f} mm target, inside the tray travel",
                           c["travel_room"], 0.0, ">=",
                           note=f"CG {c['cg_x']:.1f} mm with datasheet masses at the CAD positions"
                                + (" and the printed parts' CAD masses" if c["printed_g"] else "") + "; the pack moves "

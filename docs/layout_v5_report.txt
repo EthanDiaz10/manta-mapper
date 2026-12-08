@@ -1,0 +1,51 @@
+Layout v5 baseline: Pi 5 only (AMD kit bench-only), 4S1P flat pack, everything on the floor: FITS
+pod chord 387 mm, width 222 mm, section mh78*1.600; span 1.800 m; clearance 5 mm all round
+NP 263.3 mm, MAC 268.3 mm -> CG band 236.5 (SM 10%) to 249.9 mm (SM 5%)
+mass 1492 g as built (glass build); pack needs x = 177 mm for the forward CG (nominal 177 +- 10); CG 236.5 mm
+
+Blocks (x, y, z in mm; bottom z):
+  camera + mount           36 x   32 x   22    14 g  x  236- 272  y   -16..  +16  z -17.6.. +4.4
+  Raspberry Pi 5 + cooler   85 x   56 x   28    65 g  x   12-  96  y   -28..  +28  z -14.9..+13.1
+  battery 4S1P P45B (flat)   72 x   90 x   23   296 g  x  141- 213  y   -45..  +45  z -24.6.. -1.6
+  airspeed sensor          32 x   22 x   12    12 g  x   46-  78  y  -103..  -81  z -27.6..-15.6
+  GPS (under front lid)    20 x   20 x   10     9 g  x  166- 186  y   -10..  +10  z +25.9..+36.4
+  flight controller        52 x   32 x   19    25 g  x  236- 288  y   -76..  -44  z -15.3.. +3.7
+  ESC 60 A                 68 x   28 x   12    50 g  x  238- 306  y   +44..  +72  z -12.4.. -0.4
+  Remote ID db120          48 x   38 x   28    25 g  x   38-  86  y   -76..  -38  z -25.9.. +2.1
+  SiK radio                53 x   28 x   11    25 g  x   36-  88  y   +40..  +68  z -25.2..-14.2
+  BEC 5 V 5 A              30 x   20 x   10    10 g  x  279- 309  y    +5..  +25  z -11.9.. -1.9
+  receiver                 18 x   11 x    5     2 g  x  296- 314  y   -40..  -30  z -11.0.. -6.0
+
+Checks:
+  ok   camera + mount: roof clearance: 13.3 mm (min 5)
+  ok   Raspberry Pi 5 + cooler: roof clearance: 14.6 mm (min 5)
+  ok   battery 4S1P P45B (flat): roof clearance: 30.4 mm (min 5)
+  ok   airspeed sensor: roof clearance: 65.6 mm (min 5)
+  ok   flight controller: roof clearance: 10.6 mm (min 5)
+  ok   ESC 60 A: roof clearance: 11.1 mm (min 5)
+  ok   Remote ID db120: roof clearance: 44.9 mm (min 5)
+  ok   SiK radio: roof clearance: 60.2 mm (min 5)
+  ok   BEC 5 V 5 A: roof clearance: 12.0 mm (min 5)
+  ok   receiver: roof clearance: 15.1 mm (min 5)
+  ok   airspeed sensor to Remote ID db120: 5.0 mm (min 5)
+  ok   camera + mount to BEC 5 V 5 A: 7.0 mm (min 5)
+  ok   flight controller to receiver: 8.7 mm (min 5)
+  ok   Raspberry Pi 5 + cooler to Remote ID db120: 10.0 mm (min 5)
+  ok   Raspberry Pi 5 + cooler to SiK radio: 12.0 mm (min 5)
+  ok   camera + mount to battery 4S1P P45B (flat): 13.0 mm (min 5)
+  ok   battery 4S1P P45B (flat) to flight controller: 13.0 mm (min 5)
+  ok   camera + mount: window clear of the floor carbon strip: 98.3 mm (min 5)
+  ok   camera + mount: nothing between it and the floor: -0.0 parts (min 0)
+  ok   Raspberry Pi 5 + cooler: goes in through a 150 x 150 mm hatch: 65.0 mm (min 2)
+  ok   battery 4S1P P45B (flat): goes in through a 150 x 150 mm hatch: 60.0 mm (min 2)
+  ok   airspeed sensor: goes in through a 150 x 150 mm hatch: 118.0 mm (min 2)
+  ok   flight controller: goes in through a 150 x 150 mm hatch: 98.0 mm (min 2)
+  ok   ESC 60 A: goes in through a 150 x 150 mm hatch: 82.0 mm (min 2)
+  ok   Remote ID db120: goes in through a 150 x 150 mm hatch: 102.0 mm (min 2)
+  ok   SiK radio: goes in through a 150 x 150 mm hatch: 97.0 mm (min 2)
+  ok   BEC 5 V 5 A: goes in through a 150 x 150 mm hatch: 120.0 mm (min 2)
+  ok   receiver: goes in through a 150 x 150 mm hatch: 132.0 mm (min 2)
+  ok   pack position for the forward CG lies inside its travel: 9.6 mm (min 0)  [needs 177 mm, nominal 177 +- 10 mm]
+  ok   CG inside the band with the pack in reach: 0.0 mm (min -0.5)  [CG 236.5 mm, band 236.5-249.9 mm]
+
+Thinnest pod holding every block with 5 mm clearance: 1.333 x MH 78
