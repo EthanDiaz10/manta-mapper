@@ -3,7 +3,7 @@
 Up to design v4 an optimizer chose the whole aircraft and the payload was checked afterwards against the total floor
 area of the pod. The first real 3-D fit of v4 showed that check was too loose: the KV260-size bay, the 3S2P pack and
 the centreline camera did not all fit where the CG needed them. From M3.1 the order is reversed
-(docs/process_change.md):
+(docs/design_v5_baseline.md):
 
 1. the requirements are frozen;
 2. **this module**: the real parts go in as true-size blocks, placed by the designer in a layout file
