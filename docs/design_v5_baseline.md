@@ -78,3 +78,22 @@ receiver beside and behind it. The GPS sits under the front lid. The CG band is 
 (SM 5 %), and the pack puts the CG on the forward end. Full check list: docs/layout_v5_report.txt.
 
 Re-run: `python -m manta_mapper.layout config/layout_v5.toml --min-thickness`.
+
+## v5 check (2026-12-08, laptop, OpenVSP 3.57.1, VLM only)
+
+Run with `python -m manta_mapper.vspaero prepare|analyse config/mission_v5.toml --optimizer docs/design_v5_result.json --mass 1.8`.
+Report: [vspaero_v5_report.txt](vspaero_v5_report.txt). The plots (pressure render, spanwise loading, comparison) and the
+JSON are in `vsp_v5_results.zip` on the laptop.
+
+| | F1 baseline | F2 fin 120, dihedral 1.0 | F3 fin 130 |
+|---|---|---|---|
+| Dutch roll, AeroSandbox full model | 0.073 | 0.072 | 0.079 |
+| Dutch roll, VSPAERO derivatives | 0.081 | 0.078 | 0.082 |
+| Dutch roll, VSPAERO with AeroSandbox yaw-rate terms | 0.049 | 0.048 | 0.052 |
+| Spiral (+ halves / - doubles), AeroSandbox / VSPAERO | -14.2 / +22.3 s | -14.7 / +21.5 s | -12.4 / -25.2 s |
+| NP shift, VSPAERO vs AeroSandbox | -4.5 % MAC (12 mm fwd) | -4.5 % | -4.6 % |
+
+Lift slope (-6 %) and cruise drag (+12 %) agree. Spiral is fine: stable or slower than 12 s in VSPAERO. Dutch roll sits at
+about the 0.08 requirement, short of the 0.09 robust target, as with M1.6b (VSPAERO 0.079). The forward NP fails PIPE-4
+(3 % limit). In M2.1 the CFD put the NP aft of the VLM, so CFD settles it, but the layout should hold a CG band that
+is safe for the VSPAERO NP: about 12 mm forward, which needs the pack about 60 mm further forward (x ~117 mm).
