@@ -77,11 +77,11 @@ SECTIONS = {
     "composite": "4. Composite airframe: materials in the aircraft",
     "comp_tools": "5. Composite tooling and consumables",
     "spares": "6. Flight spares and crash replacements",
-    "survey": "7. Map-accuracy survey: ground markers and measuring",
 }
 
-#: Sections bought for the test build and its flight campaign (spares and survey gear carry over).
-TEST_SECTIONS = ("shared", "tools", "epp", "spares", "survey")
+#: Sections bought for the test build and its flight campaign (spares carry over). The survey section was
+#: dropped on 2026-12-08 (Ethan): see OPTIONAL_SURVEY, not in the totals.
+TEST_SECTIONS = ("shared", "tools", "epp", "spares")
 COMPOSITE_SECTIONS = ("composite", "comp_tools")
 
 #: Las Cruces combined gross receipts (sales) tax, 2026 (Avalara, checked 2026-12-02). Online sellers
@@ -308,21 +308,6 @@ ITEMS: list[Item] = [
     Item("spares", "Crash spar set", "Carbon tube 8x6 x 500 mm (2-pack)", "replacement tip spars (the most likely to "
          "break: they carry the tips into the ground)", 1, 25.45, AZ, _amz("B0CGXLXH6F"), C1128,
          notes="the composite build's second spar set is section 4; this set is only for crashes"),
-    # ------------------------------------------------------------------ 7. map-accuracy survey
-    Item("survey", "Ground markers", "Ground control targets, 24 x 24 in, black and white checkerboard (10)",
-         "markers the map is checked against", 10, 4.00, "Hardware store", "", EST,
-         notes="DIY: 2 ft squares of corrugated plastic sign board, flat black and white spray paint, numbered 0-9. "
-               "Commercial 10-packs cost ~$100 (ArduSimple, ships from Spain) to ~$950 (Hoodman); DIY keeps US "
-               "sellers and is as good for 3 cm/px"),
-    Item("survey", "Ground markers", "Landscape staples / survey stakes and marking flags", "pin the targets down "
-         "in wind", 1, 12.00, "Hardware store", "", EST),
-    Item("survey", "Measuring", "Open-reel fibreglass tape measure, 100 m / 330 ft", "tape-measured distances "
-         "between markers vs the same distances on the map (relative accuracy)", 1, 35.00, AZ,
-         "https://www.amazon.com/s?k=100m+open+reel+fiberglass+tape+measure", EST),
-    Item("survey", "Measuring", "Phone GNSS + free logging app", "rough absolute marker positions (~2-5 m)", 1, 0.00,
-         "", "", EST, owned="owned",
-         notes="for absolute accuracy at the cm level, borrow an RTK GNSS rover from NMSU (Surveying Engineering) or "
-               "see the RTK option below the totals"),
     # ------------------------------------------------------------------ 4. composite airframe materials
     Item("composite", "Laminate", "US Composites 635 thin epoxy 2:1, 24 oz kit", "panel and pod layups", 2, 20.20,
          "US Composites", "https://uscomposites.com/prices.html", C1202, notes="16 oz resin + 8 oz hardener; list dated 2026-11-12"),
@@ -376,6 +361,26 @@ ITEMS: list[Item] = [
          AZ, "https://www.amazon.com/s?k=kevlar+shears", EST),
     Item("comp_tools", "Safety and measuring", "0.1 g scale, P100 respirator, safety glasses, fabric shears",
          "resin ratio, sanding glass dust", 1, 59.00, AZ, "", EST),
+]
+
+#: Map-accuracy survey gear, dropped from the BOM on 2026-12-08 (Ethan). Ground resolution (VAL-9) is shown
+#: without markers by measuring objects of known size in the map; the absolute-accuracy claim is dropped. The
+#: marker test (VAL-10 map accuracy) is an optional later test, and this is what it would need. NOT in the totals.
+OPTIONAL_SURVEY: list[Item] = [
+    Item("survey", "Ground markers", "Ground control targets, 24 x 24 in, black and white checkerboard (10)",
+         "markers the map is checked against", 10, 4.00, "Hardware store", "", EST,
+         notes="DIY: 2 ft squares of corrugated plastic sign board, flat black and white spray paint, numbered 0-9. "
+               "Commercial 10-packs cost ~$100 (ArduSimple, ships from Spain) to ~$950 (Hoodman); DIY keeps US "
+               "sellers and is as good for 3 cm/px"),
+    Item("survey", "Ground markers", "Landscape staples / survey stakes and marking flags", "pin the targets down "
+         "in wind", 1, 12.00, "Hardware store", "", EST),
+    Item("survey", "Measuring", "Open-reel fibreglass tape measure, 100 m / 330 ft", "tape-measured distances "
+         "between markers vs the same distances on the map (relative accuracy)", 1, 35.00, AZ,
+         "https://www.amazon.com/s?k=100m+open+reel+fiberglass+tape+measure", EST),
+    Item("survey", "Measuring", "Phone GNSS + free logging app", "rough absolute marker positions (~2-5 m)", 1, 0.00,
+         "", "", EST, owned="owned",
+         notes="for absolute accuracy at the cm level, borrow an RTK GNSS rover from NMSU (Surveying Engineering) or "
+               "see the RTK option below the totals"),
 ]
 
 #: Aramid option: replace the 4 oz glass outer belly face with 5 oz Kevlar (more abrasion and puncture
@@ -438,7 +443,9 @@ REVIEW_CHANGES: list[tuple[str, str]] = [
     ("Reused test-airframe tubes: what if we crash?", "Section 6: a full crash spar set (12x10, 10x8, 8x6), separate "
      "from the composite build's second set."),
     ("Hinges for the elevons", "The CAD hinges each elevon on the top skin with tape; added 3M Blenderm hinge tape."),
-    ("Ground markers and GPS for map accuracy", "Section 7: ten DIY 24 in checkerboard targets, stakes, a 100 m tape "
+    ("Ground markers and GPS for map accuracy", "Rev 6: dropped by Ethan (2026-12-08); resolution is shown by measuring "
+     "known objects in the map, and the marker test is optional later. Was section 7: ten DIY 24 in checkerboard "
+     "targets, stakes, a 100 m tape "
      "and phone GNSS; RTK noted as an option (borrow from NMSU first)."),
     ("I want telemetry", "Added a Holybro SiK V3 915 MHz pair for full MAVLink telemetry. Not yet placed in the pod."),
     ("Pi Zero is uneasy at full res and 1 Hz: buy a Pi 4 and a Pi 5 and test", "Ethan settled on the Pi 5 (4 GB) "
@@ -469,6 +476,9 @@ REV6_CHANGES: list[tuple[str, str]] = [
      "the 5-pin balance lead; the 5 V UBEC must be rated for 4S input (noted on its line). Nothing else changes."),
     ("No AMD bay", "The AMD kit is bench-only (Ethan, 2026-12-07). The BOM never bought a bay, so no line changes; "
      "the Pi 5 notes now say so."),
+    ("Survey gear dropped (-$87 parts)", "Ethan, 2026-12-08: ground markers, stakes and the 100 m tape are out of "
+     "the totals. Resolution is shown by measuring known objects in the map; the marker test is optional later "
+     "(listed under Not in the totals)."),
     ("EPP: 2 sheets -> 1", "At 1.80 m the two panels nest on one 24 x 48 in sheet again (1157 x 423 mm), saving $40 "
      "plus foam shipping on the order. Spar tubes, glass and film already covered 1.87 m, so they cover 1.80 m "
      "(sizing table below)."),
@@ -650,10 +660,10 @@ def render_md(items=ITEMS) -> str:
     L.append("|---|---:|---:|")
     for k, name in SECTIONS.items():
         L.append(f"| {name} | {_money(s[k])} | {_money(sn[k])} |")
-    L.append(f"| **Test airframe and flight tests (1 + 2 + 3 + 6 + 7)** | **{_money(t['test_only'])}** | "
+    L.append(f"| **Test airframe and flight tests (1 + 2 + 3 + 6)** | **{_money(t['test_only'])}** | "
              f"**{_money(t['test_only_without_owned'])}** |")
     L.append(f"| Composite add-on (4 + 5) | {_money(t['composite_add_on'])} | {_money(t['composite_add_on'])} |")
-    L.append(f"| **Test, then composite (1-7)** | **{_money(t['test_then_composite'])}** | "
+    L.append(f"| **Test, then composite (1-6)** | **{_money(t['test_then_composite'])}** | "
              f"**{_money(t['test_then_composite_without_owned'])}** |")
     L.append("")
     L.append(f"Owned or borrowed items are worth about {_money(t['owned_value'])}. "
@@ -675,8 +685,8 @@ def render_md(items=ITEMS) -> str:
     L.append(f"| **Budget** | **{_money(bt['budget'])}** | **{_money(bc['budget'])}** | "
              f"**{_money(t['budget_whole_project'])}** |")
     L.append("")
-    L.append("**RTK option (not in the totals).** Tape-measured distances check the map's relative accuracy, "
-             "which is what the validation plan claims. Absolute (georeferenced) accuracy at the centimetre level "
+    L.append("**RTK option (not in the totals).** Only for the optional marker test (see below the section "
+             "lists): tape-measured distances check the map's relative accuracy. Absolute (georeferenced) accuracy at the centimetre level "
              "needs the markers surveyed with RTK GNSS: first ask NMSU's surveying engineering program to lend a "
              "rover for an afternoon (free). Buying a hobby base + rover pair (two RTK boards, antennas and a "
              "radio link) runs roughly $500-700, and a survey-grade rover $2,000 or more.\n")
@@ -767,6 +777,11 @@ def render_md(items=ITEMS) -> str:
              "as-built mass grows (docs/design_v4.md, still true for v5).")
     L.append("- Software (Ansys, SolidWorks and the like): it comes through the university partnership.")
     L.append("- The RTK survey option above, and the AMD camera kit (lent by the professor; bench-only, not flown).")
+    opt = sum(i.total for i in OPTIONAL_SURVEY if not i.owned)
+    L.append(f"- **Map-accuracy survey gear, about {_money(opt)} (dropped 2026-12-08):** "
+             + "; ".join(f"{i.item} ({_money(i.total)})" for i in OPTIONAL_SURVEY if i.total)
+             + ". Ground resolution is shown instead by measuring objects of known size in the map, and the "
+               "absolute-accuracy claim is dropped. Buy these only if the optional marker test is run later.")
     return "\n".join(L) + "\n"
 
 

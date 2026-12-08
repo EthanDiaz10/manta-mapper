@@ -37,8 +37,7 @@ def test_budget_adds_shipping_tax_and_contingency():
 
 def test_review_items_are_on_the_list():
     names = " ".join(i.item for i in bom.ITEMS)
-    for word in ("SiK Telemetry", "Raspberry Pi 5", "Blenderm", "Ground control targets",
-                 "tape measure", "4S1P Molicel P45B", "X2814 V3 900", "10x7"):
+    for word in ("SiK Telemetry", "Raspberry Pi 5", "Blenderm", "4S1P Molicel P45B", "X2814 V3 900", "10x7"):
         assert word in names, word
     for gone in ("Samsung 50S", "3S2P", "11x6", "X2814 1100"):  # v4 propulsion replaced by v5 (rev 6)
         assert gone not in names, gone
@@ -50,3 +49,9 @@ def test_v5_sizing_needs_one_epp_sheet():
     c = bom.sizing_check()
     assert abs(c["span_m"] - 1.80) < 1e-9
     assert c["epp_nest_fits"] and c["epp_sheets"] == 1
+
+
+def test_survey_gear_is_out_of_the_totals():
+    assert "survey" not in bom.SECTIONS  # Ethan dropped it, 2026-12-08
+    assert not any("Ground control targets" in i.item for i in bom.ITEMS)
+    assert any("Ground control targets" in i.item for i in bom.OPTIONAL_SURVEY)

@@ -172,9 +172,10 @@ data in `config/mission.toml` (original) and `config/mission_v4.toml`
 The VAL list in `requirements.md` §6 is predicted against measured: drag
 polar from motor-off glides, cruise power from battery logs, stall speed,
 pitch doublets against the predicted short-period mode, launch speed,
-coverage rate, endurance, mass and CG (VAL-4), and map accuracy (VAL-9:
-tape-measured distances between ground markers against the map, plus the
-achieved GSD). **VAL-10** (added 2026-12-01) measures Dutch roll damping with
+coverage rate, endurance, mass and CG (VAL-4), and the achieved GSD (VAL-9,
+shown by measuring objects of known size in the map). The ground-marker
+map-accuracy test is optional and deferred (Ethan, 2026-12-08: survey gear
+dropped from the BOM, absolute-accuracy claim dropped). **VAL-10** (added 2026-12-01) measures Dutch roll damping with
 yaw doublets.
 
 ### 3.4 Flying site and conditions
@@ -480,7 +481,7 @@ and in summary:
 | 15 | Shipping and tax | Per-seller shipping, Las Cruces GRT 8.39 % |
 | 16 | Crash replacement spar tubes | A full spare spar set |
 | 17 | Flight spares, 15 % contingency | 2 servos, blade pairs, a second pack. The 15 % contingency was added, then removed by Ethan on 2026-12-04 |
-| 18 | No markers or GPS for map accuracy | 10 checkerboard targets, stakes, a 100 m tape, phone GNSS. RTK: borrow from NMSU surveying, not in the totals |
+| 18 | No markers or GPS for map accuracy | Rev 2 added 10 checkerboard targets, stakes, a 100 m tape, phone GNSS; rev 6 dropped them (Ethan, 2026-12-08): GSD is shown from known objects in the map, marker test optional later |
 | 19 | "I want telemetry" | SiK pair, sized into the v4 pod |
 | 20 | Compare with quadcopters | At 3 cm a quad covers about a quarter of the area per battery. Density altitude hurts both about equally (about 11 % power), so don't claim otherwise |
 | 21 | Identify the users | NMSU Extension rangeland (Spackman) and USDA-ARS Jornada first; pecans, chile and arroyo flood mapping second; non-DJI buyers after the FCC Covered List (22 Dec 2025) |
@@ -806,7 +807,7 @@ is and whether the repo has a copy.
 | Folder / file | What it is | In the repo? |
 |---|---|---|
 | `bom/bom.md`, `bom/bom.csv` | BOM rev 2 copies | yes, and newer (`docs/bom.*`) |
-| `bom/v2/Manta_Mapper_BOM_rev6.pdf`, `bom/v2/bom_rev6.html` | **designed PDF of the current BOM** (rev 6, v5 baseline, 15 % contingency back, $2,789) and its HTML source | **no**, the only PDF of the current BOM |
+| `bom/v2/Manta_Mapper_BOM_rev6.pdf`, `bom/v2/bom_rev6.html` | **designed PDF of the current BOM** (rev 6, v5 baseline, 15 % contingency back, survey gear dropped) and its HTML source | **no**, the only PDF of the current BOM |
 | `bom/v2/Manta_Mapper_BOM_rev5.pdf` | rev 5 PDF (PR 32, v4, no contingency, $2,480) | no, superseded |
 | `bom/v2/Manta_Mapper_BOM_rev3.pdf`, `rev4.pdf` | earlier BOM PDFs (with the 15 % contingency) | no, superseded |
 | `bom/v2/Manta_Mapper_BOM_rev2.pdf`, `bom/v2/bom.html` | rev 2 PDF and its HTML source | no, superseded |
