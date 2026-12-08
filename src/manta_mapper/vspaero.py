@@ -878,6 +878,7 @@ def plot_span_loading(lod_path: str, path: str, title: str = "") -> dict:  # pra
 
 
 def main(argv: list[str] | None = None) -> None:  # pragma: no cover - CLI
+    global DESIGN_MASS_KG
     p = argparse.ArgumentParser(prog="python -m manta_mapper.vspaero", description=__doc__.split("\n\n")[0])
     sub = p.add_subparsers(dest="cmd", required=True)
     pp = sub.add_parser("prepare", help="write OpenVSP scripts for the optimizer finalists")
@@ -894,12 +895,15 @@ def main(argv: list[str] | None = None) -> None:  # pragma: no cover - CLI
         q.add_argument("mission", help="mission TOML")
         q.add_argument("--optimizer", default="docs/optimizer_result.json")
         q.add_argument("-n", type=int, default=3, help="number of finalists")
+        q.add_argument("--mass", type=float, default=DESIGN_MASS_KG,
+                       help="design mass for trim and modes, kg (1.5 for M1.6/M1.6b; v5 uses 1.8)")
     pp.add_argument("--out", default="vsp_runs")
     pa.add_argument("--runs", default="vsp_runs")
     pa.add_argument("--report")
     pa.add_argument("--json")
     pa.add_argument("--plots")
     a = p.parse_args(argv)
+    DESIGN_MASS_KG = a.mass
     req = MissionRequirements.from_toml(a.mission)
     result = json.loads(Path(a.optimizer).read_text())
     if a.cmd == "prepare":
