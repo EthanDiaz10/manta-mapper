@@ -1,0 +1,55 @@
+{
+ "span_m": 2.2,
+ "area_m2": null,
+ "mapper": {
+  "error": "",
+  "propulsion": "SunnySky X2814 900KV + folding 10x7 + 4S1P Molicel P45B",
+  "feasible": false,
+  "metrics": {
+   "stall_speed_m_s": 7.526480411329541,
+   "dutch_roll_damping": 0.09400912000235623,
+   "spiral_rate_per_s": 0.04619475628196846,
+   "short_period_damping": 0.6743367922886988,
+   "mass_built_kg": 1.6642970657447926,
+   "wing_loading_kg_m2": 2.9256466826834906,
+   "cruise_elevon_sm5_deg": 4.307924443710535,
+   "cruise_elevon_sm10_deg": 2.039415711052694,
+   "tip_stall_margin": 0.2355316715673883,
+   "cn_beta": 0.0034328128955998503,
+   "window_low_m_s": 9.784424534728403,
+   "propulsion_fails": 0.0
+  },
+  "failed": [
+   "cruise elevon at SM 5 %, |deg| (AC-8): 4.308 vs 3.000",
+   "as-built mass, kg (margin to design mass): 1.664 vs 1.530"
+  ]
+ },
+ "fire_design_mass_kg": 3.84,
+ "fire": {
+  "error": "",
+  "propulsion": "SunnySky X2820 920KV (typical, verify) + folding 12x6 + 4S2P Molicel P45B",
+  "feasible": false,
+  "metrics": {
+   "stall_speed_m_s": 10.604178956113277,
+   "dutch_roll_damping": 0.06949450849668128,
+   "spiral_rate_per_s": 0.05427610290777732,
+   "short_period_damping": 0.5166182295311086,
+   "mass_built_kg": 2.0839058535926607,
+   "wing_loading_kg_m2": 6.2413795897247795,
+   "cruise_elevon_sm5_deg": 3.648843305744925,
+   "cruise_elevon_sm10_deg": 0.7212534351214911,
+   "tip_stall_margin": 0.20296828201166517,
+   "cn_beta": 0.004983461285509314,
+   "window_low_m_s": 13.78543264294726,
+   "propulsion_fails": 0.0
+  },
+  "failed": [
+   "cruise elevon at SM 5 %, |deg| (AC-8): 3.649 vs 3.000",
+   "Dutch roll damping: 0.069 vs 0.080"
+  ]
+ },
+ "sensor_room_kg": 1.18,
+ "spar": {
+  "error": "no spar layout passes every check"
+ }
+}

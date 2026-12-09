@@ -254,8 +254,26 @@ ESCS_M110 = ESCS + (ESC("60 A BLHeli_32 ESC", 60, 0.050, 30),)
 PACKS_M31 = PACKS_M110 + (Pack(CELLS[2], 4, 1), Pack(CELLS[1], 4, 1))
 
 
+#: M4.1 (dual-use study): the fire setup flies at ~2.5-4 kg off a catapult. Adds a 2820-class motor, 12-13 in
+#: folding props, 4S2P packs and an 80 A ESC. Motor figures are TYPICAL published values (assumed: check the
+#: datasheet of the exact motor before buying); costs are rough.
+MOTORS_M41 = MOTORS_M110 + (
+    Motor("SunnySky X2820 800KV (typical, verify)", 800, 0.040, 1.0, 0.175, 55, 60, length_m=0.050, diameter_m=0.035),
+    Motor("SunnySky X2820 920KV (typical, verify)", 920, 0.032, 1.2, 0.175, 60, 60, length_m=0.050, diameter_m=0.035),
+)
+PROPS_M41 = PROPS_M110 + tuple(
+    Prop(f"folding {d:g}x{p:g} (nylon blades, 40 mm yoke, spinner)", d, p, m, c)
+    for d, p, m, c in ((12, 8, 0.027, 13), (13, 8, 0.030, 14))
+)
+PACKS_M41 = PACKS_M31 + (Pack(CELLS[2], 4, 2), Pack(CELLS[1], 4, 2))
+ESCS_M41 = ESCS_M110 + (ESC("80 A BLHeli_32 ESC", 80, 0.075, 45),)
+
+
 def catalogue(name: str = "m15"):
-    """(motors, props, packs, escs) for a named catalogue: "m15" (M1.5-M1.6b), "m110" (M1.10) or "m31" (M3.1)."""
+    """(motors, props, packs, escs) for a named catalogue: "m15" (M1.5-M1.6b), "m110" (M1.10), "m31" (M3.1)
+    or "m41" (M4.1 fire setup)."""
+    if name == "m41":
+        return MOTORS_M41, PROPS_M41, PACKS_M41, ESCS_M41
     if name == "m31":
         return MOTORS_M110, PROPS_M110, PACKS_M31, ESCS_M110
     if name == "m110":
@@ -689,8 +707,10 @@ def mission_energy(ps: PropulsionSet, cond: Conditions, req: MissionRequirements
     v = cond.cruise_speed_m_s
     R = ps.pack.resistance_ohm
 
-    def drawn(op: OperatingPoint) -> float:
+    def drawn(op: OperatingPoint | None) -> float:
         # power out of the cells: terminal power + loss in the pack resistance + avionics via the BEC
+        if op is None:  # M4.1: the set can't hold this point (no thrust or no climb): the mission is impossible
+            return math.inf
         return op.electrical_power_w + op.battery_current_a**2 * R + cond.avionics_w / BEC_EFFICIENCY
 
     cruise = for_thrust(ps, cond.drag(polar, cond.survey, v), v, cond.survey, SOC_CRUISE)
@@ -699,7 +719,8 @@ def mission_energy(ps: PropulsionSet, cond: Conditions, req: MissionRequirements
 
     # climb from the field to survey height at full throttle and the best climb speed
     best = (0.0, None, v)
-    for vc in np.arange(max(1.25 * cond.stall_speed_m_s, 10.0), 16.01, 0.5):
+    # M4.1: heavier catapult setups stall near 11 m/s, so search up to 1.6 x stall as well as 16 m/s
+    for vc in np.arange(max(1.25 * cond.stall_speed_m_s, 10.0), max(16.0, 1.6 * cond.stall_speed_m_s) + 0.01, 0.5):
         op = full_throttle(ps, float(vc), cond.field, 0.9)
         rc = (op.thrust_n - cond.drag(polar, cond.field, float(vc))) * vc / cond.weight_n
         if rc > best[0]:
@@ -712,7 +733,8 @@ def mission_energy(ps: PropulsionSet, cond: Conditions, req: MissionRequirements
     t_rest = req.survey.overhead_time_s - t_climb
     e = (drawn(climb) * t_climb + drawn(cruise) * (t_lines + t_rest) + drawn(turn) * t_turn) / 3600
     return MissionEnergy(area_ha, polar.label, cond.mass_kg, plan.survey_time_s + req.survey.overhead_time_s, e,
-                         ps.pack.usable_energy_wh, cruise.electrical_power_w, turn.electrical_power_w, t_climb)
+                         ps.pack.usable_energy_wh, cruise.electrical_power_w if cruise else math.inf,
+                         turn.electrical_power_w if turn else math.inf, t_climb)
 
 
 def endurance_min(ps: PropulsionSet, cond: Conditions, polar: QuadraticPolar, reserve: float,

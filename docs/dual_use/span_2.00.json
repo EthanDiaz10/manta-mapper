@@ -1,0 +1,87 @@
+{
+ "span_m": 2.0,
+ "area_m2": null,
+ "mapper": {
+  "error": "",
+  "propulsion": "SunnySky X2814 900KV + folding 10x7 + 4S1P Molicel P45B",
+  "feasible": false,
+  "metrics": {
+   "stall_speed_m_s": 7.853614033461311,
+   "dutch_roll_damping": 0.08790483106039408,
+   "spiral_rate_per_s": 0.057949055630137844,
+   "short_period_damping": 0.6201987205532146,
+   "mass_built_kg": 1.5586446207589173,
+   "wing_loading_kg_m2": 3.4421232009274583,
+   "cruise_elevon_sm5_deg": 4.032864947610191,
+   "cruise_elevon_sm10_deg": 1.2825182861193587,
+   "tip_stall_margin": 0.16068314886599766,
+   "cn_beta": 0.004424126364455609,
+   "window_low_m_s": 10.209698243499705,
+   "propulsion_fails": 0.0
+  },
+  "failed": [
+   "cruise elevon at SM 5 %, |deg| (AC-8): 4.033 vs 3.000",
+   "as-built mass, kg (margin to design mass): 1.559 vs 1.530"
+  ]
+ },
+ "fire_design_mass_kg": 3.53,
+ "fire": {
+  "error": "",
+  "propulsion": "SunnySky X2820 800KV (typical, verify) + folding 12x8 + 4S2P Molicel P45B",
+  "feasible": false,
+  "metrics": {
+   "stall_speed_m_s": 10.795410015250223,
+   "dutch_roll_damping": 0.06711745722928568,
+   "spiral_rate_per_s": 0.05994130755278246,
+   "short_period_damping": 0.48241103326033413,
+   "mass_built_kg": 1.9803534086067853,
+   "wing_loading_kg_m2": 6.750386055152181,
+   "cruise_elevon_sm5_deg": 3.52033464038999,
+   "cruise_elevon_sm10_deg": 0.25745767167898576,
+   "tip_stall_margin": 0.15289114082583377,
+   "cn_beta": 0.005756273069559278,
+   "window_low_m_s": 14.03403301982529,
+   "propulsion_fails": 0.0
+  },
+  "failed": [
+   "cruise elevon at SM 5 %, |deg| (AC-8): 3.520 vs 3.000",
+   "Dutch roll damping: 0.067 vs 0.080"
+  ]
+ },
+ "sensor_room_kg": 1.02,
+ "spar": {
+  "layout": [
+   "14x12 pultruded",
+   "12x10 pultruded",
+   "10x8 pultruded"
+  ],
+  "mass_g": 117.19775023549192,
+  "checks": {
+   "tube buried in the foam with 2 mm cover (spare depth)": [
+    0.0004882263051968396,
+    0.0,
+    "True"
+   ],
+   "spar strength (ultimate, bending + torsion)": [
+    0.6511113825021563,
+    0.8,
+    true
+   ],
+   "crushing at the sleeve mouth (ultimate)": [
+    0.17293638601662387,
+    0.8,
+    "True"
+   ],
+   "tip deflection, level flight 1.5 kg": [
+    0.008943036533013732,
+    0.012,
+    true
+   ],
+   "elevon reversal speed": [
+    38.4,
+    45.698839383739575,
+    true
+   ]
+  }
+ }
+}

@@ -255,3 +255,54 @@ line by line as still needed, superseded or missing against BOM rev 6.
 - Livox Mid-360 specs: https://www.livoxtech.com/mid-360/specs ; Alphasense OPC-N3: https://www.alphasense.com/products/view-by-target-gas/opc-n3 ;
   Prophesee GenX320 for Pi 5: https://www.cnx-software.com/2025/08/27/prophesee-starter-kit-genx320-camera-for-raspberry-pi-5-enables-low-latency-event-detection/ ;
   Teledyne FLIR Boson+ pricing: https://www.oemcameras.com/?p=23994
+
+## 10. Dual use: one airframe, two setups (M4.1)
+
+Ethan's decision (2026-12-08): make the wildfire case work. Use **one airframe with two setups**, and leave the span
+open rather than holding v5's 1.80 m. Every limit is a number in a config file that the designer sets. The tools report
+what each choice costs.
+
+- **Mapper setup:** `config/mission_v5.toml`. Hand launch, 1.8 kg design (the 85 % as-built rule applies), Pi 5 nose,
+  4S1P pack, belly landing.
+- **Fire setup:** `config/mission_fire.toml`. Catapult launch (stall limit 11.5 m/s, sized at 11.0 m/s), cruise 18 m/s,
+  a 2 Hz global-shutter camera, a sensor nose, 4S2P pack, net recovery, and a 10 m/s plume gust at 20 m/s.
+- **What carries over:** the pod (same parts) and the outer-panel shape. The span trade below scales the panels
+  (span, root chord and fin length grow with span / 1.80 m).
+
+Run: `python tools/dual_use_span_trade.py <span>`, one process per span. It uses the full analysis chain
+(`optimize.evaluate`, full VLM), plus `structures.run` at the fire mass. Raw output is in `docs/dual_use/`.
+
+| Span | Mapper stall at 1.8 kg (model) | Mapper Dutch roll | Fire design mass (stall ~10.9 m/s) | **Sensor room** | Fire propulsion | Fire Dutch roll | Spar at fire mass |
+|---|---|---|---|---|---|---|---|
+| 1.80 m (v5) | 8.72 m/s | 0.082 | 2.87 kg | **0.69 kg** | X2820 920KV, 13x8, 3S2P P45B: passes | 0.062 | v5 tubes pass (0.64 of allowable) |
+| **2.00 m** | **7.85 m/s** | 0.088 | 3.53 kg | **1.02 kg** | X2820 800KV, 12x8, 4S2P P45B: passes | 0.067 | 14x12 > 12x10 > 10x8, 117 g: passes |
+| 2.20 m | 7.53 m/s | 0.094 | 3.84 kg | 1.18 kg | X2820 920KV, 12x6, 4S2P: passes | 0.069 | no stock tube set passes |
+| 2.40 m | 7.26 m/s | 0.101 | 4.14 kg | 1.33 kg | fails one check | 0.071 | no stock tube set passes; tip-strike bank fails |
+
+Sensor room = 85 % of the fire design mass minus the fire build's as-built mass without sensors. The mapper's as-built
+mass grows with span (1.47 / 1.56 / 1.66 / 1.82 kg). Under the 85 % rule its design mass becomes ~1.84 kg at 2.0 m,
+which still stalls at ~7.9 m/s.
+
+**Pick: 2.0 m.** It gives the fire setup ~1.0 kg of sensor room, enough for the turbulence, weather, particulate, gas and
+thermal set in section 4. It also gives the mapper ~0.9 m/s more hand-launch margin than v5, which fits the
+robust-margin rule. Its spar is still a stock pultruded set. Going to 2.2 m adds only ~0.16 kg of room but needs a
+custom spar. 2.0 m costs ~90 g on the mapper and is bigger to carry: that trades against the earlier "smaller plane"
+wish.
+
+**Still open in the fire setup (fixable, not stoppers):**
+
+1. **Dutch roll 0.06-0.07** against 0.08, from the higher speed and weight. The tip fins are already swap parts, so the
+   fire setup gets larger fins, an ArduPilot yaw damper, or both. Re-check in VSPAERO.
+2. **Cruise elevon at the aft CG (SM 5 %) is 3.5-3.8 deg** against 3 deg. The mapper shows the same 3.6 deg in the raw
+   full model at 1.80 m, so it is a shared trim item. Fix it with reflex or washout, or narrow the aft CG limit.
+3. **Camera wedge per nose:** the fire setup cruises at a different pitch, so its nose carries its own camera wedge.
+4. **The X2820 motor figures are typical published values.** Check the datasheet before any purchase.
+5. **Mass growth of the sensors themselves** is inside the 1.0 kg room. Weigh the real parts as they are chosen.
+
+**Changes this needed in the tools (M4.1):**
+- `propulsion.py`: catalogue `m41` (2820-class motors, 12-13 in folding props, 4S2P packs, 80 A ESC). The energy check
+  no longer crashes when a heavy set cannot climb (it reports the mission as impossible). The best-climb search now
+  reaches 1.6 x stall for catapult-class stalls.
+- `config/mission_fire.toml`: the fire mission as inputs, kept side by side with `mission_v5.toml`.
+- Next step for the tools: a two-setup check that evaluates both missions on one geometry and reports the worse of
+  each check, the same way "printed and glass both pass" works today.
