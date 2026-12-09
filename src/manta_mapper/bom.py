@@ -34,7 +34,7 @@ import argparse
 import csv
 import json
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 C1128 = "checked 2026-11-28"
@@ -55,7 +55,7 @@ class Item:
     vendor: str
     link: str
     price: str  # C1128 / C1201 / EST
-    owned: str = ""  # "", "owned", "borrowed"
+    owned: str = ""  # "", "owned", "borrowed", "bought" (already purchased by the professor, 2026-12-08)
     notes: str = ""
     total_override: float | None = None  # when the seller price is for the lot, not per unit
 
@@ -154,12 +154,11 @@ ITEMS: list[Item] = [
          C1208, notes="in stock; 108 g, 3-4S, 50 A for 30 s, shaft for a collet mount. The older non-V3 X2814 900 KV is "
                       "$29.99 but only 1 was left (4 mm shaft); the V3 is the robust pick. Replaces the X2814 1100 KV "
                       "(3S design). Measure the shaft before buying the collet"),
-    Item("shared", "Propulsion", "32-bit 60 A 2-6S plane ESC with 5 A BEC (V-Good RC)", "60 A ESC, kept for v5 (2-6S covers "
-         "the 4S pack, and 4S draws less current than v4's 3S); pull the red wire from its signal plug", 1, 23.99, "GetFPV",
-         "https://www.getfpv.com/v-good-rc-32-bit-60a-2-6s-brushless-esc-for-rc-airplane.html", C1202,
-         notes="in stock; 58 g. The design names BLHeli_32, which is discontinued as single plane ESCs; this one is "
-               "32-bit and programmable but the page doesn't name the firmware. ArduPilot drives it with plain PWM, "
-               "so nothing depends on BLHeli_32. Replaces the Skywalker 40A"),
+    Item("shared", "Propulsion", "Hobbywing Skywalker 40A V2 ESC (3-4S)", "ESC: the one the professor already "
+         "bought, reused for v5; pull the red wire from its signal plug", 1, 22.50, AZ, "", EST, owned="bought",
+         notes="v5 static full-throttle current is ~28 A on a hot day at the field and ~30 A on a cold day (model), "
+               "right at the 75 % derating rule for a 40 A ESC (30 A). Log a static full-throttle run with the FC's "
+               "current sensor on the bench; if it reads over 30 A, buy the 60 A 2-6S ESC (V-Good RC, $23.99, GetFPV)"),
     Item("shared", "Propulsion", "Aloft 30 mm folding-prop spinner (8 mm yoke, 3 mm pins)", "pusher prop hub (CAD: 30 mm spinner)",
          1, 10.25, "Aloft Hobbies", "https://alofthobbies.com/collections/spinners-for-folding-props", C1202),
     Item("shared", "Propulsion", "Aloft folding-spinner collet, bore = motor shaft (5 mm listed)", "clamps the spinner to the shaft",
@@ -181,7 +180,9 @@ ITEMS: list[Item] = [
     Item("shared", "Camera", "Raspberry Pi Camera Module 3, standard lens (not Wide)", "3 cm/px survey camera", 1, 32.95,
          "SparkFun", "https://sparkfun.com/products/21331", C1202),
     Item("shared", "Camera", "Camera cable Mini-to-Standard (22 to 15 pin), 200 mm", "Camera Module 3 to the Pi 5 (same 22-pin connector as the Zero)", 1,
-         7.29, AZ, _amz("B0CNDBGTBZ"), C1128),
+         7.29, AZ, _amz("B0CNDBGTBZ"), C1128,
+         notes="crossed out on the professor's list: if her CanaKit Pi Zero 2 W kit came with a Zero camera cable, "
+               "that one fits the Pi 5 too and this line drops"),
     Item("shared", "Camera", "Raspberry Pi 5, 4 GB", "camera computer (Ethan, 2026-12-02: the only one; replaces the "
          "Pi Zero 2 W). 12 MP full-res stills at ~1 Hz with headroom for a better sensor later", 1,
          110.00, "SparkFun", "https://www.sparkfun.com/raspberry-pi-5-4gb.html", C1202,
@@ -363,6 +364,106 @@ ITEMS: list[Item] = [
          "resin ratio, sanding glass dust", 1, 59.00, AZ, "", EST),
 ]
 
+# --------------------------------------------------------------------------
+# Already purchased (professor's marked list, rev 6 update 2026-12-09)
+# --------------------------------------------------------------------------
+#: Ethan's professor ordered from the PR 25 BOM (audited 2026-12-01) and marked what she bought (Amazon cart,
+#: updated 2026-12-08). These lines are marked "bought" and leave the to-buy totals. Key = start of the item name.
+PROF_BOUGHT: dict[str, str] = {
+    "Emax ES08MD II 12 g digital": "",
+    "Pushrods 1.2 x 200 mm": "",
+    "Du-Bro 1/2A nylon control horns": "",
+    "Servo extension leads": "",
+    "Raspberry Pi Camera Module 3": "",
+    "XT60 male/female": "",
+    "3.5 mm bullet motor extension": "",
+    "Heat-shrink tubing kit": "",
+    "Lystaii M2 nylon standoff": "",
+    "RadioMaster Pocket ELRS": "",
+    "Zeee LiPo-safe bag": "",
+    "Fluorescent orange vinyl tape": "",
+    "Nichrome 80 wire": "",
+    "Aluminium foil tape": "",
+    "Bob Smith BSI-205": "",
+    "Beacon Foam-Tac": "",
+    "M3 stainless socket-head": "",
+    "N52 disc magnets 10x3": "",
+    "N52 disc magnets 6x2": "",
+    "Carbon rod 3 mm": "",
+    "BOMEI filament": "",
+    "VELCRO Extreme": "",
+    "colorFabb LW-ASA": "",
+    "Carbon tube 12x10 x 1000 mm|epp": "",
+    "Carbon tube 10x8 x 500 mm (2-pack)|epp": "",
+    "Carbon tube 8x6 x 500 mm (2-pack)|epp": "",
+    "Carbon tube 14x12 x 400 mm": "",
+    "Carbon strip 10 x 1 x 1000 mm, pultruded": "",
+    "Laminating film 1.5-1.7 mil": "bought as a School Smart 1.5 mil laminating roll, 25 in x 200 ft: confirm it is "
+                                   "heat-activated film that bonds with the covering iron before cutting panels",
+    "VEVOR 3.5 CFM": "bought; its set includes the vacuum gauge and hose",
+    "Sealant tape": "bought as Protecto Wrap BT25XL butyl flashing tape: test that it holds a vacuum on a scrap bag first",
+    "Mylar (Dura-Lar)": "",
+    "Filler primer": "",
+    "Kevlar shears": "",
+    "Sandpaper 120-400": "crossed out on the purchase list (on hand)",
+}
+
+#: Lines the professor bought only part of: (bought part, still to buy). Key = start of the item name.
+PROF_SPLITS: dict[str, tuple[tuple[str, float, str], tuple[str, float, str]]] = {
+    "Vacuum gauge, bleed valve": (("Vacuum gauge + hose (came with the VEVOR pump set)", 15.00, ""),
+                                  ("Bleed valve + tee (DIY bag port)", 10.00, "")),
+    "Peel ply (polyester fabric)": (("Peel ply (polyester fabric) + breather (quilt batting)", 12.00, ""),
+                                    ("4-6 mil plastic sheeting for the bags", 8.00, "")),
+    "Partall #2 paste wax": (("Partall #2 paste wax 12 oz", 9.95, ""),
+                             ("PVA #10 release 16 oz", 6.15, "still needed before the molds")),
+    "Mixing cups and sticks": (("Mixing cups", 12.00, ""),
+                               ("Mixing sticks, nitrile gloves", 20.00, "check the lab first")),
+    "0.1 g scale, P100 respirator": (("P100 respirator, fabric shears", 34.00, ""),
+                                     ("0.1 g scale, safety glasses", 25.00, "check the lab first")),
+}
+
+
+def _apply_purchases(items: list[Item]) -> list[Item]:
+    out = []
+    for i in items:
+        split = next((v for k, v in PROF_SPLITS.items() if i.item.startswith(k)), None)
+        if split:
+            (n1, c1, note1), (n2, c2, note2) = split
+            out.append(replace(i, item=n1, qty=1, unit_usd=c1, total_override=None, owned="bought",
+                               notes=note1 or "bought by the professor (2026-12-08 list)"))
+            out.append(replace(i, item=n2, qty=1, unit_usd=c2, total_override=None, notes=note2))
+            continue
+        hit = None
+        for k, note in PROF_BOUGHT.items():
+            name, _, sec = k.partition("|")
+            if i.item.startswith(name) and (not sec or i.section == sec):
+                hit = note
+                break
+        if hit is not None and not i.owned:
+            i = replace(i, owned="bought", notes=(hit or "bought by the professor (2026-12-08 list)")
+                        + (f". {i.notes}" if i.notes else ""))
+        out.append(i)
+    return out
+
+
+ITEMS = _apply_purchases(ITEMS)
+
+#: Bought from the earlier BOM but not used by the v5 design. NOT in the totals; how each can still be used.
+BOUGHT_NOT_USED: list[tuple[str, float, str]] = [
+    ("SunnySky X2216 V3 1100 KV, long shaft (BuddyRC)", 24.99,
+     "Not enough thrust for v5 at 1.8 kg (the reason v4 moved to the 2814 class), and on 4S with a 10x7 it would run "
+     "past its current rating. Uses: bench motor for checking the FC, ESC and prop direction before the X2814 arrives; "
+     "a spare for a small foamie. If the order has not shipped, cancel it."),
+    ("5 V 3 A UBEC (2-pack)", 11.99,
+     "The flying Pi 5 gets the 5 V 5 A UBEC. Uses: bench power for the Pi 5 + camera while writing the camera "
+     "software (fine at 3 A with no USB devices), and a spare 5 V rail for the SiK radio or Remote ID tests."),
+    ("Raspberry Pi Zero 2 W (CanaKit Starter MAX kit, 64 GB card)", 16.35,
+     "The Pi 5 replaced it as the flight computer. Uses: the kit's 64 GB card goes in the Pi 5; the Zero itself can "
+     "run early camera and trigger tests on the bench, or log on the ground. If the kit includes a Zero camera "
+     "cable, it fits the Pi 5 too (same 22-pin connector), so the camera cable line can be dropped."),
+]
+
+
 #: Map-accuracy survey gear, dropped from the BOM on 2026-12-08 (Ethan). Ground resolution (VAL-9) is shown
 #: without markers by measuring objects of known size in the map; the absolute-accuracy claim is dropped. The
 #: marker test (VAL-10 map accuracy) is an optional later test, and this is what it would need. NOT in the totals.
@@ -479,6 +580,10 @@ REV6_CHANGES: list[tuple[str, str]] = [
     ("Survey gear dropped (-$87 parts)", "Ethan, 2026-12-08: ground markers, stakes and the 100 m tape are out of "
      "the totals. Resolution is shown by measuring known objects in the map; the marker test is optional later "
      "(listed under Not in the totals)."),
+    ("Professor's purchases taken out of the to-buy totals (2026-12-09)", "She ordered from the PR 25 list. Lines "
+     "she bought are marked bought, part-bought lines are split, and the three bought parts v5 doesn't use (X2216 "
+     "motor, 3 A UBECs, Pi Zero 2 W kit) are listed with reuse ideas. Her Skywalker 40A ESC is reused instead of "
+     "buying the 60 A one."),
     ("EPP: 2 sheets -> 1", "At 1.80 m the two panels nest on one 24 x 48 in sheet again (1157 x 423 mm), saving $40 "
      "plus foam shipping on the order. Spar tubes, glass and film already covered 1.87 m, so they cover 1.80 m "
      "(sizing table below)."),
@@ -530,6 +635,7 @@ def totals(items=ITEMS) -> dict:
         "test_then_composite_without_owned": round(sum(s_new[k] for k in test + comp), 2),
         "composite_add_on": round(sum(s[k] for k in comp), 2),
         "owned_value": round(sum(i.total for i in items if i.owned), 2),
+        "bought_value": round(sum(i.total for i in items if i.owned == "bought"), 2),
         "checked_value": round(sum(i.total for i in items if i.verified), 2),
         "estimate_value": round(sum(i.total for i in items if not i.verified), 2),
     }
@@ -646,27 +752,30 @@ def render_md(items=ITEMS) -> str:
     L.append("# Bill of materials: test airframe, then composite airframe\n")
     L.append("Every project cost for building and flying the Manta Mapper at the current 1.80 m v5 baseline "
              "(PR 35; rev 6, 2026-12-08): electronics, both airframes, all tooling and consumables, radio, charger and FAA fees. "
-             "Items Ethan already owns or borrows are listed too and marked, so the first total is the true "
-             "project cost and the second is what is left to buy. The build plan is a cheaper test airframe "
+             "Items Ethan already owns or borrows, and the parts the professor already bought (her marked "
+             "purchase list, 2026-12-08), are listed too and marked, so the first total is the true project cost "
+             "and the second is what is left to buy. The build plan is a cheaper test airframe "
              "first (printed LW-ASA pod + EPP panels under film), then the composite airframe (vacuum-bagged "
              "glass over XPS panels + molded glass pod). Electronics, radio, charger and the shared tools move "
              "from one airframe to the next, so they are bought once.\n")
     L.append("Generated by `python -m manta_mapper.bom --md docs/bom.md --csv docs/bom.csv`; the same list is in "
              "[bom.csv](bom.csv). **✓** = price read on the linked page on that date, **est.** = estimate "
-             "(configurator price, hardware store, or a generic item). Nothing is to be ordered yet: the "
-             "physical build is on hold.\n")
+             "(configurator price, hardware store, or a generic item). Owned column: **bought** = already "
+             "purchased by the professor, **owned** / **borrowed** = Ethan has it.\n")
     L.append("## Totals\n")
-    L.append("| Section | All-in | Without owned items |")
+    L.append("| Section | All-in | Left to buy (without owned or bought) |")
     L.append("|---|---:|---:|")
     for k, name in SECTIONS.items():
         L.append(f"| {name} | {_money(s[k])} | {_money(sn[k])} |")
     L.append(f"| **Test airframe and flight tests (1 + 2 + 3 + 6)** | **{_money(t['test_only'])}** | "
              f"**{_money(t['test_only_without_owned'])}** |")
-    L.append(f"| Composite add-on (4 + 5) | {_money(t['composite_add_on'])} | {_money(t['composite_add_on'])} |")
+    L.append(f"| Composite add-on (4 + 5) | {_money(t['composite_add_on'])} | "
+             f"{_money(t['sections_without_owned']['composite'] + t['sections_without_owned']['comp_tools'])} |")
     L.append(f"| **Test, then composite (1-6)** | **{_money(t['test_then_composite'])}** | "
              f"**{_money(t['test_then_composite_without_owned'])}** |")
     L.append("")
-    L.append(f"Owned or borrowed items are worth about {_money(t['owned_value'])}. "
+    L.append(f"Already bought by the professor: {_money(t['bought_value'])}; owned or borrowed by Ethan: "
+             f"{_money(t['owned_value'] - t['bought_value'])}. "
              f"Of the full test-then-composite total, {_money(t['checked_value'])} is checked prices and "
              f"{_money(t['estimate_value'])} is estimates.\n")
     L.append("## Budget to plan on: parts, shipping and tax\n")
@@ -739,7 +848,7 @@ def render_md(items=ITEMS) -> str:
                 L.append(_row_md(i))
         L.append(f"| **Subtotal** | | | **{_money(s[k])}** | | | |")
         if sn[k] != s[k]:
-            L.append(f"| Without owned items | | | {_money(sn[k])} | | | |")
+            L.append(f"| Left to buy | | | {_money(sn[k])} | | | |")
         L.append("")
 
     L.append("## Audit, 2026-12-02: is every line used, and does it fit?\n")
@@ -768,6 +877,12 @@ def render_md(items=ITEMS) -> str:
     L.append("- **LW-ASA:** ~190 g is left after the test build for the composite build's printed internals "
              "(camera mount, nacelle, ribs).")
     L.append("- **Hot-wire rig** cuts the EPP panels first, then the XPS cores.\n")
+    L.append("## Bought by the professor but not used by v5 (not in the totals)\n")
+    L.append("| Item | Paid | How it can still be used |")
+    L.append("|---|---:|---|")
+    for n, c, use in BOUGHT_NOT_USED:
+        L.append(f"| {n} | {_money(c)} | {use} |")
+    L.append("")
     L.append("## Not in the totals\n")
     L.append("- Laptop (Mission Planner, SITL, WebODM) and the 3D printer.")
     L.append("- AMA membership (~$85/year, optional; includes liability insurance).")

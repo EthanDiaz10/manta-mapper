@@ -14,7 +14,7 @@ def test_every_item_is_sectioned_and_marked():
     for i in bom.ITEMS:
         assert i.section in bom.SECTIONS
         assert i.price in (bom.C1128, bom.C1201, bom.C1202, bom.C1208, bom.EST)
-        assert i.owned in ("", "owned", "borrowed")
+        assert i.owned in ("", "owned", "borrowed", "bought")
     # the aramid belly ply is baseline now (2026-12-02)
     assert any("Kevlar 285" in i.item and i.section == "composite" for i in bom.ITEMS)
 
@@ -55,3 +55,16 @@ def test_survey_gear_is_out_of_the_totals():
     assert "survey" not in bom.SECTIONS  # Ethan dropped it, 2026-12-08
     assert not any("Ground control targets" in i.item for i in bom.ITEMS)
     assert any("Ground control targets" in i.item for i in bom.OPTIONAL_SURVEY)
+
+
+def test_professor_purchases_leave_the_to_buy_totals():
+    t = bom.totals()
+    assert t["bought_value"] > 300
+    bought = [i for i in bom.ITEMS if i.owned == "bought"]
+    assert any("Pocket ELRS" in i.item for i in bought)
+    assert any("Skywalker 40A" in i.item for i in bought)  # her ESC is reused for v5
+    assert not any("60 A" in i.item for i in bom.ITEMS if i.section == "shared")
+    # part-bought lines are split: the PVA release is still to buy, the wax is bought
+    assert any(i.item.startswith("PVA #10") and not i.owned for i in bom.ITEMS)
+    assert any(i.item.startswith("Partall #2") and i.owned == "bought" for i in bom.ITEMS)
+    assert {n.split(",")[0] for n, _, _ in bom.BOUGHT_NOT_USED} >= {"SunnySky X2216 V3 1100 KV"}
