@@ -281,12 +281,13 @@ ITEMS: list[Item] = [
          AZ, _amz("B0DSK31N4Y"), C1128),
     Item("epp", "Spar", "Carbon strip 10 x 1 x 1000 mm, pultruded", "carry-through caps, 2 x 309 mm", 1, 20.94, AZ,
          _amz("B09Q8FF7RR"), C1128),
-    Item("epp", "Wing", "EPP foam 1.9 lb (1.5 ok), 1.5 x 24 x 48 in", "both panels nested on one sheet + fins + skid "
-         "rails", 1, 40.00, "FoamByMail", "https://www.foambymail.com/EPP15/expanded-polypropylene-foam-1-5lb.html", EST,
-         notes="price in their configurator. Back to one sheet with the v5 planform (PR 35): the two-panel nest is "
-               "1157 x 423 mm, which fits a 1219 x 610 mm sheet with a ~185 mm strip left for fins and skids (v4's "
-               "nest was 1220 mm long and needed two). Order a second sheet only if a panel cut is spoiled. Save the "
-               "offcuts for the composite build's fins and skids"),
+    Item("epp", "Wing", "EPP foam 1.5 lb, 1.5 x 14 x 48 in", "one wing panel per sheet (turned along its sweep) + "
+         "fins and skid rails from the strips", 2, 24.00, "FoamByMail",
+         "https://www.foambymail.com/EPP15/expanded-polypropylene-foam-1-5lb.html", EST,
+         notes="14 in wide is the size the site offers (Ethan, 2026-12-09: no 24 in sheet). A v5 panel laid along its "
+               "swept spar needs a 263 x 927 mm strip (10.3 x 36.5 in), so one panel fits each 14 x 48 sheet with a "
+               "~3.5 in side strip and an ~11 in end piece left for fins and skids. Two panels side by side need "
+               "21 in, so it is two sheets. Price is an estimate: read it in their configurator"),
     Item("epp", "Wing", "Laminating film 1.5-1.7 mil, by the foot", "skin over the EPP panels and fins", 15, 1.25,
          "RaceDayQuads", "https://www.racedayquads.com/products/laminating-film-by-the-foot-choose-your-thickness",
          EST, notes="WREKD film"),
@@ -584,8 +585,8 @@ REV6_CHANGES: list[tuple[str, str]] = [
      "she bought are marked bought, part-bought lines are split, and the three bought parts v5 doesn't use (X2216 "
      "motor, 3 A UBECs, Pi Zero 2 W kit) are listed with reuse ideas. Her Skywalker 40A ESC is reused instead of "
      "buying the 60 A one."),
-    ("EPP: 2 sheets -> 1", "At 1.80 m the two panels nest on one 24 x 48 in sheet again (1157 x 423 mm), saving $40 "
-     "plus foam shipping on the order. Spar tubes, glass and film already covered 1.87 m, so they cover 1.80 m "
+    ("EPP: two 14 x 48 in sheets", "FoamByMail only offers 14 in wide EPP (Ethan, 2026-12-09). A v5 panel turned "
+     "along its sweep fits a 10.3 x 36.5 in strip, so one panel per sheet, two sheets (~$48 est.). Spar tubes, glass and film already covered 1.87 m, so they cover 1.80 m "
      "(sizing table below)."),
 ]
 
@@ -663,6 +664,10 @@ def current_design_json() -> Path:
     return v4 if v4.exists() else docs / "optimizer_result.json"
 
 
+#: EPP sheet bought (length x width, inches): FoamByMail offers 1.5 x 14 x 48 (Ethan, 2026-12-09).
+EPP_SHEET_IN = (48, 14)
+
+
 def epp_sheets(items=ITEMS) -> int:
     return int(sum(i.qty for i in items if i.section == "epp" and i.item.startswith("EPP foam")))
 
@@ -671,7 +676,7 @@ def sizing_check(result_json: str | Path | None = None, x: dict | None = None) -
     """Do the bought lengths and sheets still cover the current geometry?
 
     Uses the v5 baseline planform (``V5_X``) unless an optimizer result file or a planform dict is given: panel length along the spar, the tip tube's cut length
-    (M2.2 layout: 8x6 from 417 mm to the tip), whether two panels nest on one 24 x 48 in EPP sheet,
+    (M2.2 layout: 8x6 from 417 mm to the tip), whether two panels nest on one EPP sheet (else one panel per sheet, turned along its sweep),
     and how much 2 oz glass the panel skins need against the 3 yd pack.
     """
     if x is None:
@@ -690,8 +695,15 @@ def sizing_check(result_json: str | Path | None = None, x: dict | None = None) -
     le_offset = semi * math.tan(math.radians(sweep))
     nest_len = semi + le_offset  # two panels nested nose-to-tail make a parallelogram this long
     nest_w = cr + ct
-    sheet_l, sheet_w = 48 * 0.0254, 24 * 0.0254
-    one_len, one_w = semi, le_offset + ct  # a single panel, span along the sheet
+    sheet_l, sheet_w = EPP_SHEET_IN[0] * 0.0254, EPP_SHEET_IN[1] * 0.0254
+    # a single panel, turned on the sheet to its narrowest strip (along the sweep): min-width bounding box
+    pts = [(0.0, 0.0), (cr, 0.0), (le_offset + ct, semi), (le_offset, semi)]
+    one_w, one_len = min(
+        ((max(w) - min(w)), (max(ln) - min(ln)))
+        for a in (math.radians(d / 4) for d in range(720))
+        for w, ln in [([px * math.cos(a) + py * math.sin(a) for px, py in pts],
+                       [-px * math.sin(a) + py * math.cos(a) for px, py in pts])]
+    )
     sheets = epp_sheets()
     nest_fits = nest_len <= sheet_l - 0.03 and nest_w <= sheet_w - 0.10
     one_fits = one_len <= sheet_l - 0.03 and one_w <= sheet_w - 0.03
@@ -836,8 +848,7 @@ def render_md(items=ITEMS) -> str:
              "design mass, root chord 290 mm, taper 0.46, 25 deg sweep, 115 mm drooped fins. Its open items are "
              "Dutch roll damping (0.087 against a 0.09 robust target) and spiral (right at 12 s), to be checked in "
              "VSPAERO. A fix, if needed, would most likely be at the fins (length, droop, a slightly bigger EPP fin), "
-             "which the EPP strip and offcuts cover. If the span grows back toward 1.87 m, the panels stop nesting "
-             "on one sheet and a second EPP sheet ($40) comes back.\n")
+             "which the EPP strips cover. The EPP is two 14 x 48 in sheets, one panel each, turned along the sweep.\n")
 
     for k, name in SECTIONS.items():
         L.append(f"## {name}\n")

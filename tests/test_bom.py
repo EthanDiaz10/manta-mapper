@@ -45,10 +45,11 @@ def test_review_items_are_on_the_list():
     assert sum(1 for i in bom.ITEMS if i.section == "spares" and i.group == "Crash spar set") == 3
 
 
-def test_v5_sizing_needs_one_epp_sheet():
+def test_v5_panels_fit_two_14in_epp_sheets():
     c = bom.sizing_check()
     assert abs(c["span_m"] - 1.80) < 1e-9
-    assert c["epp_nest_fits"] and c["epp_sheets"] == 1
+    assert not c["epp_nest_fits"] and c["epp_sheets"] == 2 and c["epp_ok"]
+    assert c["epp_one_panel_m"][1] < 14 * 0.0254 - 0.03
 
 
 def test_survey_gear_is_out_of_the_totals():
