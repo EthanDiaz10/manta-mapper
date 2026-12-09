@@ -274,8 +274,8 @@ Run: `python tools/dual_use_span_trade.py <span>`, one process per span. It uses
 
 | Span | Mapper stall at 1.8 kg (model) | Mapper Dutch roll | Fire design mass (stall ~10.9 m/s) | **Sensor room** | Fire propulsion | Fire Dutch roll | Spar at fire mass |
 |---|---|---|---|---|---|---|---|
-| 1.80 m (v5) | 8.72 m/s | 0.082 | 2.87 kg | **0.69 kg** | X2820 920KV, 13x8, 3S2P P45B: passes | 0.062 | v5 tubes pass (0.64 of allowable) |
-| **2.00 m** | **7.85 m/s** | 0.088 | 3.53 kg | **1.02 kg** | X2820 800KV, 12x8, 4S2P P45B: passes | 0.067 | 14x12 > 12x10 > 10x8, 117 g: passes |
+| 1.80 m (v5) | 8.72 m/s | 0.082 | 2.87 kg | **0.60 kg** | X2820 920KV, 11x6, 4S2P 50S: passes | 0.065 | v5 tubes pass (0.64 of allowable) |
+| **2.00 m** | **7.85 m/s** | 0.088 | 3.53 kg | **1.06 kg** | X2820 920KV, 11x7, 4S2P P45B: passes | 0.066 | 14x12 > 12x10 > 10x8, 117 g: passes |
 | 2.20 m | 7.53 m/s | 0.094 | 3.84 kg | 1.18 kg | X2820 920KV, 12x6, 4S2P: passes | 0.069 | no stock tube set passes |
 | 2.40 m | 7.26 m/s | 0.101 | 4.14 kg | 1.33 kg | fails one check | 0.071 | no stock tube set passes; tip-strike bank fails |
 
@@ -291,12 +291,12 @@ wish.
 
 **Still open in the fire setup (fixable, not stoppers):**
 
-1. **Dutch roll 0.06-0.07** against 0.08, from the higher speed and weight. The tip fins are already swap parts, so the
+1. **Dutch roll 0.065-0.07** against 0.08, from the higher speed and weight. The tip fins are already swap parts, so the
    fire setup gets larger fins, an ArduPilot yaw damper, or both. Re-check in VSPAERO.
 2. **Cruise elevon at the aft CG (SM 5 %) is 3.5-3.8 deg** against 3 deg. The mapper shows the same 3.6 deg in the raw
    full model at 1.80 m, so it is a shared trim item. Fix it with reflex or washout, or narrow the aft CG limit.
 3. **Camera wedge per nose:** the fire setup cruises at a different pitch, so its nose carries its own camera wedge.
-4. **The X2820 motor figures are typical published values.** Check the datasheet before any purchase.
+4. **X2820 920KV data** (138 g, 52 A, 28 mOhm) are from the seller's page (ReadyMadeRC, $34.99, checked 2026-12-09). The 2.2/2.4 m rows were run with earlier typical values; re-run them if those spans come back.
 5. **Mass growth of the sensors themselves** is inside the 1.0 kg room. Weigh the real parts as they are chosen.
 
 **Changes this needed in the tools (M4.1):**

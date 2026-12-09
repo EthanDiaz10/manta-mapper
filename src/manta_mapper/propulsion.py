@@ -255,11 +255,12 @@ PACKS_M31 = PACKS_M110 + (Pack(CELLS[2], 4, 1), Pack(CELLS[1], 4, 1))
 
 
 #: M4.1 (dual-use study): the fire setup flies at ~2.5-4 kg off a catapult. Adds a 2820-class motor, 12-13 in
-#: folding props, 4S2P packs and an 80 A ESC. Motor figures are TYPICAL published values (assumed: check the
-#: datasheet of the exact motor before buying); costs are rough.
+#: folding props, 4S2P packs and an 80 A ESC. X2820 800KV mass, max current and price from ReadyMadeRC (checked
+#: 2026-12-09: 138 g, 46 A for 30 s, $34.99; resistance and no-load current typical). X2820 920KV from ReadyMadeRC:
+#: 138 g, 52 A for 30 s, 28 mOhm, 1.1 A no-load, $34.99.
 MOTORS_M41 = MOTORS_M110 + (
-    Motor("SunnySky X2820 800KV (typical, verify)", 800, 0.040, 1.0, 0.175, 55, 60, length_m=0.050, diameter_m=0.035),
-    Motor("SunnySky X2820 920KV (typical, verify)", 920, 0.032, 1.2, 0.175, 60, 60, length_m=0.050, diameter_m=0.035),
+    Motor("SunnySky X2820 800KV", 800, 0.040, 1.0, 0.138, 46, 35, length_m=0.050, diameter_m=0.035),
+    Motor("SunnySky X2820 920KV", 920, 0.028, 1.1, 0.138, 52, 35, length_m=0.050, diameter_m=0.035),
 )
 PROPS_M41 = PROPS_M110 + tuple(
     Prop(f"folding {d:g}x{p:g} (nylon blades, 40 mm yoke, spinner)", d, p, m, c)

@@ -27,14 +27,14 @@
  "fire_design_mass_kg": 3.53,
  "fire": {
   "error": "",
-  "propulsion": "SunnySky X2820 800KV (typical, verify) + folding 12x8 + 4S2P Molicel P45B",
+  "propulsion": "SunnySky X2820 920KV + folding 11x7 + 4S2P Molicel P45B",
   "feasible": false,
   "metrics": {
    "stall_speed_m_s": 10.795410015250223,
-   "dutch_roll_damping": 0.06711745722928568,
-   "spiral_rate_per_s": 0.05994130755278246,
-   "short_period_damping": 0.48241103326033413,
-   "mass_built_kg": 1.9803534086067853,
+   "dutch_roll_damping": 0.06614892054209837,
+   "spiral_rate_per_s": 0.0598780783708448,
+   "short_period_damping": 0.4836157615466736,
+   "mass_built_kg": 1.9373034086067853,
    "wing_loading_kg_m2": 6.750386055152181,
    "cruise_elevon_sm5_deg": 3.52033464038999,
    "cruise_elevon_sm10_deg": 0.25745767167898576,
@@ -45,10 +45,10 @@
   },
   "failed": [
    "cruise elevon at SM 5 %, |deg| (AC-8): 3.520 vs 3.000",
-   "Dutch roll damping: 0.067 vs 0.080"
+   "Dutch roll damping: 0.066 vs 0.080"
   ]
  },
- "sensor_room_kg": 1.02,
+ "sensor_room_kg": 1.063,
  "spar": {
   "layout": [
    "14x12 pultruded",
