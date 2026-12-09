@@ -1,0 +1,289 @@
+[
+ {
+  "p": 0,
+  "fixed_prop": {
+   "design": 1.8,
+   "built": 1.44,
+   "vs": 8.58
+  },
+  "fixed_scaled": {
+   "design": 1.8,
+   "built": 1.44,
+   "vs": 8.58
+  },
+  "hand_8p6": {
+   "k": 1.0,
+   "span": 1.8,
+   "area": 0.449,
+   "built": 1.44,
+   "design": 1.8,
+   "wl": 4.01
+  },
+  "hand_8p6_fixedprop": {
+   "k": 1.0,
+   "span": 1.8,
+   "area": 0.449,
+   "built": 1.44,
+   "design": 1.8,
+   "wl": 4.01
+  },
+  "cat_11p5": {
+   "k": 0.508,
+   "span": 0.92,
+   "area": 0.116,
+   "built": 0.67,
+   "design": 0.84,
+   "wl": 7.2
+  },
+  "cat_11p5_fixedprop": {
+   "k": 0.627,
+   "span": 1.13,
+   "area": 0.177,
+   "built": 1.02,
+   "design": 1.27,
+   "wl": 7.2
+  }
+ },
+ {
+  "p": 0.15,
+  "fixed_prop": {
+   "design": 1.99,
+   "built": 1.59,
+   "vs": 9.01
+  },
+  "fixed_scaled": {
+   "design": 2.09,
+   "built": 1.67,
+   "vs": 9.23
+  },
+  "hand_8p6": {
+   "k": 1.377,
+   "span": 2.48,
+   "area": 0.852,
+   "built": 2.74,
+   "design": 3.42,
+   "wl": 4.01
+  },
+  "hand_8p6_fixedprop": {
+   "k": 1.103,
+   "span": 1.99,
+   "area": 0.546,
+   "built": 1.76,
+   "design": 2.19,
+   "wl": 4.01
+  },
+  "cat_11p5": {
+   "k": 0.631,
+   "span": 1.14,
+   "area": 0.179,
+   "built": 1.03,
+   "design": 1.29,
+   "wl": 7.2
+  },
+  "cat_11p5_fixedprop": {
+   "k": 0.686,
+   "span": 1.24,
+   "area": 0.211,
+   "built": 1.22,
+   "design": 1.52,
+   "wl": 7.2
+  }
+ },
+ {
+  "p": 0.3,
+  "fixed_prop": {
+   "design": 2.17,
+   "built": 1.74,
+   "vs": 9.43
+  },
+  "fixed_scaled": {
+   "design": 2.37,
+   "built": 1.9,
+   "vs": 9.85
+  },
+  "hand_8p6": {
+   "k": 1.894,
+   "span": 3.41,
+   "area": 1.61,
+   "built": 5.18,
+   "design": 6.46,
+   "wl": 4.01
+  },
+  "hand_8p6_fixedprop": {
+   "k": 1.2,
+   "span": 2.16,
+   "area": 0.646,
+   "built": 2.08,
+   "design": 2.59,
+   "wl": 4.01
+  },
+  "cat_11p5": {
+   "k": 0.736,
+   "span": 1.32,
+   "area": 0.243,
+   "built": 1.41,
+   "design": 1.75,
+   "wl": 7.2
+  },
+  "cat_11p5_fixedprop": {
+   "k": 0.741,
+   "span": 1.33,
+   "area": 0.246,
+   "built": 1.42,
+   "design": 1.77,
+   "wl": 7.2
+  }
+ },
+ {
+  "p": 0.5,
+  "fixed_prop": {
+   "design": 2.42,
+   "built": 1.94,
+   "vs": 9.96
+  },
+  "fixed_scaled": {
+   "design": 2.75,
+   "built": 2.21,
+   "vs": 10.61
+  },
+  "hand_8p6": null,
+  "hand_8p6_fixedprop": {
+   "k": 1.322,
+   "span": 2.38,
+   "area": 0.784,
+   "built": 2.52,
+   "design": 3.14,
+   "wl": 4.01
+  },
+  "cat_11p5": {
+   "k": 0.86,
+   "span": 1.55,
+   "area": 0.332,
+   "built": 1.92,
+   "design": 2.39,
+   "wl": 7.2
+  },
+  "cat_11p5_fixedprop": {
+   "k": 0.808,
+   "span": 1.46,
+   "area": 0.293,
+   "built": 1.7,
+   "design": 2.11,
+   "wl": 7.2
+  }
+ },
+ {
+  "p": 0.75,
+  "fixed_prop": {
+   "design": 2.73,
+   "built": 2.19,
+   "vs": 10.58
+  },
+  "fixed_scaled": {
+   "design": 3.23,
+   "built": 2.59,
+   "vs": 11.48
+  },
+  "hand_8p6": null,
+  "hand_8p6_fixedprop": {
+   "k": 1.465,
+   "span": 2.64,
+   "area": 0.963,
+   "built": 3.1,
+   "design": 3.86,
+   "wl": 4.01
+  },
+  "cat_11p5": {
+   "k": 0.998,
+   "span": 1.8,
+   "area": 0.447,
+   "built": 2.58,
+   "design": 3.22,
+   "wl": 7.2
+  },
+  "cat_11p5_fixedprop": {
+   "k": 0.886,
+   "span": 1.6,
+   "area": 0.353,
+   "built": 2.04,
+   "design": 2.54,
+   "wl": 7.2
+  }
+ },
+ {
+  "p": 1.0,
+  "fixed_prop": {
+   "design": 3.05,
+   "built": 2.44,
+   "vs": 11.16
+  },
+  "fixed_scaled": {
+   "design": 3.7,
+   "built": 2.97,
+   "vs": 12.3
+  },
+  "hand_8p6": null,
+  "hand_8p6_fixedprop": {
+   "k": 1.6,
+   "span": 2.88,
+   "area": 1.149,
+   "built": 3.7,
+   "design": 4.61,
+   "wl": 4.01
+  },
+  "cat_11p5": {
+   "k": 1.122,
+   "span": 2.02,
+   "area": 0.565,
+   "built": 3.27,
+   "design": 4.07,
+   "wl": 7.2
+  },
+  "cat_11p5_fixedprop": {
+   "k": 0.959,
+   "span": 1.73,
+   "area": 0.413,
+   "built": 2.38,
+   "design": 2.97,
+   "wl": 7.2
+  }
+ },
+ {
+  "p": 1.5,
+  "fixed_prop": {
+   "design": 3.67,
+   "built": 2.94,
+   "vs": 12.25
+  },
+  "fixed_scaled": {
+   "design": 4.65,
+   "built": 3.73,
+   "vs": 13.79
+  },
+  "hand_8p6": null,
+  "hand_8p6_fixedprop": {
+   "k": 1.853,
+   "span": 3.34,
+   "area": 1.541,
+   "built": 4.96,
+   "design": 6.18,
+   "wl": 4.01
+  },
+  "cat_11p5": {
+   "k": 1.344,
+   "span": 2.42,
+   "area": 0.811,
+   "built": 4.68,
+   "design": 5.84,
+   "wl": 7.2
+  },
+  "cat_11p5_fixedprop": {
+   "k": 1.091,
+   "span": 1.96,
+   "area": 0.534,
+   "built": 3.09,
+   "design": 3.85,
+   "wl": 7.2
+  }
+ }
+]
