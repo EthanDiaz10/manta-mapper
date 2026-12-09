@@ -450,6 +450,11 @@ def _apply_purchases(items: list[Item]) -> list[Item]:
 
 ITEMS = _apply_purchases(ITEMS)
 
+#: Black-crossed on the professor's list = already had (Ethan, 2026-12-09). Marked owned, out of the to-buy totals.
+ALREADY_HAD = ("NICE-POWER 30 V", "Camera cable Mini-to-Standard")
+ITEMS = [replace(i, owned="owned", notes="already had (crossed out on the professor's list, Ethan 2026-12-09)")
+         if i.item.startswith(ALREADY_HAD) and not i.owned else i for i in ITEMS]
+
 #: Bought from the earlier BOM but not used by the v5 design. NOT in the totals; how each can still be used.
 BOUGHT_NOT_USED: list[tuple[str, float, str]] = [
     ("SunnySky X2216 V3 1100 KV, long shaft (BuddyRC)", 24.99,
