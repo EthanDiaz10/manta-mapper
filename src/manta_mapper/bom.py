@@ -88,8 +88,9 @@ COMPOSITE_SECTIONS = ("composite", "comp_tools")
 #: charge New Mexico GRT at the delivery address.
 TAX_RATE = 0.0839
 #: Contingency on everything still to buy (parts + shipping + tax). The professor's review (2026-12-02) asked
-#: for 15 %; Ethan dropped it on 2026-12-04 and added it back as a rule of thumb on 2026-12-07 (rev 6).
-CONTINGENCY = 0.15
+#: for 15 %; Ethan dropped it on 2026-12-04, added it back as a rule of thumb on 2026-12-07, and removed it again
+#: "for now" on 2026-12-08 (rev 6, after the professor's purchases came off the list).
+CONTINGENCY = 0.0
 #: Shipping per order, by seller (estimates). Amazon assumes free shipping on orders over $35; in-store
 #: and fee lines ship nothing. Resin, foam sheet and batteries carry hazmat or oversize charges.
 SHIPPING_USD = {
@@ -537,8 +538,8 @@ REVIEW_CHANGES: list[tuple[str, str]] = [
      "totals)."),
     ("Shipping and tax are real", "Added per-seller shipping estimates and Las Cruces GRT (8.39 %) on everything "
      "still to buy, per phase."),
-    ("Contingency at 15 %", "Added on 2026-12-02, dropped by Ethan on 2026-12-04, and added back as a rule of thumb "
-     "on 2026-12-07 (rev 6): the budget is parts + shipping + tax + 15 %. The spares and crash spar set (section 6) "
+    ("Contingency at 15 %", "Added on 2026-12-02, dropped by Ethan on 2026-12-04, added back on 2026-12-07 and "
+     "removed for now on 2026-12-08 (rev 6): the budget is parts + shipping + tax. The spares and crash spar set (section 6) "
      "cover the likely failures on top of that."),
     ("Flight spares: servos, blades, a spare battery", "Section 6: two servos, two pairs of folding blades, a second "
      "4S1P pack and spare horns."),
@@ -565,8 +566,8 @@ REVIEW_CHANGES: list[tuple[str, str]] = [
 
 #: Rev 6 (2026-12-08): what changed for the v5 baseline (PR 35) and Ethan's 2026-12-07 budget decision.
 REV6_CHANGES: list[tuple[str, str]] = [
-    ("15 % contingency back in the budget", "Ethan added it back as a rule of thumb (2026-12-07), on top of parts, "
-     "shipping and Las Cruces tax. It had been dropped on 2026-12-04."),
+    ("15 % contingency: back, then out again", "Ethan added it back as a rule of thumb (2026-12-07), then removed it "
+     "for now (2026-12-08) once the professor's purchases came off the list. Budget = parts + shipping + tax."),
     ("Motor: X2814 1100 KV -> X2814 V3 900 KV ($39.99)", "v5 runs on 4S. The non-V3 900 KV is $10 cheaper but only one "
      "was left, so the in-stock V3 is listed."),
     ("Prop: 11x6 -> Aeronaut CAM 10x7 folding blades ($12.20)", "v5 pick; the spare pairs change with it. Same 30 mm "
@@ -795,7 +796,7 @@ def render_md(items=ITEMS) -> str:
              "and electronics shops ~$9, hazmat resin and oversize foam more), New Mexico gross receipts tax at "
              f"the Las Cruces rate ({TAX_RATE*100:.2f} %)"
              + (f", and a {CONTINGENCY*100:.0f} % contingency on all of it as a rule of thumb (Ethan, 2026-12-07)"
-                if CONTINGENCY else ". No contingency (Ethan, 2026-12-04)") + ".\n")
+                if CONTINGENCY else ". No contingency for now (Ethan, 2026-12-08)") + ".\n")
     bt, bc = t["budget_test"], t["budget_composite"]
     L.append("| | Test build + flight tests | Composite add-on | Whole project |")
     L.append("|---|---:|---:|---:|")

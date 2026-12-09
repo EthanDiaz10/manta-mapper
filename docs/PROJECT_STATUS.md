@@ -807,7 +807,7 @@ is and whether the repo has a copy.
 | Folder / file | What it is | In the repo? |
 |---|---|---|
 | `bom/bom.md`, `bom/bom.csv` | BOM rev 2 copies | yes, and newer (`docs/bom.*`) |
-| `bom/v2/Manta_Mapper_BOM_rev6.pdf`, `bom/v2/bom_rev6.html` | **designed PDF of the current BOM** (rev 6, v5 baseline, 15 % contingency back, survey gear dropped) and its HTML source | **no**, the only PDF of the current BOM |
+| `bom/v2/Manta_Mapper_BOM_rev6.pdf`, `bom/v2/bom_rev6.html` | **designed PDF of the current BOM** (rev 6, v5 baseline, no contingency for now, survey gear dropped, professor purchases subtracted) and its HTML source | **no**, the only PDF of the current BOM |
 | `bom/v2/Manta_Mapper_BOM_rev5.pdf` | rev 5 PDF (PR 32, v4, no contingency, $2,480) | no, superseded |
 | `bom/v2/Manta_Mapper_BOM_rev3.pdf`, `rev4.pdf` | earlier BOM PDFs (with the 15 % contingency) | no, superseded |
 | `bom/v2/Manta_Mapper_BOM_rev2.pdf`, `bom/v2/bom.html` | rev 2 PDF and its HTML source | no, superseded |

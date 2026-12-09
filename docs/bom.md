@@ -22,15 +22,14 @@ Already bought by the professor: $747.72; owned or borrowed by Ethan: $184.00. O
 
 ## Budget to plan on: parts, shipping and tax
 
-Parts still to buy, plus shipping (one order per seller per phase: Amazon free over $35, hobby and electronics shops ~$9, hazmat resin and oversize foam more), New Mexico gross receipts tax at the Las Cruces rate (8.39 %), and a 15 % contingency on all of it as a rule of thumb (Ethan, 2026-12-07).
+Parts still to buy, plus shipping (one order per seller per phase: Amazon free over $35, hobby and electronics shops ~$9, hazmat resin and oversize foam more), New Mexico gross receipts tax at the Las Cruces rate (8.39 %). No contingency for now (Ethan, 2026-12-08).
 
 | | Test build + flight tests | Composite add-on | Whole project |
 |---|---:|---:|---:|
 | Parts to buy | $899.05 | $372.95 | $1,272.00 |
 | Shipping (estimate) | $100.00 | $49.00 | $149.00 |
 | Tax (8.39 %) | $75.01 | $31.29 | $106.30 |
-| Contingency (15 %) | $161.11 | $67.99 | $229.10 |
-| **Budget** | **$1,235.17** | **$521.23** | **$1,756.40** |
+| **Budget** | **$1,074.06** | **$453.24** | **$1,527.30** |
 
 **RTK option (not in the totals).** Only for the optional marker test (see below the section lists): tape-measured distances check the map's relative accuracy. Absolute (georeferenced) accuracy at the centimetre level needs the markers surveyed with RTK GNSS: first ask NMSU's surveying engineering program to lend a rover for an afternoon (free). Buying a hobby base + rover pair (two RTK boards, antennas and a radio link) runs roughly $500-700, and a survey-grade rover $2,000 or more.
 
@@ -38,7 +37,7 @@ Parts still to buy, plus shipping (one order per seller per phase: Amazon free o
 
 | Change | Why |
 |---|---|
-| 15 % contingency back in the budget | Ethan added it back as a rule of thumb (2026-12-07), on top of parts, shipping and Las Cruces tax. It had been dropped on 2026-12-04. |
+| 15 % contingency: back, then out again | Ethan added it back as a rule of thumb (2026-12-07), then removed it for now (2026-12-08) once the professor's purchases came off the list. Budget = parts + shipping + tax. |
 | Motor: X2814 1100 KV -> X2814 V3 900 KV ($39.99) | v5 runs on 4S. The non-V3 900 KV is $10 cheaper but only one was left, so the in-stock V3 is listed. |
 | Prop: 11x6 -> Aeronaut CAM 10x7 folding blades ($12.20) | v5 pick; the spare pairs change with it. Same 30 mm spinner and collet. |
 | Pack: welded 3S2P Samsung 50S -> ready-made Flywoo 4S1P Molicel P45B ($49.99) | About 160 g lighter, the v5 energy check passes with the 20 % landing reserve, and no battery-shop build. The spare is a second 4S1P instead of a second 3S2P. Fallback: loose P45B cells and a shop build. |
@@ -54,7 +53,7 @@ Parts still to buy, plus shipping (one order per seller per phase: Amazon free o
 |---|---|
 | Weight: state the margin, analyse at ~1.5 kg+ | The v5 baseline (PR 35) is sized at 1.8 kg, built 1.44 kg (glass) / 1.48 kg (printed), 82 % of design. Propulsion: X2814 V3 900 KV, folding 10x7, 60 A ESC and a 4S1P Molicel P45B pack; the spare pack is 4S1P too. Hand launch stays; a bungee hi-start is an optional backup (below the totals). |
 | Shipping and tax are real | Added per-seller shipping estimates and Las Cruces GRT (8.39 %) on everything still to buy, per phase. |
-| Contingency at 15 % | Added on 2026-12-02, dropped by Ethan on 2026-12-04, and added back as a rule of thumb on 2026-12-07 (rev 6): the budget is parts + shipping + tax + 15 %. The spares and crash spar set (section 6) cover the likely failures on top of that. |
+| Contingency at 15 % | Added on 2026-12-02, dropped by Ethan on 2026-12-04, added back on 2026-12-07 and removed for now on 2026-12-08 (rev 6): the budget is parts + shipping + tax. The spares and crash spar set (section 6) cover the likely failures on top of that. |
 | Flight spares: servos, blades, a spare battery | Section 6: two servos, two pairs of folding blades, a second 4S1P pack and spare horns. |
 | Reused test-airframe tubes: what if we crash? | Section 6: a full crash spar set (12x10, 10x8, 8x6), separate from the composite build's second set. |
 | Hinges for the elevons | The CAD hinges each elevon on the top skin with tape; added 3M Blenderm hinge tape. |

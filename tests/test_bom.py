@@ -25,7 +25,7 @@ def test_bought_sizes_cover_the_current_baseline():
 
 
 def test_budget_adds_shipping_tax_and_contingency():
-    assert bom.CONTINGENCY == 0.15  # Ethan added it back as a rule of thumb, 2026-12-07
+    assert bom.CONTINGENCY == 0  # Ethan removed it for now, 2026-12-08
     t = bom.totals()
     for b in (t["budget_test"], t["budget_composite"]):
         base = b["parts_to_buy"] + b["shipping"] + b["tax"]
