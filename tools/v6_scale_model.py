@@ -154,7 +154,127 @@ def main(argv=None):
     for r in rows:
         print(f"{r['file']:60s} {r['size_mm']}  {r['volume_cm3']:7.2f} cm3  {'ok' if r['valid'] else 'INVALID'}")
     render(shapes, k, out / f"manta_mapper_v6_scale_1to{n:g}.png", n)
+    make_plates(shapes, k, out)
     return out, shapes, k
+
+
+BED = 280.0  # K2 Pro usable (300 mm less 10 mm a side)
+GAP = 6.0
+
+
+def _orient(name: str, s: cq.Shape) -> cq.Shape:
+    """Turn a part (model scale, aircraft axes) to its print orientation: a flat cut face on the bed."""
+    X, Y = cq.Vector(1, 0, 0), cq.Vector(0, 1, 0)
+    o = cq.Vector(0, 0, 0)
+    if name.startswith(("wing panel R", "elevon R", "inner rib")):
+        return s.rotate(o, X, 90)  # root / inboard face down (ribs: flat)
+    if name.startswith(("wing panel L", "elevon L")):
+        return s.rotate(o, X, -90)
+    if name.startswith(("pod section front", "nose cap")):
+        return s.rotate(o, Y, 90)  # chordwise cut face (no spigot sticking out of it) down
+    if name.startswith("pod section rear L"):
+        return s.rotate(o, X, -90)  # centreline face down
+    if name.startswith("pod section rear R"):
+        return s.rotate(o, X, 90)  # centreline face down; its spigot band needs a little support
+    if name.startswith("spar rod"):
+        bb = s.BoundingBox()
+        d = np.array([bb.xlen, bb.ylen, 0.0])
+        ax = np.cross([0, 0, 1], d)  # lay the rod flat: remove its dihedral tilt about a horizontal axis
+        ang = float(np.degrees(np.arctan2(bb.zlen, np.linalg.norm(d))))
+        s2 = s.rotate(o, cq.Vector(*ax), ang)
+        return s2 if s2.BoundingBox().zlen < s.BoundingBox().zlen else s.rotate(o, cq.Vector(*ax), -ang)
+    return s
+
+
+def _pack(items, bed=BED, gap=GAP):
+    """Shelf packing of (name, shape) footprints on one bed; returns placed shapes or raises if they don't fit."""
+    items = sorted(items, key=lambda it: -it[1].BoundingBox().ylen)
+    placed, x, y, row = [], 0.0, 0.0, 0.0
+    for name, s in items:
+        bb = s.BoundingBox()
+        if bb.xlen > bb.ylen and bb.xlen > bed - x:  # turn long parts to fit the row
+            s = s.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), 90)
+            bb = s.BoundingBox()
+        if x + bb.xlen > bed:
+            x, y, row = 0.0, y + row + gap, 0.0
+        if y + bb.ylen > bed or bb.xlen > bed:
+            raise ValueError(f"{name} does not fit the plate")
+        placed.append((name, s.translate(cq.Vector(x - bb.xmin, y - bb.ymin, -bb.zmin))))
+        x += bb.xlen + gap
+        row = max(row, bb.ylen)
+    return placed
+
+
+def make_plates(shapes, k, out: Path):
+    from cadquery.occ_impl.exporters.threemf import ThreeMFWriter
+
+    parts = [(nm, _orient(nm, s.scale(k))) for nm, _, s in shapes]
+    wing = ("wing panel", "elevon", "fin")
+    plates = {"plate_1_pod_and_internals": [p for p in parts if not p[0].startswith(wing + ("spar rod",))],
+              "plate_2_wings": [p for p in parts if p[0].startswith(wing)],
+              "plate_3_spar_rods_PETG": [p for p in parts if p[0].startswith("spar rod")]}
+    (out / "plates").mkdir(exist_ok=True)
+    summary = {}
+    for pname, items in plates.items():
+        if pname.startswith("plate_3"):  # 318 mm rods: lay them along the bed diagonal, side by side
+            placed = []
+            for i, (nm, s) in enumerate(items):
+                bb = s.BoundingBox()
+                ang = -float(np.degrees(np.arctan2(bb.ylen, bb.xlen))) * (1 if bb.ymax > 0 else -1)
+                r = s.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), ang + 45.0)
+                rb = r.BoundingBox()
+                if rb.xlen > BED or rb.ylen > BED:
+                    r = s.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), -ang + 45.0)
+                    rb = r.BoundingBox()
+                off = 14.0 * i
+                placed.append((nm, r.translate(cq.Vector(BED / 2 - (rb.xmin + rb.xmax) / 2 + off,
+                                                       BED / 2 - (rb.ymin + rb.ymax) / 2 - off, -rb.zmin))))
+        else:
+            placed = _pack(items)
+        comp = cq.Compound.makeCompound([s for _, s in placed])
+        bb = comp.BoundingBox()
+        assert bb.xmin > -0.5 and bb.ymin > -0.5 and bb.xmax < BED + 0.5 and bb.ymax < BED + 0.5 and bb.zmax < BED, pname
+        with open(out / "plates" / f"{pname}.3mf", "wb") as f:
+            ThreeMFWriter(comp, 0.02, 0.1).write3mf(f)
+        cq.exporters.export(comp, str(out / "plates" / f"{pname}.stl"), tolerance=0.02, angularTolerance=0.1)
+        summary[pname] = dict(parts=[nm for nm, _ in placed], footprint_mm=[round(bb.xlen), round(bb.ylen)],
+                              height_mm=round(bb.zlen))
+        print(pname, summary[pname]["footprint_mm"], summary[pname]["height_mm"], len(placed), "parts")
+    (out / "plates" / "plates.json").write_text(json.dumps(summary, indent=1))
+    _plate_png(plates_dir=out / "plates", summary=summary)
+
+
+def _plate_png(plates_dir: Path, summary):
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Rectangle
+
+    fig, axs = plt.subplots(1, len(summary), figsize=(5 * len(summary), 5.4))
+    for ax, pname in zip(axs, summary):
+        tri = _read_stl(plates_dir / f"{pname}.stl")
+        ax.add_patch(Rectangle((0, 0), BED, BED, fill=False, ec="#999", ls="--"))
+        from matplotlib.collections import PolyCollection
+        ax.add_collection(PolyCollection(tri[:, :, :2], facecolors="#c9d6ef", edgecolors="#c9d6ef", linewidths=0.1))
+        ax.set_xlim(-5, BED + 5); ax.set_ylim(-5, BED + 5); ax.set_aspect("equal"); ax.axis("off")
+        f = summary[pname]
+        ax.set_title(f"{pname.replace('_', ' ')}\n{len(f['parts'])} parts, {f['height_mm']} mm tall, 280 x 280 mm bed", fontsize=10)
+    fig.tight_layout()
+    fig.savefig(plates_dir / "plates_top_view.png", dpi=100)
+    plt.close(fig)
+
+
+def _read_stl(path: Path) -> np.ndarray:
+    import struct
+
+    data = path.read_bytes()
+    if data[:5] == b"solid" and b"facet" in data[:400]:
+        v = [list(map(float, ln.split()[1:4])) for ln in data.decode().splitlines() if ln.strip().startswith("vertex")]
+        return np.array(v).reshape(-1, 3, 3)
+    n = struct.unpack("<I", data[80:84])[0]
+    a = np.frombuffer(data[84:84 + 50 * n], dtype=np.dtype([("n", "<3f4"), ("v", "<9f4"), ("a", "<u2")]))
+    return a["v"].reshape(-1, 3, 3).astype(float)
 
 
 def _offset(name: str) -> tuple[float, float, float]:

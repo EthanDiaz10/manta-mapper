@@ -28,6 +28,16 @@ panel root face.
 
 ## Printing
 
+Ready-made plates are in `plates/`. Each `.3mf` keeps every part as its own object. The `.stl` is the same plate as
+one piece. The parts are already turned to their print orientation (see `plates_top_view.png`):
+
+| Plate | Contents | Height |
+|---|---|---|
+| `plate_1_pod_and_internals` | 4 pod sections on a cut face, nose cap halves, hatch lid and ring, ribs, sleeves, deck, posts, battery / KR260 / motor dummies | 73 mm |
+| `plate_2_wings` | both panels standing on the root face, both elevons, both fins | 263 mm |
+| `plate_3_spar_rods_PETG` | both stepped rods, diagonal | 7 mm |
+
+
 - PLA, 0.4 mm nozzle, 0.16–0.2 mm layers.
 - **Pod sections:** place the cut face (x = 200 mm full size) on the bed. The roof curves, so use tree supports
   under the overhangs.
