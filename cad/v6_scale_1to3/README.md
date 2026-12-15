@@ -34,17 +34,17 @@ one piece. The parts are already turned to their print orientation (see `plates_
 | Plate | Contents | Height |
 |---|---|---|
 | `plate_1_pod` | 4 pod sections on the flat outer end wall (where the panel root butts), nose cap halves, hatch lid and ring, ribs, sleeves | 73 mm |
-| `plate_2_wings` | both panels standing on the root face, both elevons, both fins | 263 mm |
-| `plate_3_spar_rods_PETG` | both stepped rods, diagonal | 7 mm |
-| `plate_4_internals_optional` | deck, posts, battery / KR260 / motor dummies (only to rehearse the inside layout) | small |
+| `plate_2_wing_R`, `plate_3_wing_L` | panel and elevon lying flat (bottom down, tree supports under the curve) + fin | ~19 mm |
+| `plate_4_spar_rods_PETG` | both stepped rods, diagonal | 7 mm |
+| `plate_5_internals_optional` | deck, posts, battery / KR260 / motor dummies (only to rehearse the inside layout) | small |
 
 
 - PLA, 0.4 mm nozzle, 0.16–0.2 mm layers.
 - **Pod sections:** stand each one on its flat outer end wall, the face with the spar hole where the panel root
   butts. The airfoil then builds straight up with almost no overhang. Use 3 walls (the 1.2 mm skin prints solid), a
   3–5 mm brim, and tree supports set to "everywhere" for the nose and hatch ledge.
-- **Wing panels:** stand them on their flat root face. They are 263 mm tall, need no supports, and the root face
-  prints flat.
+- **Wing panels:** lay them flat, bottom down, with tree supports under the curved bottom. Standing them on the root
+  face (263 mm tall) puts the layer lines across the span, so they are weak in bending and could be knocked over.
 - **Elevons and fins:** stand them on an end face.
 - **Spar rods:** lay them flat on the bed, diagonally. Print them in PETG if you have it, because it bends instead
   of snapping.

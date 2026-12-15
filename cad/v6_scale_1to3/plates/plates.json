@@ -20,22 +20,31 @@
   ],
   "height_mm": 73
  },
- "plate_2_wings": {
+ "plate_2_wing_R": {
   "parts": [
-   "fin R",
-   "fin L",
    "wing panel R",
-   "wing panel L",
    "elevon R",
-   "elevon L"
+   "fin R"
   ],
   "footprint_mm": [
-   254,
-   172
+   251,
+   263
   ],
-  "height_mm": 263
+  "height_mm": 19
  },
- "plate_3_spar_rods_PETG": {
+ "plate_3_wing_L": {
+  "parts": [
+   "wing panel L",
+   "elevon L",
+   "fin L"
+  ],
+  "footprint_mm": [
+   251,
+   263
+  ],
+  "height_mm": 19
+ },
+ "plate_4_spar_rods_PETG": {
   "parts": [
    "spar rod R (stepped, replaces the 3 carbon tubes)",
    "spar rod L (stepped, replaces the 3 carbon tubes)"
@@ -46,7 +55,7 @@
   ],
   "height_mm": 7
  },
- "plate_4_internals_optional": {
+ "plate_5_internals_optional": {
   "parts": [
    "KR260 deck (lite ply 2 mm)",
    "battery 4S2P Molicel P45B",

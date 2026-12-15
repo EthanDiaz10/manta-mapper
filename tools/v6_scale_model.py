@@ -166,10 +166,10 @@ def _orient(name: str, s: cq.Shape) -> cq.Shape:
     """Turn a part (model scale, aircraft axes) to its print orientation: a flat cut face on the bed."""
     X, Y = cq.Vector(1, 0, 0), cq.Vector(0, 1, 0)
     o = cq.Vector(0, 0, 0)
-    if name.startswith(("wing panel R", "elevon R", "inner rib")):
-        return s.rotate(o, X, 90)  # root / inboard face down (ribs: flat)
-    if name.startswith(("wing panel L", "elevon L")):
-        return s.rotate(o, X, -90)
+    # wing panels and elevons print flat in their flying attitude (bottom down, ~12 mm tall): layers run along the
+    # span so the panel is strong in bending, and nothing tall can be knocked over; tree supports under the bottom
+    if name.startswith("inner rib"):
+        return s.rotate(o, X, 90)  # flat
     if name.startswith("nose cap"):
         return s.rotate(o, Y, 90)  # its cut face down
     if name.startswith("pod section") and name.endswith("R"):
@@ -212,13 +212,14 @@ def make_plates(shapes, k, out: Path):
     wing = ("wing panel", "elevon", "fin")
     pod = ("pod section", "nose cap", "hatch", "inner rib", "spar sleeve")
     plates = {"plate_1_pod": [p for p in parts if p[0].startswith(pod)],
-              "plate_2_wings": [p for p in parts if p[0].startswith(wing)],
-              "plate_3_spar_rods_PETG": [p for p in parts if p[0].startswith("spar rod")],
-              "plate_4_internals_optional": [p for p in parts if not p[0].startswith(pod + wing + ("spar rod",))]}
+              "plate_2_wing_R": [p for p in parts if p[0].startswith(wing) and p[0].endswith("R")],
+              "plate_3_wing_L": [p for p in parts if p[0].startswith(wing) and p[0].endswith("L")],
+              "plate_4_spar_rods_PETG": [p for p in parts if p[0].startswith("spar rod")],
+              "plate_5_internals_optional": [p for p in parts if not p[0].startswith(pod + wing + ("spar rod",))]}
     (out / "plates").mkdir(exist_ok=True)
     summary = {}
     for pname, items in plates.items():
-        if pname.startswith("plate_3"):  # 318 mm rods: lay them along the bed diagonal, side by side
+        if pname.startswith("plate_4"):  # 318 mm rods: lay them along the bed diagonal, side by side
             placed = []
             for i, (nm, s) in enumerate(items):
                 bb = s.BoundingBox()
@@ -231,6 +232,17 @@ def make_plates(shapes, k, out: Path):
                 off = 14.0 * i
                 placed.append((nm, r.translate(cq.Vector(BED / 2 - (rb.xmin + rb.xmax) / 2 + off,
                                                        BED / 2 - (rb.ymin + rb.ymax) / 2 - off, -rb.zmin))))
+        elif "wing" in pname:  # panel, then the elevon beside it and the fin above the elevon
+            by = {nm.split()[0] + " " + nm.split()[1] if nm.startswith("wing") else nm.split()[0]: (nm, sh) for nm, sh in items}
+            pnl, elv, fin = by["wing panel"], by["elevon"], by["fin"]
+            placed, x = [], 0.0
+            for (nm, sh), (px, py) in ((pnl, (0.0, 0.0)), (elv, (None, 0.0)), (fin, (None, None))):
+                bb = sh.BoundingBox()
+                if px is None:
+                    px = placed[0][1].BoundingBox().xmax + GAP
+                if py is None:
+                    py = placed[1][1].BoundingBox().ymax + GAP
+                placed.append((nm, sh.translate(cq.Vector(px - bb.xmin, py - bb.ymin, -bb.zmin))))
         else:
             placed = _pack(items)
         comp = cq.Compound.makeCompound([s for _, s in placed])
