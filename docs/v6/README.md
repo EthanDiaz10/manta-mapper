@@ -14,14 +14,14 @@ Pod 420 mm chord x 260 mm wide, MH78 x 1.9. Pack (4S2P P45B, cells across) on fl
 KR260 (4 mm gap under a scooped hatch for its fan); IMX547 (35 mm dia x 66 mm) and Camera Module 3 in the nose
 over belly windows, Pi 4 beside them; FC/ESC/radios outboard; spare add-on slot (50 x 50 x 25 mm) aft with
 12 V + 5 V rails. FITS; built 2.22 kg (glass); CG 243 mm at the forward end of the band (243-258 mm, VSPAERO NP
-allowance kept); pack at 196 mm of its 187-207 travel.
+allowance; v6 VSPAERO: NP 13.6 mm forward -> np_shift -14 mm); pack at 196 mm of its 187-207 travel.
 
 ## Analysis (design mass 2.65 kg = built / 0.85)
 | Item | v6 | Requirement |
 |---|---|---|
 | Stall (fwd CG) | 9.76 m/s | <= 10 (hi-start; release ~12-15 m/s) |
-| Dutch roll damping | 0.098 | >= 0.08 |
-| Spiral | doubling ~7 s (ASB) | >= 12 s: FAIL in the VLM, VSPAERO check next (v5 VSPAERO was far better than ASB) |
+| Dutch roll damping | 0.098 evaluate / 0.080 VSPAERO | >= 0.08 (0.09 robust target): same as v5, measure in flight (VAL-10) |
+| Spiral | VSPAERO 14.1 s (ASB evaluate ~7-11 s) | >= 12 s: passes in VSPAERO (docs/vspaero_v6_report.txt) |
 | Airspeed window | 2.7 m/s | >= 3.0: tight, set by the 1.5 Hz Pi 4 trigger cap vs stall |
 | Cruise L/D (model) | 18.4 | |
 | Avionics power | 22.8 W | (KR260 15 W ESTIMATED) |
@@ -34,7 +34,7 @@ The optimizer's simple pod check (`fit_problems`, floor ratio) still flags the K
 the layout tool's 3-D fit (same as v5).
 
 ## Open before freeze
-1. VSPAERO on the laptop for spiral and the neutral point (spiral is the only stability fail).
+1. DONE 2026-12-14: VSPAERO (laptop). Baseline spiral 14.1 s, Dutch roll 0.080; fin-droop 8 deg / dihedral 2 deg variants trade Dutch roll (0.070 / 0.061) for spiral margin. NP 13.6 mm forward.
 2. Bench: weigh the KR260 + IMX547, log 12 V power running a model, hot-box test with the ducted hatch.
 3. Bench: Pi 4 + Camera Module 3 at 1.5-2 Hz (a 2 Hz pass widens the airspeed window past 3 m/s).
 4. Hi-start release speed on the EPP test build (needs >= 1.2 x 9.76 = 11.7 m/s).

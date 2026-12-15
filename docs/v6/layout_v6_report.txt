@@ -1,8 +1,8 @@
 Layout v6: 2.0 m, KR260 + IMX547 + Pi 4 colour camera, 4S2P P45B, spare add-on slot: FITS
 pod chord 420 mm, width 260 mm, section mh78*1.900; span 2.000 m; clearance 5 mm all round
 NP 284.5 mm, MAC 295.0 mm -> CG band 255.0 (SM 10%) to 269.7 mm (SM 5%)
-band shifted -12 mm for the neutral-point uncertainty -> 243.0 to 257.7 mm
-mass 2218 g as built (glass build); pack needs x = 196 mm for the forward CG (nominal 197 +- 10); CG 243.0 mm
+band shifted -14 mm for the neutral-point uncertainty -> 241.0 to 255.7 mm
+mass 2218 g as built (glass build); pack needs x = 189 mm for the forward CG (nominal 197 +- 10); CG 241.0 mm
 
 Blocks (x, y, z in mm; bottom z):
   battery 4S2P P45B (flat)   88 x  140 x   23   590 g  x  153- 241  y   -70..  +70  z -31.7.. -8.7
@@ -68,5 +68,5 @@ Checks:
   ok   SiK radio: goes in through a 160 x 160 mm hatch: 107.0 mm (min 2)
   ok   BEC 5 V 3 A (Pi 4): goes in through a 160 x 160 mm hatch: 130.0 mm (min 2)
   ok   receiver: goes in through a 160 x 160 mm hatch: 142.0 mm (min 2)
-  ok   pack position for the forward CG lies inside its travel: 9.1 mm (min 0)  [needs 196 mm, nominal 197 +- 10 mm]
-  ok   CG inside the band with the pack in reach: 0.0 mm (min -0.5)  [CG 243.0 mm, band 243.0-257.7 mm]
+  ok   pack position for the forward CG lies inside its travel: 1.5 mm (min 0)  [needs 189 mm, nominal 197 +- 10 mm]
+  ok   CG inside the band with the pack in reach: -0.0 mm (min -0.5)  [CG 241.0 mm, band 241.0-255.7 mm]

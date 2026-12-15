@@ -27,7 +27,7 @@ hatch_mm = [160.0, 160.0]   # KR260 board is 132 x 140 mm
 camera_kit = "kr260_pi4"
 telemetry_radio = true
 build = "glass"
-np_shift_mm = -12.0         # keep the v5b VSPAERO neutral-point allowance until VSPAERO/CFD on v6
+np_shift_mm = -14.0         # v6 VSPAERO VLM (2026-12-14): NP 13.6 mm ahead of the VLM model; CFD to settle
 
 [propulsion]   # fire-capable set bought up front (PR 38 2.0 m fire pick), so add-ons never need a motor/pack swap
 catalogue = "m41"
