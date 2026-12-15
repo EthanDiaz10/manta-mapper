@@ -1,0 +1,74 @@
+Manta Mapper v6 printed CAD (60 parts), overall [674.7, 2247.9, 129.3] mm
+
+[PASS] components inside the shell: worst outside volume 0.0 mm^3 (spare add-on slot (12 V + 5 V rails))
+[PASS] no component clashes: none
+[PASS] internal structure clear of components: none
+[PASS] KR260 lifts out through the hatch: hatch 160 x 160 mm vs board 132 x 140 mm
+[PASS] printed parts fit the K2 Pro (280 mm usable): largest section pod section rear L: 236 x 210 x 91 mm
+[PASS] elevon servo inside the panel: 100 % of the servo inside the panel envelope
+[PASS] prop disc clear (10 mm margin): overlap 0 mm^3
+[PASS] spar tubes buried in panel + pod: exposed 0.0 mm^3
+[PASS] CAD mass vs layout build-up (within 5 %): CAD 2249 g (92 g of it wiring/hardware/core not modelled as solids) vs layout 2278 g
+[PASS] CAD CG inside the band (pack at its layout spot): CAD CG x 240.2 mm vs band 241.0-255.7 mm (layout 241.0 mm); the pack slides +-10 mm to trim
+
+part                                         group      material             mass g  size mm
+nose cap L (TPU, replaceable)                structure  TPU                    13.3  [26.2, 150.8, 83.6]
+nose cap R (TPU, replaceable)                structure  TPU                    13.6  [26.3, 150.9, 83.8]
+pod section front L                          structure  LW-ASA                 46.9  [179.6, 213.5, 120.5]
+pod section rear L                           structure  LW-ASA                 74.2  [236.6, 213.6, 97.2]
+pod section front R                          structure  LW-ASA                 46.9  [179.6, 220.6, 120.5]
+pod section rear R                           structure  LW-ASA                 77.8  [236.6, 221.6, 97.2]
+hatch lid (KR260, louvred, printed)          structure  LW-ASA                 13.8  [160.9, 160.9, 31.9]
+hatch landing ring (printed)                 structure  LW-ASA                  9.2  [180.2, 180.2, 35.0]
+inner rib R                                  structure  PETG                   26.2  [50.2, 4.2, 112.8]
+spar sleeve 16x14 R                          structure  carbon                  8.4  [60.4, 117.1, 17.6]
+inner rib L                                  structure  PETG                   26.2  [50.2, 4.2, 112.8]
+spar sleeve 16x14 L                          structure  carbon                  8.4  [60.4, 117.1, 17.6]
+carry-through strip 10x1 (floor)             structure  carbon                  3.9  [10.0, 252.8, 1.0]
+pack rail y-35                               structure  PETG                    2.0  [108.0, 8.0, 1.9]
+pack rail y+35                               structure  PETG                    2.0  [108.0, 8.0, 1.9]
+KR260 deck (lite ply 2 mm)                   structure  lite ply               20.2  [140.0, 160.0, 2.0]
+deck post x106 y-76                          structure  PETG                    2.5  [8.0, 8.0, 39.3]
+deck post x106 y+76                          structure  PETG                    2.5  [8.0, 8.0, 39.3]
+deck post x214 y-76                          structure  PETG                    2.0  [8.0, 8.0, 30.9]
+deck post x214 y+76                          structure  PETG                    2.0  [8.0, 8.0, 30.9]
+belly skid (replaceable)                     structure  EPP + HDPE strip       20.2  [270.0, 30.0, 43.3]
+hi-start tow hook                            structure  aluminium               2.6  [24.0, 8.0, 15.0]
+wing panel R                                 wing       EPP + film            119.2  [515.8, 790.0, 36.3]
+elevon R                                     wing       EPP + film              6.6  [218.2, 592.5, 25.2]
+fin R                                        wing       EPP + film              4.2  [178.3, 124.0, 55.6]
+elevon servo ES08MD II R                     avionics   electronics            12.0  [23.0, 24.0, 11.6]
+control horn R                               wing       nylon                   0.5  [14.0, 2.0, 14.0]
+pushrod R                                    wing       steel                   0.6  [40.0, 1.5, 1.5]
+spar 14x12 R                                 wing       carbon                 29.6  [190.7, 438.3, 20.1]
+spar 12x10 R                                 wing       carbon                 11.8  [94.7, 208.2, 14.9]
+spar 10x8 R                                  wing       carbon                 15.4  [142.5, 328.4, 14.6]
+wing panel L                                 wing       EPP + film            119.2  [515.8, 790.0, 36.3]
+elevon L                                     wing       EPP + film              6.6  [218.2, 592.5, 25.2]
+fin L                                        wing       EPP + film              4.2  [178.3, 124.0, 55.6]
+elevon servo ES08MD II L                     avionics   electronics            12.0  [23.0, 24.0, 11.6]
+control horn L                               wing       nylon                   0.5  [14.0, 2.0, 14.0]
+pushrod L                                    wing       steel                   0.6  [40.0, 1.5, 1.5]
+spar 14x12 L                                 wing       carbon                 29.6  [190.7, 438.3, 20.1]
+spar 12x10 L                                 wing       carbon                 11.8  [94.7, 208.2, 14.9]
+spar 10x8 L                                  wing       carbon                 15.4  [142.5, 328.4, 14.6]
+motor mount / firewall (G10 3 mm)            propulsion G10                     6.3  [3.0, 38.0, 38.0]
+motor SunnySky X2820 920KV                   propulsion electronics           145.0  [61.0, 35.0, 35.0]
+spinner + folding hub                        propulsion aluminium               6.0  [30.0, 38.0, 38.0]
+propeller blades 11x7 folding                propulsion nylon                  18.0  [17.0, 279.4, 22.0]
+battery 4S2P Molicel P45B                    payload    cells                 590.0  [87.4, 140.0, 21.4]
+KR260 mass dummy (235 g steel plate)         payload    steel dummy           235.0  [40.0, 120.0, 6.0]
+IMX547 mass dummy (60 g, lens envelope)      payload    steel dummy            60.0  [35.0, 35.0, 66.0]
+Pi 4 mass dummy (55 g plate)                 payload    steel dummy            55.0  [56.0, 85.0, 6.0]
+Camera Module 3 + printed mount              payload    camera                 12.0  [36.0, 32.0, 15.0]
+Pololu S18V20F12 12 V buck-boost             avionics   electronics            25.0  [45.0, 30.0, 15.0]
+spare add-on slot (12 V + 5 V rails)         payload    spare                   0.0  [50.0, 50.0, 25.0]
+airspeed sensor                              avionics   electronics             5.0  [32.0, 22.0, 12.0]
+GPS / compass                                avionics   electronics            15.0  [20.0, 20.0, 10.5]
+flight controller SpeedyBee F405 WING        avionics   electronics            30.0  [52.0, 32.0, 19.0]
+ESC 80 A                                     avionics   electronics            70.0  [70.0, 30.0, 15.0]
+Remote ID BlueMark db120                     avionics   electronics            25.0  [48.0, 38.0, 28.0]
+SiK telemetry radio                          avionics   electronics            20.0  [53.0, 28.0, 11.0]
+BEC 5 V 3 A (Pi 4)                           avionics   electronics            10.0  [30.0, 20.0, 10.0]
+ELRS receiver                                avionics   electronics             2.0  [18.0, 11.0, 5.0]
+pitot probe                                  avionics   aluminium               3.0  [55.0, 3.0, 3.0]

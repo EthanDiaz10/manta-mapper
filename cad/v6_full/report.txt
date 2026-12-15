@@ -1,4 +1,4 @@
-Manta Mapper v6 full CAD (56 parts), overall [674.7, 2247.9, 127.5] mm
+Manta Mapper v6 glass CAD (56 parts), overall [674.7, 2247.9, 127.5] mm
 
 [PASS] components inside the shell: worst outside volume 0.0 mm^3 (spare add-on slot (12 V + 5 V rails))
 [PASS] no component clashes: none

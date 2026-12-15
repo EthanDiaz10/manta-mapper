@@ -7,7 +7,8 @@ preview images. Earlier iterations (cad/iterations/, cad/v6/ OML export) are unt
 
 Units mm; x aft from the pod nose, y to the right wing, z up.
 
-    python tools/cad_v6.py                 # -> cad/v6_full/
+    python tools/cad_v6.py                 # glass flight aircraft -> cad/v6_full/
+    python tools/cad_v6.py --build printed # printed + EPP test build (mass dummies) -> cad/v6_printed/
 """
 from __future__ import annotations
 
@@ -30,9 +31,12 @@ from manta_mapper import structures as S  # noqa: E402
 from manta_mapper.cad import CadSettings, PodShape, _section_mid, fin_sections, outer_section3d  # noqa: E402
 from manta_mapper.requirements import MissionRequirements as M  # noqa: E402
 
-SPEC = ROOT / "config/layout_v6.toml"
 MISSION = ROOT / "config/mission_v6.toml"
-OUT = ROOT / "cad/v6_full"
+#: the two v6 models: the glass flight aircraft and the printed test build (same shape, spar and layout)
+BUILDS = {"glass": (ROOT / "config/layout_v6.toml", ROOT / "cad/v6_full"),
+          "printed": (ROOT / "config/layout_v6_printed.toml", ROOT / "cad/v6_printed")}
+BUILD = "glass"
+SPEC, OUT = BUILDS[BUILD]
 N_AF = 61
 ETAS = (0.0, 0.15, 0.3, 0.5, 0.7, 0.9, 1.0)
 
@@ -42,6 +46,7 @@ ETAS = (0.0, 0.15, 0.3, 0.5, 0.7, 0.9, 1.0)
 # --------------------------------------------------------------------------
 @dataclass(frozen=True)
 class V6Cad:
+    build: str = "glass"
     shell_mm: float = 1.0  # molded glass shell as modelled (layup ~0.2 mm + belly core; 1 mm keeps the CAD robust)
     hatch_mm: tuple[float, float] = (160.0, 160.0)  # KR260 hatch (layout_v6 settings)
     hatch_x: float = 160.0  # centred on the KR260
@@ -71,6 +76,14 @@ class V6Cad:
     spinner_d: float = 38.0
     elevon_gap: float = 1.0  # hinge gap (Blenderm tape hinge)
     servo_mm: tuple[float, float, float] = (23.0, 24.0, 11.6)  # ES08MD II laid flat (x, y, z)
+    # --- printed test build only --------------------------------------------
+    print_wall_mm: float = 0.8  # LW-ASA skin, two 0.4 mm perimeters
+    nose_cap_x: float = 25.0  # TPU nose cap ahead of this station
+    print_cut_x: float = 200.0  # chordwise cut between the front and rear sections
+    spigot_lap_mm: float = 8.0  # each side of a cut
+    spigot_t_mm: float = 1.6
+    bed_mm: tuple[float, float, float] = (280.0, 280.0, 280.0)  # K2 Pro 300 mm cube less 10 mm margin per side
+    kr_deck_x: tuple[float, float] = (90.0, 230.0)  # deck footprint (the KR260 board + 4 mm), both builds
 
 
 C = V6Cad()
@@ -81,9 +94,16 @@ UNMODELLED = [(48.1, 211, "wiring: XT60, 14 AWG, motor leads, servo extensions")
               (19.2, 12, "replaceable TPU nose cap (part of the shell nose in this model)"),
               (30.0, 200, "belly PVC core + aramid ply + bosses (molded belly sandwich)"),
               (6.6, 493, "elevon stiffeners"), (3.5, 291, "anti-rotation pins"), (1.1, 265, "microSD")]
+UNMODELLED_PRINTED = [(48.1, 211, "wiring: XT60, 14 AWG, motor leads, servo extensions"),
+                      (32.5, 210, "hardware: hatch magnets, panel bolts, velcro, glue"),
+                      (6.6, 493, "elevon stiffeners"), (3.5, 291, "anti-rotation pins"), (1.1, 265, "microSD")]
 
 MATERIALS = {  # name -> (density g/cm^3, colour)
     "glass shell": (1.85, (0.88, 0.88, 0.90)),
+    "LW-ASA": (0.70, (0.95, 0.95, 0.93)),  # foamed at ~65 % flow (M2.4 calibration target)
+    "TPU": (1.20, (0.15, 0.15, 0.17)),
+    "EPP + film": (0.044, (0.93, 0.95, 0.98)),  # layout: 199 g EPP cores + 41 g film over 5,420 cm^3
+    "steel dummy": (7.85, (0.55, 0.55, 0.58)),
     "glass hatch": (1.85, (0.80, 0.82, 0.86)),
     "XPS core + glass": (0.061, (0.93, 0.93, 0.96)),  # foam core with thin skins, smeared
     "carbon": (1.55, (0.12, 0.12, 0.12)),
@@ -183,7 +203,8 @@ def circle_wire(x, cz, d) -> cq.Wire:
 # --------------------------------------------------------------------------
 def build_pod(m: Model, geom, lay, pod: PodShape, spar_line):
     outer = loft([pod.loop3d(y) for y in pod.lofts_y()], ruled=True)
-    inner = loft([pod.loop3d(y, C.shell_mm) for y in pod.lofts_y(C.shell_mm)], ruled=True)
+    wall = C.print_wall_mm if C.build == "printed" else C.shell_mm
+    inner = loft([pod.loop3d(y, wall) for y in pod.lofts_y(wall)], ruled=True)
     m.info["pod_inner"] = inner
     m.info["pod_outer"] = outer
 
@@ -206,7 +227,7 @@ def build_pod(m: Model, geom, lay, pod: PodShape, spar_line):
 
     # belly windows for the two cameras
     boxes = lay.boxes
-    imx = boxes["IMX547 camera + lens"]
+    imx = boxes[next(k for k in boxes if k.startswith("IMX547"))]
     cm3 = boxes["Camera Module 3 + mount"]
     ic = (imx.lo + imx.hi) / 2
     cc = (cm3.lo + cm3.hi) / 2
@@ -219,8 +240,8 @@ def build_pod(m: Model, geom, lay, pod: PodShape, spar_line):
     lid = shell.intersect(cutter)
     shell = shell.cut(cutter.translate(V((0, 0, 0))))
     # fan louvres in the lid over the KR260 SOM/fan
-    kr = boxes["AMD KR260 + fan (4 mm duct gap)"]
-    kc = (kr.lo + kr.hi) / 2
+    kr = boxes[next(k for k in boxes if "KR260" in k)]  # the board (glass) or its mass dummy (printed)
+    kc = np.array([C.hatch_x, 0.0, 0.0])
     for i in range(C.vent_slots):
         y = (i - (C.vent_slots - 1) / 2) * 12.0
         lid = lid.cut(cbox((kc[0] + 10, y, 60), (C.vent_mm[0], C.vent_mm[1], 80)))
@@ -229,15 +250,18 @@ def build_pod(m: Model, geom, lay, pod: PodShape, spar_line):
             .edges("|Z").fillet(C.hatch_corner_r + 10).val()).cut(cutter)
     flange = inner.cut(inner.translate(V((0, 0, -C.shell_mm * 2)))).intersect(ring)
 
-    # split the shell at z = 0 into the two mould halves (upper / lower), as laid up
     big = 2000.0
-    upper = shell.intersect(box((-50, -big, 0), (big, big, 200)))
-    lower = shell.intersect(box((-50, -big, -200), (big, big, 0)))
-    m.add("pod shell upper", upper, "glass shell", "structure", note="moulded glass, top half; hatch cut out")
-    m.add("pod shell lower", lower, "glass shell", "structure", note="moulded glass + aramid belly ply, camera windows")
-    m.add("hatch lid (KR260, louvred)", lid, "glass hatch", "structure", note="cut from the shell; magnets + tab")
-    if flange.Volume() > 1:
-        m.add("hatch landing flange", flange, "glass shell", "structure")
+    if C.build == "printed":
+        split_printed(m, shell, inner, pod, cutter, lid, flange, boxes)
+    else:
+        # split the shell at z = 0 into the two mould halves (upper / lower), as laid up
+        upper = shell.intersect(box((-50, -big, 0), (big, big, 200)))
+        lower = shell.intersect(box((-50, -big, -200), (big, big, 0)))
+        m.add("pod shell upper", upper, "glass shell", "structure", note="moulded glass, top half; hatch cut out")
+        m.add("pod shell lower", lower, "glass shell", "structure", note="moulded glass + aramid belly ply, camera windows")
+        m.add("hatch lid (KR260, louvred)", lid, "glass hatch", "structure", note="cut from the shell; magnets + tab")
+        if flange.Volume() > 1:
+            m.add("hatch landing flange", flange, "glass shell", "structure")
 
     # inner ribs at the inboard sleeve ends (clipped to the inside skin), sleeves, carry-through strip
     for side, tag in ((1, "R"), (-1, "L")):
@@ -263,10 +287,10 @@ def build_pod(m: Model, geom, lay, pod: PodShape, spar_line):
         m.add(f"pack rail y{y:+.0f}", box((bat.lo[0] - trav, y - C.rail_w / 2, zf), (bat.hi[0] + trav, y + C.rail_w / 2, bat.lo[2])),
               "PETG", "structure", printed=True, note="pack slides +-10 mm on these to trim the CG")
     zd = kr.lo[2] - C.deck_t
-    deck = box((kr.lo[0] - 4, -80.0, zd), (kr.hi[0] + 4, 80.0, kr.lo[2]), fillet=0.0)
+    deck = box((C.kr_deck_x[0], -80.0, zd), (C.kr_deck_x[1], 80.0, kr.lo[2]), fillet=0.0)
     m.add("KR260 deck (lite ply 2 mm)", deck, "lite ply", "structure", note="bolted to 4 posts; KR260 on M3 standoffs")
     # posts stand outboard of the pack (|y| 76) so the pack slides out under the deck
-    for sx in (kr.lo[0] + 12, kr.hi[0] - 12):
+    for sx in (C.kr_deck_x[0] + 16, C.kr_deck_x[1] - 16):
         for sy in (-76.0, 76.0):
             zf = pod.z_in(sx, sy)
             if zf is None:
@@ -286,6 +310,40 @@ def build_pod(m: Model, geom, lay, pod: PodShape, spar_line):
     m.add("hi-start tow hook", hook, "aluminium", "structure",
           note=f"x {C.hook_x:.0f} mm, ~23 mm ahead of the forward CG; ring hooks on from the front, drops at release")
     m.info["shell"] = shell
+
+
+def split_printed(m: Model, shell, inner, pod: PodShape, cutter, lid, flange, boxes):
+    """Printed test build: TPU nose cap + four LW-ASA sections (front/rear x L/R), each with a spigot band that laps
+    8 mm into its neighbour inside the skin (glued). Sections must fit the K2 Pro bed."""
+    big = 2000.0
+    t = C.spigot_t_mm
+    inset = loft([pod.loop3d(y, C.print_wall_mm + t) for y in pod.lofts_y(C.print_wall_mm + t)], ruled=True)
+    ring = inner.cut(inset)  # the band layer just inside the skin
+    xn, xc, lap = C.nose_cap_x, C.print_cut_x, C.spigot_lap_mm
+    nose = shell.intersect(box((-50, -big, -200), (xn, big, 200)))
+    for tag, ylo, yhi in (("L", -big, 0.0), ("R", 0.0, big)):  # 300 mm wide: two halves to fit the bed
+        m.add(f"nose cap {tag} (TPU, replaceable)", nose.intersect(box((-50, ylo, -200), (xn, yhi, 200))), "TPU",
+              "structure", printed=True, note="pitot passes through the left half; bolts to the front sections")
+    body = shell.cut(box((-50, -big, -200), (xn, big, 200)))
+    band_x = ring.intersect(box((xc - lap, -big, -200), (xc + lap, big, 200))).cut(cutter)
+    band_y = ring.intersect(box((xn + 2, -lap, -200), (big, lap, 200))).cut(cutter).cut(box((xc - lap - 2, -big, -200), (xc + lap + 2, big, 200)))
+    band_n = ring.intersect(box((xn, -big, -200), (xn + lap, big, 200)))
+    for tag, ylo, yhi in (("L", -big, 0.0), ("R", 0.0, big)):
+        front = body.intersect(box((xn, ylo, -200), (xc, yhi, 200)))
+        rear = body.intersect(box((xc, ylo, -200), (big, yhi, 200)))
+        # the rear sections carry the chordwise spigot; the right sections the centreline one; fronts the nose spigot
+        rear = rear.fuse(band_x.intersect(box((xc - lap, ylo, -200), (xc, yhi, 200))))
+        front = front.fuse(band_n.intersect(box((xn, ylo, -200), (xn + lap, yhi, 200))))
+        if tag == "R":
+            front = front.fuse(band_y.intersect(box((xn, -lap, -200), (xc, 0.0, 200))))
+            rear = rear.fuse(band_y.intersect(box((xc, -lap, -200), (big, 0.0, 200))))
+        m.add(f"pod section front {tag}", front.clean(), "LW-ASA", "structure", printed=True,
+              note="LW-ASA 0.8 mm; glued at the spigots; holes print horizontal")
+        m.add(f"pod section rear {tag}", rear.clean(), "LW-ASA", "structure", printed=True,
+              note="LW-ASA 0.8 mm; nacelle printed in; motor mount bolts here")
+    m.add("hatch lid (KR260, louvred, printed)", lid, "LW-ASA", "structure", printed=True, note="magnets + front tab")
+    if flange.Volume() > 1:
+        m.add("hatch landing ring (printed)", flange, "LW-ASA", "structure", printed=True)
 
 
 # --------------------------------------------------------------------------
@@ -345,10 +403,12 @@ def build_wing(m: Model, geom, spar_rows, spar_line):
     root, tip, _ = fin_sections(geom, N_AF, st.te_thickness_mm)
     fin = loft([root, tip], ruled=True)
 
+    wm, wn = (("EPP + film", "hot-wired EPP 1.9 lb/ft3 under laminating film") if C.build == "printed"
+              else ("XPS core + glass", "XPS 250 core, bagged glass skins"))
     for side, tag, f in ((1, "R", lambda s: s), (-1, "L", mirror)):
-        m.add(f"wing panel {tag}", f(panel), "XPS core + glass", "wing", note="XPS 250 core, bagged glass skins")
-        m.add(f"elevon {tag}", f(elevon), "XPS core + glass", "wing", note="tape hinge, 1 mm gap")
-        m.add(f"fin {tag}", f(fin), "XPS core + glass", "wing", note="drooped 16 deg, 20 N breakaway")
+        m.add(f"wing panel {tag}", f(panel), wm, "wing", note=wn)
+        m.add(f"elevon {tag}", f(elevon), wm, "wing", note="tape hinge, 1 mm gap")
+        m.add(f"fin {tag}", f(fin), wm, "wing", note="drooped 16 deg, 20 N breakaway")
         m.add(f"elevon servo ES08MD II {tag}", f(servo), "electronics", "avionics", bought=True, mass_g=12.0)
         m.add(f"control horn {tag}", f(horn), "nylon", "wing", bought=True)
         m.add(f"pushrod {tag}", f(rod), "steel", "wing", bought=True)
@@ -409,6 +469,20 @@ def build_components(m: Model, lay):
     m.add("battery 4S2P Molicel P45B", fuse(*cells), "cells", "payload", bought=True, mass_g=590.0,
           note="slides on the rails: x 187-207 mm trims the CG")
 
+    if "KR260 mass dummy (steel plate)" in blk:  # printed test build: mass dummies until launches are proven
+        for key, name, mass in (("KR260 mass dummy (steel plate)", "KR260 mass dummy (235 g steel plate)", 235.0),
+                                ("IMX547 mass dummy", "IMX547 mass dummy (60 g, lens envelope)", 60.0),
+                                ("Pi 4 mass dummy", "Pi 4 mass dummy (55 g plate)", 55.0)):
+            c, lo, hi = blk[key]
+            shp = (cyl_z(c[0], c[1], lo[2], hi[2], 35.0) if key.startswith("IMX") else
+                   box(lo, (hi[0], hi[1], lo[2] + (6.0 if key.startswith("Pi") else hi[2] - lo[2])), fillet=1.0))
+            m.add(name, shp, "steel dummy", "payload", mass_g=mass, note="swap for the real part once launches are proven")
+    else:
+        build_vision_kit(m, blk)
+    _rest_of_components(m, blk)
+
+
+def build_vision_kit(m: Model, blk):
     # KR260: carrier board on standoffs, K26 SOM + heatsink + fan, connectors along one edge
     c, lo, hi = blk["AMD KR260 + fan (4 mm duct gap)"]
     zb = lo[2] + 6.0
@@ -434,6 +508,9 @@ def build_components(m: Model, lay):
     pi.append(cbox((c[0], c[1] + 10, pcb_z + 1.4 + 5), (30, 30, 10), fillet=1.0))  # heatsink
     pi.append(box((lo[0], hi[1] - 22, pcb_z + 1.4), (lo[0] + 54, hi[1], pcb_z + 1.4 + 16)))  # USB/RJ45 block
     m.add("Raspberry Pi 4 8 GB + heatsink", fuse(*pi), "pcb", "payload", bought=True, mass_g=55.0)
+
+
+def _rest_of_components(m: Model, blk):
     c, lo, hi = blk["Camera Module 3 + mount"]
     cm3 = fuse(cbox((c[0], c[1], lo[2] + 12), (25, 24, 1.2)), cyl_z(c[0], c[1], lo[2], lo[2] + 12, 8.5),
                box((lo[0], lo[1], lo[2] + 12.6), (hi[0], hi[1], lo[2] + 15)))
@@ -510,10 +587,20 @@ def run_checks(m: Model, lay):
                 sc.append(f"{a.name} x {b.name} ({v:.0f} mm^3)")
     m.check("internal structure clear of components", not sc, "; ".join(sc) or "none")
     # 4 hatch opening clears the KR260 footprint (lift-out)
-    kr = lay.boxes["AMD KR260 + fan (4 mm duct gap)"]
-    ok = (C.hatch_mm[0] >= kr.hi[0] - kr.lo[0] + 10) and (C.hatch_mm[1] >= kr.hi[1] - kr.lo[1] + 10)
-    m.check("KR260 lifts out through the hatch", ok, f"hatch {C.hatch_mm[0]:.0f} x {C.hatch_mm[1]:.0f} mm vs board "
-            f"{kr.hi[0] - kr.lo[0]:.0f} x {kr.hi[1] - kr.lo[1]:.0f} mm")
+    ok = C.hatch_mm[0] >= 132 + 10 and C.hatch_mm[1] >= 140 + 10
+    m.check("KR260 lifts out through the hatch", ok, f"hatch {C.hatch_mm[0]:.0f} x {C.hatch_mm[1]:.0f} mm vs board 132 x 140 mm")
+    if C.build == "printed":
+        fits = []
+        for p in m.parts:
+            if p.printed and p.group == "structure":
+                bb = p.shape.BoundingBox()
+                dims = sorted((bb.xlen, bb.ylen, bb.zlen))
+                if any(d > b for d, b in zip(dims, sorted(C.bed_mm))):
+                    fits.append(f"{p.name} {bb.xlen:.0f} x {bb.ylen:.0f} x {bb.zlen:.0f}")
+        big = max((p for p in m.parts if p.name.startswith("pod section")), key=lambda p: p.shape.BoundingBox().xlen)
+        bb = big.shape.BoundingBox()
+        m.check("printed parts fit the K2 Pro (280 mm usable)", not fits,
+                "; ".join(fits) or f"largest section {big.name}: {bb.xlen:.0f} x {bb.ylen:.0f} x {bb.zlen:.0f} mm")
     # 5 servo buried in the panel
     panel, servo = m.info["panel_R"], m.info["servo_R"]
     v = servo.intersect(m.info["panel_R_full"]).Volume() / servo.Volume()
@@ -547,11 +634,11 @@ def render(m: Model, path: Path):
         vs, tr = p.shape.tessellate(0.6, 0.3)
         if tr:
             tri[p.name] = np.array([v.toTuple() for v in vs])[np.array(tr)]
-    skin = ("pod shell", "hatch", "wing panel", "elevon ", "fin ")
+    skin = ("pod shell", "pod section", "nose cap", "hatch", "wing panel", "elevon ", "fin ")
     whole = ((-60, 700), (-1150, 1150), (-130, 130))
     bay = ((-30, 520), (-230, 230), (-80, 90))
-    views = [(25, -130, "v6 full model", whole, 0.9, False), (90, -90, "Top, skins see-through", whole, 0.12, False),
-             (28, -125, "Pod bay (upper shell + lid hidden)", bay, 0.15, True)]
+    views = [(25, -130, f"v6 {C.build} model", whole, 0.9, False), (90, -90, "Top, skins see-through", whole, 0.12, False),
+             (28, -125, "Pod bay (shell hidden above the floor)" if C.build == "glass" else "Pod bay (printed shell hidden)", bay, 0.15, True)]
     fig = plt.figure(figsize=(18, 7))
     for i, (el, az, title, lim, skin_a, cut) in enumerate(views):
         ax = fig.add_subplot(1, 3, i + 1, projection="3d")
@@ -559,7 +646,7 @@ def render(m: Model, path: Path):
             if p.name not in tri:
                 continue
             is_skin = p.name.startswith(skin)
-            if cut and (p.name.startswith(("pod shell upper", "hatch", "wing", "elevon", "fin"))):
+            if cut and (p.name.startswith(("pod shell upper", "pod section", "nose cap", "hatch", "wing", "elevon", "fin"))):
                 continue
             col = MATERIALS[p.material][1]
             ax.add_collection3d(Poly3DCollection(tri[p.name], facecolors=[col], edgecolors=[col], linewidths=0,
@@ -572,7 +659,46 @@ def render(m: Model, path: Path):
     plt.close(fig)
 
 
-def main():
+def STEM() -> str:
+    return "manta_mapper_v6_full" if BUILD == "glass" else "manta_mapper_v6_printed"
+
+
+def hotwire_templates(geom, out: Path):
+    """DXF hot-wire templates (EPP test build): panel root/tip and fin root/tip sections, LE at the origin, chord
+    along x, with the spar hole and the hinge line marked. Cut the panel as one block between root and tip."""
+    from manta_mapper.cad import fin_template_loops
+
+    out.mkdir(exist_ok=True)
+    made = []
+    for eta, tag in ((0.0, "panel_root"), (1.0, "panel_tip")):
+        P = outer_section3d(geom, eta, N_AF, 1.0)
+        le = P[np.argmin(P[:, 0])]
+        pts = [(float(x - le[0]), float(z - le[2])) for x, _, z in P]
+        wp = cq.Workplane("XY").polyline(pts).close()
+        sp = _section_mid(geom, eta, geom.spar_chord_fraction)
+        wp = wp.moveTo(float(sp[0] - le[0]), float(sp[2] - le[2])).circle(7.0 if eta == 0 else 5.0)
+        h = hinge_xz(geom, max(min(eta, geom.elevon_end), geom.elevon_start))
+        wp = wp.moveTo(float(h[0] - le[0]), 0.0).rect(0.5, 40.0)
+        cq.exporters.export(wp, str(out / f"{tag}.dxf"))
+        made.append(tag)
+    r2, t2, _ = fin_template_loops(geom, N_AF)
+    for loop, tag in ((r2, "fin_root"), (t2, "fin_tip")):
+        cq.exporters.export(cq.Workplane("XY").polyline([tuple(map(float, q)) for q in loop]).close(), str(out / f"{tag}.dxf"))
+        made.append(tag)
+    return made
+
+
+def main(argv=None):
+    import argparse
+
+    global BUILD, SPEC, OUT, C
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--build", choices=tuple(BUILDS), default="glass")
+    a = ap.parse_args(argv)
+    BUILD = a.build
+    SPEC, OUT = BUILDS[BUILD]
+    import dataclasses as _dc
+    C = _dc.replace(C, build=BUILD)
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "parts").mkdir(exist_ok=True)
     (OUT / "stl").mkdir(exist_ok=True)
@@ -596,7 +722,7 @@ def main():
     build_components(m, lay)
     run_checks(m, lay)
 
-    asm = cq.Assembly(name="manta_mapper_v6_full")
+    asm = cq.Assembly(name=STEM())
     subs = {g: cq.Assembly(name=g) for g in ("structure", "wing", "propulsion", "payload", "avionics")}
     rows = []
     for p in m.parts:
@@ -615,19 +741,20 @@ def main():
                          valid=bool(p.shape.isValid()), volume_cm3=round(vol, 2), mass_g=round(mass, 1),
                          mass_source="datasheet/layout" if p.mass_g is not None else "volume x density",
                          size_mm=[round(bb.xlen, 1), round(bb.ylen, 1), round(bb.zlen, 1)], note=p.note))
+    unm = UNMODELLED if C.build == "glass" else UNMODELLED_PRINTED
     mom = sum(r["mass_g"] * p.shape.Center().x for r, p in zip(rows, m.parts))
-    tot = sum(r["mass_g"] for r in rows) + sum(u[0] for u in UNMODELLED)
-    mom += sum(u[0] * u[1] for u in UNMODELLED)
+    tot = sum(r["mass_g"] for r in rows) + sum(u[0] for u in unm)
+    mom += sum(u[0] * u[1] for u in unm)
     cgx = mom / tot
     lm, lcg, band = lay.cg["mass_g"], lay.cg["cg_x"], lay.cg["band"]
-    m.info["mass"] = dict(total_g=round(tot), cg_x_mm=round(cgx, 1), unmodelled=UNMODELLED)
+    m.info["mass"] = dict(total_g=round(tot), cg_x_mm=round(cgx, 1), unmodelled=unm)
     m.check("CAD mass vs layout build-up (within 5 %)", abs(tot - lm) / lm < 0.05,
-            f"CAD {tot:.0f} g ({sum(u[0] for u in UNMODELLED):.0f} g of it wiring/hardware/core not modelled as solids) vs layout {lm:.0f} g")
+            f"CAD {tot:.0f} g ({sum(u[0] for u in unm):.0f} g of it wiring/hardware/core not modelled as solids) vs layout {lm:.0f} g")
     m.check("CAD CG inside the band (pack at its layout spot)", band[0] - 5 <= cgx <= band[1] + 5,
             f"CAD CG x {cgx:.1f} mm vs band {band[0]:.1f}-{band[1]:.1f} mm (layout {lcg:.1f} mm); the pack slides +-10 mm to trim")
     for g, s in subs.items():
         asm.add(s, name=g)
-    asm.save(str(OUT / "manta_mapper_v6_full.step"), exportType="STEP")
+    asm.save(str(OUT / f"{STEM()}.step"), exportType="STEP")
 
     allshape = cq.Compound.makeCompound([p.shape for p in m.parts])
     bb = allshape.BoundingBox()
@@ -636,13 +763,15 @@ def main():
                   layout=dict(built_mass_g=round(lay.cg["mass_g"]), cg_x_mm=round(lay.cg["cg_x"], 1),
                               band_mm=[round(v, 1) for v in lay.cg["band"]]),
                   checks=[dict(name=n, ok=o, detail=d) for n, o, d in m.checks], part_list=rows, spar=spar)
-    (OUT / "manta_mapper_v6_full.json").write_text(json.dumps(report, indent=1, default=float))
-    render(m, OUT / "manta_mapper_v6_full.png")
+    (OUT / f"{STEM()}.json").write_text(json.dumps(report, indent=1, default=float))
+    render(m, OUT / f"{STEM()}.png")
+    if BUILD == "printed":
+        report["templates"] = hotwire_templates(geom, OUT / "templates")
 
     report["mass"] = m.info["mass"]
     report["checks"] = [dict(name=n, ok=o, detail=d) for n, o, d in m.checks]
-    (OUT / "manta_mapper_v6_full.json").write_text(json.dumps(report, indent=1, default=float))
-    lines = [f"Manta Mapper v6 full CAD ({len(rows)} parts), overall {report['overall_mm']} mm", ""]
+    (OUT / f"{STEM()}.json").write_text(json.dumps(report, indent=1, default=float))
+    lines = [f"Manta Mapper v6 {BUILD} CAD ({len(rows)} parts), overall {report['overall_mm']} mm", ""]
     lines += [f"[{'PASS' if o else 'FAIL'}] {n}: {d}" for n, o, d in m.checks]
     lines += ["", f"{'part':44s} {'group':10s} {'material':18s} {'mass g':>8s}  size mm"]
     lines += [f"{r['name'][:44]:44s} {r['group']:10s} {r['material'][:18]:18s} {r['mass_g']:8.1f}  {r['size_mm']}" for r in rows]
