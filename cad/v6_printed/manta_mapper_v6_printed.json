@@ -1112,12 +1112,7 @@
    "to_mm": 854.278603199419
   }
  ],
- "templates": [
-  "panel_root",
-  "panel_tip",
-  "fin_root",
-  "fin_tip"
- ],
+ "templates": "wing_guide/ (python tools/v6_wing_guide.py)",
  "mass": {
   "total_g": 2249,
   "cg_x_mm": 240.2,

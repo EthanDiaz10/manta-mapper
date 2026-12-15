@@ -8,7 +8,7 @@ two never get mixed up. Units mm; x aft from the pod nose, y to the right wing, 
 |---|---|
 | `manta_mapper_v6_printed.step` | Assembly (structure, wing, propulsion, payload, avionics), 60 named parts |
 | `stl/` | Print-ready: 4 pod sections, 2 TPU nose-cap halves, hatch lid + landing ring, inner ribs, pack rails, deck posts, skid |
-| `templates/*.dxf` | Hot-wire templates: panel root/tip (spar hole + hinge line marked), fin root/tip |
+| `wing_guide/` | Wing build guide PDF (joint, hot-wire cutting, elevon/servo/horn marking) + 1:1 tiled plans and hot-wire templates, full-size PDFs, DXF, PETG template STLs, `wing_dimensions.json`. Made by `python tools/v6_wing_guide.py` |
 | `parts/*.step` | One STEP per part |
 | `report.txt`, `manta_mapper_v6_printed.json` | Checks, part list, mass and CG |
 

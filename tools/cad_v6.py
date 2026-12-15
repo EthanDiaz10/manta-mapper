@@ -663,31 +663,6 @@ def STEM() -> str:
     return "manta_mapper_v6_full" if BUILD == "glass" else "manta_mapper_v6_printed"
 
 
-def hotwire_templates(geom, out: Path):
-    """DXF hot-wire templates (EPP test build): panel root/tip and fin root/tip sections, LE at the origin, chord
-    along x, with the spar hole and the hinge line marked. Cut the panel as one block between root and tip."""
-    from manta_mapper.cad import fin_template_loops
-
-    out.mkdir(exist_ok=True)
-    made = []
-    for eta, tag in ((0.0, "panel_root"), (1.0, "panel_tip")):
-        P = outer_section3d(geom, eta, N_AF, 1.0)
-        le = P[np.argmin(P[:, 0])]
-        pts = [(float(x - le[0]), float(z - le[2])) for x, _, z in P]
-        wp = cq.Workplane("XY").polyline(pts).close()
-        sp = _section_mid(geom, eta, geom.spar_chord_fraction)
-        wp = wp.moveTo(float(sp[0] - le[0]), float(sp[2] - le[2])).circle(7.0 if eta == 0 else 5.0)
-        h = hinge_xz(geom, max(min(eta, geom.elevon_end), geom.elevon_start))
-        wp = wp.moveTo(float(h[0] - le[0]), 0.0).rect(0.5, 40.0)
-        cq.exporters.export(wp, str(out / f"{tag}.dxf"))
-        made.append(tag)
-    r2, t2, _ = fin_template_loops(geom, N_AF)
-    for loop, tag in ((r2, "fin_root"), (t2, "fin_tip")):
-        cq.exporters.export(cq.Workplane("XY").polyline([tuple(map(float, q)) for q in loop]).close(), str(out / f"{tag}.dxf"))
-        made.append(tag)
-    return made
-
-
 def main(argv=None):
     import argparse
 
@@ -766,7 +741,8 @@ def main(argv=None):
     (OUT / f"{STEM()}.json").write_text(json.dumps(report, indent=1, default=float))
     render(m, OUT / f"{STEM()}.png")
     if BUILD == "printed":
-        report["templates"] = hotwire_templates(geom, OUT / "templates")
+        # hot-wire templates, 1:1 plans and the build guide come from tools/v6_wing_guide.py (wing_guide/)
+        report["templates"] = "wing_guide/ (python tools/v6_wing_guide.py)"
 
     report["mass"] = m.info["mass"]
     report["checks"] = [dict(name=n, ok=o, detail=d) for n, o, d in m.checks]

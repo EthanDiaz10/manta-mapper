@@ -1,0 +1,34 @@
+{
+ "panel span (root face to tip face)": 790.0,
+ "root chord": 322.0,
+ "tip chord": 148.1,
+ "tip LE aft of root LE (sweep)": 368.4,
+ "elevon inboard end, from root face": 118.5,
+ "elevon outboard end, from root face": 711.0,
+ "hinge line at inboard end, forward of TE": 74.0,
+ "hinge line at outboard end, forward of TE": 41.2,
+ "hinge line at servo station, forward of TE (check)": 64.1,
+ "servo centre, from root face": 296.3,
+ "servo centre, forward of TE": 94.1,
+ "servo centre, aft of LE": 162.4,
+ "servo pocket (x by y, depth from the bottom)": "24 x 25 x 12.5",
+ "horn, behind the hinge line": 12.0,
+ "horn, from root face": 310.3,
+ "pushrod length (arm hole to horn hole)": 35.5,
+ "spar tube at root face, aft of root LE": 80.5,
+ "spar tube at tip face, aft of tip LE": 36.5,
+ "14x12 root tube sticks out of the root face (into the pod)": 100.0,
+ "14x12 / 12x10 step, from root face (along the spar)": 368.1,
+ "12x10 / 10x8 step (along the spar)": 538.2,
+ "anti-rotation pin (3 mm carbon) at root, aft of LE": 193.2,
+ "magnets 10x3 at root, aft of LE": [
+  38.6,
+  144.9
+ ],
+ "EPP sheet thickness / panel thickness incl. twist + dihedral": [
+  38.1,
+  35.9
+ ],
+ "root template datum (spar centre) above the table": 16.9,
+ "tip template datum (spar centre) above the table": 27.9
+}
