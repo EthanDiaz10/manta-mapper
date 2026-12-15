@@ -1,0 +1,171 @@
+# Layout-first pod v6 (M6, 2026-12-14): the AMD KR260 + IMX547 vision kit FLIES (standoff fire observation + 100 ha
+# mapping), with the Pi 4 (8 GB) + Camera Module 3 as the colour mapping camera. 2.0 m wing, bungee hi-start launch,
+# net recovery. Propulsion sized up front for ~3.5 kg future add-ons (Ethan: upgrade up front, no swaps).
+# x, y = block centre in mm from the pod nose / centreline; z = "floor" (sits on the inside floor) or bottom z in mm.
+# size_mm = L (along x) x W (across) x H as listed; turned = true swaps L and W.
+name = "v6: 2.0 m, KR260 + IMX547 + Pi 4 colour camera, 4S2P P45B, spare add-on slot"
+
+[design]
+# v5 wing scaled to 2.0 m (span, root chord and fin length x 2.0/1.8, as in the PR 38 span trade); pod grown for the KR260
+span_m = 2.00
+root_chord_m = 0.32198
+taper = 0.46
+sweep_le_deg = 25.0
+washout_deg = 6.0
+dihedral_deg = 0.8
+fin_length_m = 0.12778
+fin_droop_deg = 16.0
+pod_chord_m = 0.420
+pod_half_width_m = 0.130
+pod_thickness_scale = 1.9
+
+[settings]
+clear_mm = 5.0
+floor_gap_mm = 2.5
+wall_mm = 1.0
+hatch_mm = [160.0, 160.0]   # KR260 board is 132 x 140 mm
+camera_kit = "kr260_pi4"
+telemetry_radio = true
+build = "glass"
+np_shift_mm = -12.0         # keep the v5b VSPAERO neutral-point allowance until VSPAERO/CFD on v6
+
+[propulsion]   # fire-capable set bought up front (PR 38 2.0 m fire pick), so add-ons never need a motor/pack swap
+catalogue = "m41"
+motor = "SunnySky X2820 920KV"
+prop = "folding 11x7"
+cell = "Molicel P45B"
+series = 4
+parallel = 2
+esc_a = 80
+
+[[block]]
+name = "battery 4S2P P45B (flat)"
+turned = true
+size_mm = [140, 88, 23]
+mass_g = 590
+x = 197
+role = "battery"
+travel_mm = 10
+replaces = ["Battery"]
+note = "8 x 21700: two rows of four, cells across, on rails on the floor UNDER the KR260 deck; slides to trim the CG"
+
+[[block]]
+name = "IMX547 camera + lens"
+size_mm = [35, 35, 66]
+mass_g = 60
+x = 70
+role = "camera"
+hatch = false
+replaces = ["IMX547 camera kit"]
+note = "35 mm dia x 66 mm with lens (AMD datasheet); looks down through a belly window; 150 mm flex to the KR260"
+
+[[block]]
+name = "AMD KR260 + fan (4 mm duct gap)"
+z = "on:battery 4S2P P45B (flat)"
+size_mm = [132, 140, 40]
+mass_g = 235
+x = 160
+replaces = ["AMD Kria KR260"]
+note = "132 x 140 x 36 mm kit on a deck over the pack + 4 mm gap under a scooped/louvered hatch for the fan; rated 0-35 C lab use: bench hot test"
+
+[[block]]
+name = "Pi 4 + CM3 colour camera"
+turned = true
+size_mm = [85, 56, 22]
+mass_g = 55
+x = 68
+y = -70
+z = "floor"
+replaces = ["Raspberry Pi 4"]
+note = "turned, beside the IMX547"
+
+[[block]]
+name = "Camera Module 3 + mount"
+size_mm = [36, 32, 22]
+mass_g = 14
+x = 70
+y = 45
+role = "camera"
+hatch = false
+replaces = ["Camera Module 3", "Printed camera mount"]
+
+[[block]]
+name = "12 V buck-boost (KR260)"
+size_mm = [45, 30, 15]
+mass_g = 25
+x = 300
+y = 55
+replaces = ["12 V 3 A buck-boost"]
+
+[[block]]
+name = "spare add-on slot (future sensor)"
+size_mm = [50, 50, 25]
+mass_g = 0
+x = 300
+y = 0
+note = "reserved volume, 12 V + 5 V rails and a KR260 USB/Ethernet run end here"
+
+[[block]]
+name = "airspeed sensor"
+size_mm = [32, 22, 12]
+mass_g = 12
+x = 300
+y = -48
+replaces = ["Airspeed"]
+
+[[block]]
+name = "GPS (under front lid)"
+size_mm = [20, 20, 10.5]
+mass_g = 9
+x = 120
+z = "roof"
+hatch = false
+replaces = ["GPS"]
+
+[[block]]
+name = "flight controller"
+size_mm = [52, 32, 19]
+mass_g = 25
+x = 255
+y = -100
+replaces = ["Flight controller"]
+
+[[block]]
+name = "ESC 80 A"
+size_mm = [70, 30, 15]
+mass_g = 75
+x = 255
+y = 100
+replaces = ["ESC:"]
+
+[[block]]
+name = "Remote ID db120"
+size_mm = [48, 38, 28]
+mass_g = 25
+x = 65
+y = 95
+replaces = ["Remote ID"]
+
+[[block]]
+name = "SiK radio"
+size_mm = [53, 28, 11]
+mass_g = 25
+x = 195
+y = -95
+replaces = ["SiK"]
+
+[[block]]
+name = "BEC 5 V 3 A (Pi 4)"
+size_mm = [30, 20, 10]
+mass_g = 10
+x = 198
+y = 95
+replaces = ["5 V 5 A buck", "5 V 3 A buck"]
+
+[[block]]
+name = "receiver"
+size_mm = [18, 11, 5]
+mass_g = 2
+x = 345
+y = 0
+replaces = ["ELRS"]
