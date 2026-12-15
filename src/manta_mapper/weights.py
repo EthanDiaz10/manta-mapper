@@ -259,8 +259,8 @@ CAMERA_KITS: dict[str, dict] = {
 _KR260 = Part("AMD Kria KR260 starter kit (K26 SOM + carrier + fan heatsink), 15 W ESTIMATED", 0.235, 0,
               (0.132, 0.140, 0.036), 15.0, "camera")
 _KR260_EXTRA = (
-    Part("IMX547 camera kit (Framos sensor module + adapter + lens + flex), mass ASSUMED", 0.060, 0,
-         (0.045, 0.045, 0.055), 0.0, "camera"),
+    Part("IMX547 camera kit (28 mm cube module + lens, 35 mm dia x 66 mm; 150 mm flex), mass ASSUMED", 0.060, 0,
+         (0.035, 0.035, 0.066), 0.0, "camera"),
     Part("12 V 3 A buck-boost regulator for the KR260 (4S sags under 12 V near empty)", 0.025, 15,
          (0.045, 0.030, 0.015), 0.0, "camera"),
     Part("FLIR Lepton 3.5 radiometric LWIR on PureThermal board (fire edge through smoke)", 0.012, 260,
