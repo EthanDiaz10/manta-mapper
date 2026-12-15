@@ -33,9 +33,10 @@ one piece. The parts are already turned to their print orientation (see `plates_
 
 | Plate | Contents | Height |
 |---|---|---|
-| `plate_1_pod_and_internals` | 4 pod sections on the flat outer end wall (where the panel root butts), nose cap halves, hatch lid and ring, ribs, sleeves, deck, posts, battery / KR260 / motor dummies | 73 mm |
+| `plate_1_pod` | 4 pod sections on the flat outer end wall (where the panel root butts), nose cap halves, hatch lid and ring, ribs, sleeves | 73 mm |
 | `plate_2_wings` | both panels standing on the root face, both elevons, both fins | 263 mm |
 | `plate_3_spar_rods_PETG` | both stepped rods, diagonal | 7 mm |
+| `plate_4_internals_optional` | deck, posts, battery / KR260 / motor dummies (only to rehearse the inside layout) | small |
 
 
 - PLA, 0.4 mm nozzle, 0.16–0.2 mm layers.

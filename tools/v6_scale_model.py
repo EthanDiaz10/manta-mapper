@@ -210,9 +210,11 @@ def make_plates(shapes, k, out: Path):
 
     parts = [(nm, _orient(nm, s.scale(k))) for nm, _, s in shapes]
     wing = ("wing panel", "elevon", "fin")
-    plates = {"plate_1_pod_and_internals": [p for p in parts if not p[0].startswith(wing + ("spar rod",))],
+    pod = ("pod section", "nose cap", "hatch", "inner rib", "spar sleeve")
+    plates = {"plate_1_pod": [p for p in parts if p[0].startswith(pod)],
               "plate_2_wings": [p for p in parts if p[0].startswith(wing)],
-              "plate_3_spar_rods_PETG": [p for p in parts if p[0].startswith("spar rod")]}
+              "plate_3_spar_rods_PETG": [p for p in parts if p[0].startswith("spar rod")],
+              "plate_4_internals_optional": [p for p in parts if not p[0].startswith(pod + wing + ("spar rod",))]}
     (out / "plates").mkdir(exist_ok=True)
     summary = {}
     for pname, items in plates.items():
@@ -251,7 +253,7 @@ def _plate_png(plates_dir: Path, summary):
     import matplotlib.pyplot as plt
     from matplotlib.patches import Rectangle
 
-    fig, axs = plt.subplots(1, len(summary), figsize=(5 * len(summary), 5.4))
+    fig, axs = plt.subplots(1, len(summary), figsize=(4.6 * len(summary), 5.2))
     for ax, pname in zip(axs, summary):
         tri = _read_stl(plates_dir / f"{pname}.stl")
         ax.add_patch(Rectangle((0, 0), BED, BED, fill=False, ec="#999", ls="--"))
