@@ -38,6 +38,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 C1128 = "checked 2026-11-28"
+C1214 = "checked 2026-12-14"
 C1201 = "checked 2026-12-01"
 C1202 = "checked 2026-12-02"
 C1208 = "checked 2026-12-08"
@@ -150,51 +151,66 @@ ITEMS: list[Item] = [
          notes="was missing (professor's review): tape top hinge along the hinge line, 45 deg bevel underneath"),
     Item("shared", "Avionics", "Servo extension leads 300 mm (10-pack)", "FC to panel-root plugs", 1, 7.59, AZ,
          _amz("B01LA9YDEI"), C1128),
-    Item("shared", "Propulsion", "SunnySky X2814 V3 900 KV", "motor (v5 baseline, PR 35: 1.8 kg design mass, 4S)",
-         1, 39.99, "ReadyMadeRC", "https://www.readymaderc.com/products/details/sunny-sky-x-series-v3-x2814-brushless-motor-900kv",
-         C1208, notes="in stock; 108 g, 3-4S, 50 A for 30 s, shaft for a collet mount. The older non-V3 X2814 900 KV is "
-                      "$29.99 but only 1 was left (4 mm shaft); the V3 is the robust pick. Replaces the X2814 1100 KV "
-                      "(3S design). Measure the shaft before buying the collet"),
-    Item("shared", "Propulsion", "Hobbywing Skywalker 40A V2 ESC (3-4S)", "ESC: the one the professor already "
-         "bought, reused for v5; pull the red wire from its signal plug", 1, 22.50, AZ, "", EST, owned="bought",
-         notes="v5 static full-throttle current is ~28 A on a hot day at the field and ~30 A on a cold day (model), "
-               "right at the 75 % derating rule for a 40 A ESC (30 A). Log a static full-throttle run with the FC's "
-               "current sensor on the bench; if it reads over 30 A, buy the 60 A 2-6S ESC (V-Good RC, $23.99, GetFPV)"),
+    Item("shared", "Propulsion", "SunnySky X2820 920 KV", "motor (v6, M6: 2.65 kg design mass on 4S, sized up front "
+         "for ~3.5 kg future add-ons)", 1, 34.99, "ReadyMadeRC",
+         "https://www.readymaderc.com/products/details/sunny-sky-x2820-920kv-brushless-motor", C1214,
+         notes="in stock; 138 g, 3-5S, 52 A for 30 s. Model peak 46 A at both 2.65 and 3.5 kg. Measure the shaft for "
+               "the collet before ordering it. Replaces the X2814 V3 900 KV (v5, never bought)"),
+    Item("shared", "Propulsion", "V-Good RC 32-bit 80A 2-6S ESC (5.5 V 5 A BEC)", "ESC for the X2820 (v6): model "
+         "peak 46 A, so 80 A keeps the 75 % derating rule with room for add-ons", 1, 44.49, "GetFPV",
+         "https://www.getfpv.com/electronics/electronic-speed-controllers-esc/v-good-rc-32-bit-80a-2-6s-brushless-esc-for-rc-airplane.html",
+         C1214, notes="in stock; 63.5 g, 50 x 31 mm board. The professor's Skywalker 40A is too small for the X2820 "
+                      "(see Bought but not used)"),
     Item("shared", "Propulsion", "Aloft 30 mm folding-prop spinner (8 mm yoke, 3 mm pins)", "pusher prop hub (CAD: 30 mm spinner)",
          1, 10.25, "Aloft Hobbies", "https://alofthobbies.com/collections/spinners-for-folding-props", C1202),
     Item("shared", "Propulsion", "Aloft folding-spinner collet, bore = motor shaft (5 mm listed)", "clamps the spinner to the shaft",
          1, 5.25, "Aloft Hobbies", "https://alofthobbies.com/products/folding-prop-spinner-collet-5mm-fits-30mm", C1202,
-         notes="order after measuring the X2814 V3 shaft with calipers (Aloft also sells 3 and 4 mm collets for the "
+         notes="order after measuring the X2820 shaft with calipers (Aloft also sells 3 and 4 mm collets for the "
                "30 mm spinner, same price); low stock"),
-    Item("shared", "Propulsion", "Aeronaut CAM Carbon Z 10x7 folding blades", "pusher prop (v5: folding 10x7); fit the "
-         "blades for pusher rotation", 1, 12.20, "Aloft Hobbies",
-         "https://alofthobbies.com/products/aeronaut-cam-10x7-25-5x18-cm", C1208,
-         notes="in stock; carbon-reinforced, made for Z spinners. Root not stated on the page: confirm it fits the 8 mm "
-               "spinner yoke"),
-    Item("shared", "Propulsion", "Flywoo Explorer LR 4S1P Molicel P45B 21700 4500 mAh pack",
-         "v5 flight pack (PR 35: 4S1P P45B, ~296 g)", 1, 49.99, "Defiance RC",
-         "https://www.defiancerc.com/products/flywoo-explorer-molicell-p45b-21700-4s1p-4500mah-lionpack-battery", C1208,
-         notes="294 g, XT60 discharge plug, 5-pin JST-XH balance lead (fits the M7). Stock not shown on the page: "
-               "confirm in the cart. Fallback if it is sold out: 4 loose P45B cells (~$8.50 each, Battery Junction; "
-               "18650BatteryStore was sold out 2026-12-08) welded into a 4S1P by a battery shop (~$25). Replaces the "
-               "welded 3S2P Samsung 50S pack"),
+    Item("shared", "Propulsion", "Aeronaut CAM Carbon Z 11x7 folding blades", "pusher prop (v6: folding 11x7); fit "
+         "the blades for pusher rotation", 1, 13.00, "Aloft Hobbies", "https://alofthobbies.com/collections/props", EST,
+         notes="Aloft listed 10x7 and 12x6 Carbon Z but no 11x7 on 2026-12-14: order 11x7 from another US shop or ask "
+               "Aloft. 12x6 ($12.45) is the fallback; re-run the propulsion check on it before flying"),
+    Item("shared", "Propulsion", "Molicel P45B 21700 4500 mAh cells (2-pack)", "v6 flight pack: 8 cells for one 4S2P "
+         "(~590 g, 130 Wh)", 4, 25.99, "GetFPV",
+         "https://www.getfpv.com/batteries/18650-batteries/molicel-p45b-21700-4500mah-45a-3-7v-li-ion-battery-2pcs.html",
+         C1214, notes="in stock at GetFPV (18650BatteryStore sold out). No ready-made 4S2P P45B pack in the US shops "
+                      "checked: weld into a flat 4S2P (two rows of four, cells across the pod) with an XT60 and a "
+                      "5-pin balance lead"),
+    Item("shared", "Propulsion", "4S2P pack build (spot welding, nickel strip, wrap, XT60 + balance lead)",
+         "battery shop build for the 8 cells", 1, 35.00, "Local battery shop", "", EST,
+         notes="the M7 charger takes the 5-pin balance lead; Li-ion mode, 4.20 V/cell, 9 A (1C) or less"),
     Item("shared", "Camera", "Raspberry Pi Camera Module 3, standard lens (not Wide)", "3 cm/px survey camera", 1, 32.95,
          "SparkFun", "https://sparkfun.com/products/21331", C1202),
     Item("shared", "Camera", "Camera cable Mini-to-Standard (22 to 15 pin), 200 mm", "Camera Module 3 to the Pi 5 (same 22-pin connector as the Zero)", 1,
          7.29, AZ, _amz("B0CNDBGTBZ"), C1128,
          notes="crossed out on the professor's list: if her CanaKit Pi Zero 2 W kit came with a Zero camera cable, "
                "that one fits the Pi 5 too and this line drops"),
-    Item("shared", "Camera", "Raspberry Pi 5, 4 GB", "camera computer (Ethan, 2026-12-02: the only one; replaces the "
-         "Pi Zero 2 W). 12 MP full-res stills at ~1 Hz with headroom for a better sensor later", 1,
-         110.00, "SparkFun", "https://www.sparkfun.com/raspberry-pi-5-4gb.html", C1202,
-         notes="out of stock at SparkFun and Adafruit ($130) 2026-12-02; prices are up after the 2025-26 memory "
-               "rises. The AMD camera kit is bench-only (Ethan, 2026-12-07): it is compared "
-               "against the Pi 5 on the bench and has no bay in the aircraft. 85 x 56 mm, placed in the v5 nose"),
-    Item("shared", "Camera", "Raspberry Pi 5 Active Cooler", "Pi 5 throttles without one in a closed pod", 1, 5.00,
-         "SparkFun", "https://www.raspberrypi.com/products/active-cooler/", EST),
-    Item("shared", "Camera", "5 V 5 A UBEC", "Pi 5 + camera rail: the Pi 5 wants 5 A to run peripherals at full current "
-         "(replaces the 3 A UBEC)", 1, 15.00, AZ, "https://www.amazon.com/s?k=5v+5a+ubec", EST,
-         notes="pick one rated for 2-6S (or at least 16.8 V) input: the v5 pack is 4S"),
+    Item("shared", "Camera", "Raspberry Pi 4 Model B, 8 GB (64 GB card)", "colour mapping camera computer (v6: "
+         "Camera Module 3, 12 MP at ~1-1.5 Hz with geotags); the KR260 does the vision/ML", 1, 0.00, "", "", EST,
+         owned="owned", notes="already on hand (Ethan, 2026-12-14). Runs off the 5 V 3 A UBEC the professor bought; "
+                              "the Camera Module 3's standard ribbon fits the Pi 4 directly"),
+    Item("shared", "Camera", "5 V 3 A UBEC (2-pack)", "Pi 4 + Camera Module 3 rail (v6)", 1, 11.99, AZ, "", EST,
+         owned="bought", notes="the professor's UBECs: 3 A is what the Pi 4 needs. Confirm the input rating covers 4S "
+                               "(16.8 V)"),
+    Item("shared", "Camera", "Raspberry Pi 4 heatsink set", "Pi 4 shares a closed pod with the KR260", 1, 8.00, AZ,
+         "https://www.amazon.com/s?k=raspberry+pi+4+heatsink", EST),
+    Item("shared", "Camera", "AMD Kria KR260 Robotics Starter Kit (SK-KR260-G) + IMX547 camera kit (HW-IMX547M-SK)",
+         "flying vision/ML computer and global-shutter camera (v6: standoff fire observation)", 1, 0.00, "", "", EST,
+         owned="bought", notes="the professor's kit; 235 g board, 132 x 140 x 36 mm, 12 V; camera 35 mm dia x 66 mm "
+                               "with lens, 150 mm flex. Rated 0-35 C lab use: bench hot test with the ducted hatch"),
+    Item("shared", "Camera", "Pololu S18V20F12 12 V step-up/step-down regulator", "KR260 12 V rail from the 4S pack "
+         "(4S sags under 12 V near empty)", 1, 29.95, "Pololu", "https://www.pololu.com/product/2577", C1214,
+         notes="3-30 V in, ~2 A typical out (~24 W); the KR260's average is estimated at 15 W. Log its real draw on "
+               "the bench; if it peaks over ~24 W, step up to a 3 A+ buck-boost"),
+    Item("shared", "Launch", "Bungee hi-start for a ~2.5-3 kg model (latex tubing, 100 m line, ring, parachute, "
+         "ground stake)", "v6 launches every flight off a hi-start (Ethan, 2026-12-14)", 1, 80.00,
+         "Any US hobby or electronics shop", "", EST,
+         notes="DIY from heavy 3/8 in OD surgical latex tubing (~15 m), 100-150 m braided line, a steel ring, a small "
+               "parachute and a ground stake. Hobby glider hi-starts are sized for <1.5 kg: use heavier tubing. "
+               "Release must reach >= 11.7 m/s (1.2 x stall): measure it on the EPP test build"),
+    Item("shared", "Launch", "Steel tow hook + printed belly hard point", "hi-start attachment ahead of the CG", 1,
+         5.00, "Hardware store", "", EST),
     Item("shared", "Camera", "microSD card, 32 GB", "Pi OS + photos", 1, 9.00, AZ,
          "https://www.amazon.com/s?k=sandisk+32gb+microsd", EST, owned="owned"),
     Item("shared", "Wiring", "XT60 male/female with 10 cm 14 AWG leads (2 pairs)", "pack to FC", 1, 6.99, AZ,
@@ -273,14 +289,15 @@ ITEMS: list[Item] = [
     # ------------------------------------------------------------------ 3. EPP test airframe
     Item("epp", "Pod", "colorFabb LW-ASA Natural 1.75 mm, 650 g", "printed pod, lids, camera mount, nacelle, coupons",
          1, 28.35, AZ, _amz("B09CHCWMBF"), C1128, notes="~460 g used; leftover for the composite build's printed internals"),
-    Item("epp", "Spar", "Carbon tube 12x10 x 1000 mm", "root spar, 2 x 403 mm", 1, 19.99, AZ, _amz("B0CF1NCXBR"), C1128),
-    Item("epp", "Spar", "Carbon tube 10x8 x 500 mm (2-pack)", "mid spar, 2 x 214 mm (one tube left over)", 1, 20.98, AZ,
+    Item("epp", "Spar", "Carbon tube 14x12 x 1000 mm", "v6 root spar, 2 x 468 mm", 1, 26.00, AZ,
+         "https://www.amazon.com/s?k=carbon+fiber+tube+14mm+12mm+1000mm", EST,
+         notes="v6 spar (M6, sized at 3.5 kg with a 10 m/s gust): 14x12 root > 12x10 mid > 10x8 tip"),
+    Item("epp", "Spar", "Carbon tube 12x10 x 1000 mm", "v6 mid spar, 2 x 220 mm", 1, 19.99, AZ, _amz("B0CF1NCXBR"), C1128),
+    Item("epp", "Spar", "Carbon tube 16x14 x 400 mm (2-pack)", "v6 pod sleeves over the 14x12 root, 2 x 120 mm", 1,
+         24.00, AZ, "https://www.amazon.com/s?k=carbon+fiber+tube+16mm+14mm+400mm", EST),
+    Item("epp", "Spar", "Carbon tube 10x8 x 500 mm (2-pack)", "v6 tip spar, 2 x 366 mm", 1, 20.98, AZ,
          _amz("B0FD9ZDGCY"), C1128),
-    Item("epp", "Spar", "Carbon tube 8x6 x 500 mm (2-pack)", "tip spar, 2 x ~350 mm at 1.80 m", 1, 25.45, AZ,
-         _amz("B0CGXLXH6F"), C1128),
-    Item("epp", "Spar", "Carbon tube 14x12 x 400 mm (2-pack)", "pod sleeves 2 x 120 mm (one tube left over)", 1, 22.99,
-         AZ, _amz("B0DSK31N4Y"), C1128),
-    Item("epp", "Spar", "Carbon strip 10 x 1 x 1000 mm, pultruded", "carry-through caps, 2 x 309 mm", 1, 20.94, AZ,
+    Item("epp", "Spar", "Carbon strip 10 x 1 x 1000 mm, pultruded", "carry-through caps, 2 x ~350 mm (v6 pod is 260 mm wide)", 1, 20.94, AZ,
          _amz("B09Q8FF7RR"), C1128),
     Item("epp", "Wing", "EPP foam 1.5 lb, 1.5 x 14 x 48 in", "one wing panel per sheet (turned along its sweep) + "
          "fins and skid rails from the strips", 2, 24.00, "FoamByMail",
@@ -289,27 +306,28 @@ ITEMS: list[Item] = [
                "swept spar needs a 263 x 927 mm strip (10.3 x 36.5 in), so one panel fits each 14 x 48 sheet with a "
                "~3.5 in side strip and an ~11 in end piece left for fins and skids. Two panels side by side need "
                "21 in, so it is two sheets. Price is an estimate: read it in their configurator"),
-    Item("epp", "Wing", "Laminating film 1.5-1.7 mil, by the foot", "skin over the EPP panels and fins", 15, 1.25,
+    Item("epp", "Wing", "Laminating film 1.5-1.7 mil, by the foot", "skin over the EPP panels and fins (v6 panels ~23 % bigger)", 18, 1.25,
          "RaceDayQuads", "https://www.racedayquads.com/products/laminating-film-by-the-foot-choose-your-thickness",
          EST, notes="WREKD film"),
     # ------------------------------------------------------------------ 6. flight spares + crash replacements
     Item("spares", "Flight spares", "Emax ES08MD II 12 g servo (spares)", "a stripped or crushed elevon servo", 2, 10.85,
          "ReadyMadeRC", "https://www.readymaderc.com/products/details/emax-es08mdii-12g-digital-metal-gear-servo", C1202),
-    Item("spares", "Flight spares", "Aeronaut CAM Carbon Z 10x7 folding blades (spare pairs)", "blades break on belly "
-         "landings that catch the prop", 2, 12.20, "Aloft Hobbies",
-         "https://alofthobbies.com/products/aeronaut-cam-10x7-25-5x18-cm", C1208),
-    Item("spares", "Flight spares", "Second Flywoo Explorer LR 4S1P Molicel P45B pack", "back-to-back flights and a "
-         "spare if a pack is damaged", 1, 49.99, "Defiance RC",
-         "https://www.defiancerc.com/products/flywoo-explorer-molicell-p45b-21700-4s1p-4500mah-lionpack-battery", C1208,
-         notes="same order as the first pack"),
+    Item("spares", "Flight spares", "Aeronaut CAM Carbon Z 11x7 folding blades (spare pairs)", "blades break on belly "
+         "landings that catch the prop", 2, 13.00, "Aloft Hobbies",
+         "https://alofthobbies.com/collections/props", EST),
+    Item("spares", "Flight spares", "Second 4S2P pack: Molicel P45B cells (2-pack)", "back-to-back flights and a "
+         "spare if a pack is damaged", 4, 25.99, "GetFPV",
+         "https://www.getfpv.com/batteries/18650-batteries/molicel-p45b-21700-4500mah-45a-3-7v-li-ion-battery-2pcs.html",
+         C1214),
+    Item("spares", "Flight spares", "Second 4S2P pack build", "battery shop", 1, 35.00, "Local battery shop", "", EST),
     Item("spares", "Flight spares", "Du-Bro #107 control horns (spare 2-pack)", "", 1, 1.77, "ReadyMadeRC",
          "https://www.readymaderc.com/products/details/dubro-1-2a-control-horns-number-107-2pcs", C1202),
-    Item("spares", "Crash spar set", "Carbon tube 12x10 x 1000 mm", "replacement root spar after a crash", 1, 19.99,
-         AZ, _amz("B0CF1NCXBR"), C1128),
-    Item("spares", "Crash spar set", "Carbon tube 10x8 x 500 mm (2-pack)", "replacement mid spar", 1, 20.98, AZ,
-         _amz("B0FD9ZDGCY"), C1128),
-    Item("spares", "Crash spar set", "Carbon tube 8x6 x 500 mm (2-pack)", "replacement tip spars (the most likely to "
-         "break: they carry the tips into the ground)", 1, 25.45, AZ, _amz("B0CGXLXH6F"), C1128,
+    Item("spares", "Crash spar set", "Carbon tube 14x12 x 1000 mm", "replacement root spar after a crash", 1, 26.00,
+         AZ, "https://www.amazon.com/s?k=carbon+fiber+tube+14mm+12mm+1000mm", EST),
+    Item("spares", "Crash spar set", "Carbon tube 12x10 x 1000 mm", "replacement mid spar (one 1000 mm tube makes "
+         "two sets)", 1, 19.99, AZ, _amz("B0CF1NCXBR"), C1128),
+    Item("spares", "Crash spar set", "Carbon tube 10x8 x 500 mm (2-pack)", "replacement tip spars (the most likely to "
+         "break: they carry the tips into the ground)", 1, 20.98, AZ, _amz("B0FD9ZDGCY"), C1128,
          notes="the composite build's second spar set is section 4; this set is only for crashes"),
     # ------------------------------------------------------------------ 4. composite airframe materials
     Item("composite", "Laminate", "US Composites 635 thin epoxy 2:1, 24 oz kit", "panel and pod layups", 2, 20.20,
@@ -330,13 +348,13 @@ ITEMS: list[Item] = [
          "https://uscomposites.com/prices.html", C1202),
     Item("composite", "Cores", "Cotton flock, 1 quart", "flox for bonding the printed internals into the shell", 1, 4.90,
          "US Composites", "https://uscomposites.com/prices.html", C1202, notes="was missing (M2.7 bonds internals with flox)"),
-    Item("composite", "Spar", "Carbon tube 12x10 x 1000 mm", "second root spar set", 1, 19.99, AZ, _amz("B0CF1NCXBR"),
-         C1128),
-    Item("composite", "Spar", "Carbon tube 8x6 x 500 mm (2-pack)", "second tip spar set", 1, 25.45, AZ, _amz("B0CGXLXH6F"),
-         C1128),
+    Item("composite", "Spar", "Carbon tube 14x12 x 1000 mm", "second root spar set", 1, 26.00, AZ,
+         "https://www.amazon.com/s?k=carbon+fiber+tube+14mm+12mm+1000mm", EST),
+    Item("composite", "Spar", "Carbon tube 10x8 x 500 mm (2-pack)", "second tip spar set", 1, 20.98, AZ,
+         _amz("B0FD9ZDGCY"), C1128),
     Item("composite", "Spar", "Carbon strip 10 x 1 x 1000 mm", "second carry-through caps", 1, 20.94, AZ,
          _amz("B09Q8FF7RR"), C1128),
-    Item("composite", "Spar", "Carbon 10x8 and 14x12 tubes", "from the EPP build's leftover tubes", 1, 0.00, "", "", EST,
+    Item("composite", "Spar", "Carbon 12x10 and 16x14 tubes", "from the EPP build's leftover tubes (the 12x10 1000 mm tube and the second 16x14 sleeve)", 1, 0.00, "", "", EST,
          notes="reused, no cost"),
     Item("composite", "Fins and skids", "Laminating film, 3 ft", "EPP breakaway fins", 3, 1.25, "RaceDayQuads (WREKD)",
          "https://www.racedayquads.com/products/laminating-film-by-the-foot-choose-your-thickness", EST,
@@ -458,16 +476,19 @@ ITEMS = [replace(i, owned="owned", notes="already had (crossed out on the profes
 #: Bought from the earlier BOM but not used by the v5 design. NOT in the totals; how each can still be used.
 BOUGHT_NOT_USED: list[tuple[str, float, str]] = [
     ("SunnySky X2216 V3 1100 KV, long shaft (BuddyRC)", 24.99,
-     "Not enough thrust for v5 at 1.8 kg (the reason v4 moved to the 2814 class), and on 4S with a 10x7 it would run "
-     "past its current rating. Uses: bench motor for checking the FC, ESC and prop direction before the X2814 arrives; "
-     "a spare for a small foamie. If the order has not shipped, cancel it."),
-    ("5 V 3 A UBEC (2-pack)", 11.99,
-     "The flying Pi 5 gets the 5 V 5 A UBEC. Uses: bench power for the Pi 5 + camera while writing the camera "
-     "software (fine at 3 A with no USB devices), and a spare 5 V rail for the SiK radio or Remote ID tests."),
+     "Far too small for v6 (2.65 kg; the X2820 replaces it). Uses: bench motor for checking the FC, ESC and prop "
+     "direction before the X2820 arrives; a spare for a small foamie. If the order has not shipped, cancel it."),
+    ("Hobbywing Skywalker 40A V2 ESC (3-4S)", 22.50,
+     "The X2820 peaks at ~46 A, over a 40 A ESC. Uses: pairs with the X2216 as the bench motor test rig."),
     ("Raspberry Pi Zero 2 W (CanaKit Starter MAX kit, 64 GB card)", 16.35,
-     "The Pi 5 replaced it as the flight computer. Uses: the kit's 64 GB card goes in the Pi 5; the Zero itself can "
-     "run early camera and trigger tests on the bench, or log on the ground. If the kit includes a Zero camera "
-     "cable, it fits the Pi 5 too (same 22-pin connector), so the camera cable line can be dropped."),
+     "The Pi 4 already on hand flies the colour camera instead (Ethan, 2026-12-14). Uses: the 64 GB card can go "
+     "in the Pi 4; the Zero can run early camera and trigger tests on the bench."),
+    ("Carbon tube 8x6 x 500 mm (2-pack)", 25.45,
+     "The 1.80 m v5 tip tube; the 2.0 m v6 spar ends in 10x8. Uses: fin pegs, a test-print spar, or a spare tip "
+     "for a smaller model."),
+    ("Carbon tube 14x12 x 400 mm (2-pack)", 22.99,
+     "Bought as the v5 pod sleeves; in v6 14x12 is the root spar and needs 468 mm per side. Uses: root spar "
+     "splices or doublers, and pod-sleeve test coupons."),
 ]
 
 
@@ -597,6 +618,32 @@ REV6_CHANGES: list[tuple[str, str]] = [
 ]
 
 
+
+#: Rev 7 (2026-12-14): design v6 after the 2026-12-14 advisor meeting (standoff fire observation + mapping, KR260 flies).
+REV7_CHANGES: list[tuple[str, str]] = [
+    ("Design v6: 2.0 m, 2.65 kg design, bungee hi-start (Ethan, 2026-12-14)", "The KR260 + IMX547 kit flies, so the "
+     "aircraft grows to the 2.0 m body (docs/v6/README.md). Propulsion and spar are sized up front for ~3.5 kg of "
+     "future add-ons, so they never need swapping."),
+    ("Motor: X2814 V3 900 KV -> X2820 920 KV ($34.99)", "Model peak 46 A at 2.65 and at 3.5 kg (rated 52 A)."),
+    ("ESC: Skywalker 40A (bought) -> V-Good 80A 2-6S ($44.49)", "The 40 A ESC is too small for the X2820; it stays "
+     "as a bench ESC."),
+    ("Prop: 10x7 -> Aeronaut CAM 11x7 folding blades (est.)", "Same 30 mm spinner; Aloft had no 11x7 listed, "
+     "12x6 is the fallback."),
+    ("Pack: 4S1P Flywoo -> 4S2P Molicel P45B, shop-built", "8 cells ($103.96, GetFPV) + a battery shop build; "
+     "100 ha lands with 45 % left at the design mass. The spare pack is a second 4S2P."),
+    ("Camera: Pi 5 set out (-$130), Pi 4 already on hand", "The Pi 4 (8 GB) runs the Camera Module 3 colour mapping "
+     "camera on the professor's 3 A UBEC; the KR260 does the ML. Added a 12 V buck-boost for the KR260 and a Pi 4 "
+     "heatsink."),
+    ("Launch: hi-start is now required (~$85)", "Hi-start every flight (stall 9.8 m/s at the design mass)."),
+    ("Spar: 14x12 > 12x10 > 10x8 with 16x14 sleeves", "New 14x12 root and 16x14 sleeves; the bought 12x10 and 10x8 "
+     "tubes are reused; the 8x6 and 14x12 x 400 mm tubes are not used (listed below). Crash set and composite set "
+     "follow the new sizes."),
+    ("Film +3 ft", "v6 panels are ~23 % bigger; the two 14 x 48 in EPP sheets still hold one panel each."),
+    ("Not bought: sensor suite, catapult, thermal camera", "The in-situ sensor suite and catapult from the wildfire "
+     "study are dropped (standoff observation only). A thermal camera is a future add-on (Ethan, 2026-12-14); the "
+     "pod keeps a spare slot with 12 V and 5 V rails for it."),
+]
+
 def subtotal(items, section=None, exclude_owned=False) -> float:
     return round(sum(i.total for i in items if (section is None or i.section == section)
                      and not (exclude_owned and i.owned)), 2)
@@ -660,7 +707,15 @@ V5_X = {
     "dihedral_deg": 0.8, "fin_length_m": 0.115, "fin_droop_deg": 16.0, "pod_chord_m": 0.387,
     "pod_half_width_m": 0.111, "pod_thickness_scale": 1.6,
 }
-CURRENT_DESIGN = "v5 baseline (PR 35, docs/design_v5_baseline.md, config/layout_v5.toml)"
+#: The v6 planform (M6, config/layout_v6.toml [design]): the design the BOM is sized for since rev 7.
+V6_X = {
+    "span_m": 2.00, "root_chord_m": 0.32198, "taper": 0.46, "sweep_le_deg": 25.0, "washout_deg": 6.0,
+    "dihedral_deg": 0.8, "fin_length_m": 0.12778, "fin_droop_deg": 16.0, "pod_chord_m": 0.420,
+    "pod_half_width_m": 0.130, "pod_thickness_scale": 1.9,
+}
+#: v6 spar (structures.run at 3.5 kg, 10 m/s gust): tube, start along the spar from the pod side (m), bought length (m)
+V6_SPAR = (("14x12", -0.100, 1.0 / 2), ("12x10", 0.318, 1.0 / 2), ("10x8", 0.488, 0.5))
+CURRENT_DESIGN = "v6 (M6, docs/v6/README.md, config/layout_v6.toml)"
 
 
 def current_design_json() -> Path:
@@ -686,7 +741,7 @@ def sizing_check(result_json: str | Path | None = None, x: dict | None = None) -
     and how much 2 oz glass the panel skins need against the 3 yd pack.
     """
     if x is None:
-        x = json.loads(Path(result_json).read_text())["best"]["x"] if result_json else V5_X
+        x = json.loads(Path(result_json).read_text())["best"]["x"] if result_json else V6_X
     span, cr, taper, sweep = x["span_m"], x["root_chord_m"], x["taper"], x["sweep_le_deg"]
     ct = cr * taper
     semi = span / 2 - x["pod_half_width_m"]  # outer-panel span, pod side to tip
@@ -697,7 +752,9 @@ def sizing_check(result_json: str | Path | None = None, x: dict | None = None) -
         spar_len = spar_line(make_geometry(x)).length
     except Exception:  # pragma: no cover - fall back to the planform when the geometry stack is missing
         spar_len = semi / math.cos(math.radians(sweep))
-    tip_cut = spar_len - 0.417
+    v6 = x is V6_X or abs(x["span_m"] - 2.0) < 1e-6
+    tip_start = V6_SPAR[2][1] if v6 else 0.417
+    tip_cut = spar_len - tip_start
     le_offset = semi * math.tan(math.radians(sweep))
     nest_len = semi + le_offset  # two panels nested nose-to-tail make a parallelogram this long
     nest_w = cr + ct
@@ -722,7 +779,7 @@ def sizing_check(result_json: str | Path | None = None, x: dict | None = None) -
         "spar_length_m": spar_len,
         "tip_tube_cut_m": tip_cut,
         "tip_tube_ok": tip_cut <= 0.50 - 0.01,
-        "root_tubes_ok": 2 * 0.403 <= 1.0,
+        "root_tubes_ok": (V6_SPAR[1][1] + 0.05 - V6_SPAR[0][1]) <= V6_SPAR[0][2] if v6 else 2 * 0.403 <= 1.0,
         "epp_nest_m": (nest_len, nest_w),
         "epp_sheet_m": (sheet_l, sheet_w),
         "epp_one_panel_m": (one_len, one_w),
@@ -768,7 +825,7 @@ def render_md(items=ITEMS) -> str:
     s, sn = t["sections"], t["sections_without_owned"]
     L = []
     L.append("# Bill of materials: test airframe, then composite airframe\n")
-    L.append("Every project cost for building and flying the Manta Mapper at the current 1.80 m v5 baseline "
+    L.append("Every project cost for building and flying the Manta Mapper at the current 2.0 m v6 design "
              "(PR 35; rev 6, 2026-12-08): electronics, both airframes, all tooling and consumables, radio, charger and FAA fees. "
              "Items Ethan already owns or borrows, and the parts the professor already bought (her marked "
              "purchase list, 2026-12-08), are listed too and marked, so the first total is the true project cost "
@@ -817,6 +874,12 @@ def render_md(items=ITEMS) -> str:
              "needs the markers surveyed with RTK GNSS: first ask NMSU's surveying engineering program to lend a "
              "rover for an afternoon (free). Buying a hobby base + rover pair (two RTK boards, antennas and a "
              "radio link) runs roughly $500-700, and a survey-grade rover $2,000 or more.\n")
+    L.append("## Changes in rev 7, 2026-12-14 (design v6: KR260 flies, 2.0 m, hi-start)\n")
+    L.append("| Change | Why |")
+    L.append("|---|---|")
+    for f, c in REV7_CHANGES:
+        L.append(f"| {f} | {c} |")
+    L.append("")
     L.append("## Changes in rev 6, 2026-12-08 (v5 baseline)\n")
     L.append("| Change | Why |")
     L.append("|---|---|")
@@ -836,9 +899,9 @@ def render_md(items=ITEMS) -> str:
     ok = lambda b: "✓" if b else "**NO**"  # noqa: E731
     L.append("| Check | Need | Have | |")
     L.append("|---|---|---|---|")
-    L.append(f"| Tip tube (8x6) cut length per panel | {sc['tip_tube_cut_m']*1000:.0f} mm | 500 mm tube each | "
+    L.append(f"| Tip tube (10x8) cut length per panel | {sc['tip_tube_cut_m']*1000:.0f} mm | 500 mm tube each | "
              f"{ok(sc['tip_tube_ok'])} |")
-    L.append(f"| Root tube (12x10), both panels | 2 x 403 mm | 1000 mm | {ok(sc['root_tubes_ok'])} |")
+    L.append(f"| Root tube (14x12), per panel | 468 mm | 500 mm (half of a 1000 mm tube) | {ok(sc['root_tubes_ok'])} |")
     ol, ow = sc["epp_one_panel_m"]
     if sc["epp_nest_fits"]:
         L.append(f"| Two EPP panels nested on one sheet | {nl*1000:.0f} x {nw*1000:.0f} mm | {sl*1000:.0f} x "
@@ -850,11 +913,10 @@ def render_md(items=ITEMS) -> str:
     L.append(f"| 2 oz glass for both panel skins (+-45, up to 60 % bias waste) | {sc['glass_needed_m2']:.2f} m² "
              f"x 1.6 | {sc['glass_pack_m2']:.2f} m² | {ok(sc['glass_ok'])} |")
     L.append("")
-    L.append("The planform is the v5 baseline (PR 35, `docs/design_v5_baseline.md`): 1.80 m tip to tip, 1.8 kg "
-             "design mass, root chord 290 mm, taper 0.46, 25 deg sweep, 115 mm drooped fins. Its open items are "
-             "Dutch roll damping (0.087 against a 0.09 robust target) and spiral (right at 12 s), to be checked in "
-             "VSPAERO. A fix, if needed, would most likely be at the fins (length, droop, a slightly bigger EPP fin), "
-             "which the EPP strips cover. The EPP is two 14 x 48 in sheets, one panel each, turned along the sweep.\n")
+    L.append("The planform is design v6 (M6, `docs/v6/README.md`): 2.0 m tip to tip, 2.65 kg design mass "
+             "(built 2.22 kg), root chord 322 mm, taper 0.46, 25 deg sweep, 128 mm drooped fins, 420 x 260 mm pod. "
+             "Open before freeze: spiral (VSPAERO check), the KR260's real mass and power, and the hi-start release "
+             "speed. The EPP is two 14 x 48 in sheets, one panel each, turned along the sweep.\n")
 
     for k, name in SECTIONS.items():
         L.append(f"## {name}\n")
@@ -879,22 +941,23 @@ def render_md(items=ITEMS) -> str:
     L.append("")
     L.append("Checked and fine as listed: spar tube lengths and pack counts (table above), 2 servos with 300 mm "
              "extensions, 200 mm camera cable and 100 mm motor-lead extension (M2.5 route lengths), XT60 pack-to-FC "
-             "pigtail, 5 V 5 A UBEC for the Pi (the FC's 5 V rail is left for the FC), ELRS receiver matching the "
+             "pigtail, 5 V 3 A UBEC for the Pi 4 and a 12 V buck-boost for the KR260 (the FC's 5 V rail is left for the FC), ELRS receiver matching the "
              "ELRS Pocket radio, airspeed sensor kit includes its pitot and tubing, 8 + 8 magnets per airframe, 3 mm "
              "carbon rod for the pins and fin pegs, EPP sheets (see the sizing table), glass and "
              "Kevlar yardage. Spar tubes telescope on nominal sizes (12 OD into 12 ID etc.): dry-fit them on "
-             "arrival; sand the inner tube for the bonded overlaps, and keep the 12x10 spar to 14x12 sleeve a "
+             "arrival; sand the inner tube for the bonded overlaps, and keep the 14x12 spar to 16x14 sleeve a "
              "sliding fit.\n")
 
     L.append("## How the builds share parts\n")
     L.append("- **Electronics, radio, charger** (section 1) are bought once and move to the composite airframe.")
-    L.append("- **Spar:** the test airframe uses one full set. The composite build needs new 12x10 and 8x6 tubes "
-             "and a new cap strip; the 10x8 and 14x12 2-packs each leave a spare tube that covers the second set.")
+    L.append("- **Spar:** the test airframe uses one full set. The composite build needs a new 14x12 root, a 10x8 "
+             "2-pack and a new cap strip; the 1000 mm 12x10 tube and the 16x14 2-pack each leave enough for the "
+             "second set.")
     L.append("- **EPP offcuts** from the test sheets make the composite build's breakaway fins and skid rails.")
     L.append("- **LW-ASA:** ~190 g is left after the test build for the composite build's printed internals "
              "(camera mount, nacelle, ribs).")
     L.append("- **Hot-wire rig** cuts the EPP panels first, then the XPS cores.\n")
-    L.append("## Bought by the professor but not used by v5 (not in the totals)\n")
+    L.append("## Bought by the professor but not used by v6 (not in the totals)\n")
     L.append("| Item | Paid | How it can still be used |")
     L.append("|---|---:|---|")
     for n, c, use in BOUGHT_NOT_USED:
@@ -903,12 +966,10 @@ def render_md(items=ITEMS) -> str:
     L.append("## Not in the totals\n")
     L.append("- Laptop (Mission Planner, SITL, WebODM) and the 3D printer.")
     L.append("- AMA membership (~$85/year, optional; includes liability insurance).")
-    L.append("- **Optional launch backup, ~$40:** a bungee hi-start (ground stake, 10-15 m latex tubing, 30-45 m "
-             "braided line, small parachute or streamer, steel ring) plus a small steel tow hook in a flush, "
-             "replaceable belly hard point. Hand launch is the baseline; buy it for calm, hot days or if the "
-             "as-built mass grows (docs/design_v4.md, still true for v5).")
     L.append("- Software (Ansys, SolidWorks and the like): it comes through the university partnership.")
-    L.append("- The RTK survey option above, and the AMD camera kit (lent by the professor; bench-only, not flown).")
+    L.append("- The RTK survey option above. The AMD KR260 + IMX547 kit is the professor's (listed at $0, it flies in v6).")
+    L.append("- Future add-ons (not bought now, Ethan 2026-12-14): a thermal camera (e.g. FLIR Lepton 3.5 + PureThermal "
+             "board, ~$297) or other sensors in the spare slot; a stronger launcher if the aircraft goes past ~2.9 kg.")
     opt = sum(i.total for i in OPTIONAL_SURVEY if not i.owned)
     L.append(f"- **Map-accuracy survey gear, about {_money(opt)} (dropped 2026-12-08):** "
              + "; ".join(f"{i.item} ({_money(i.total)})" for i in OPTIONAL_SURVEY if i.total)
