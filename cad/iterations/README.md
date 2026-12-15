@@ -11,6 +11,7 @@ files and new Fusion script folders; nothing earlier is overwritten.
 | **v2.1** | v2 with the bought **BlueMark db120 Remote ID** at its real size (48 x 38 x 28 mm, 25 g) beside the battery (M2.7b) | [`v2_1_printed_rid/manta_cad.json`](v2_1_printed_rid/manta_cad.json) (frozen copy); live as `cad/manta_cad.json` | `cad/fusion/MantaMapperCAD_v2_1_rid` | **the EPP test build**: printed pod + EPP panels under film |
 | **v3.1** | v3 with the db120 beside the battery (M2.7b) | [`v3_1_molded_rid/manta_cad_molded.json`](v3_1_molded_rid/manta_cad_molded.json) (frozen copy); live as `cad/manta_cad_molded.json` | `cad/fusion/MantaMapperCAD_v3_1_rid` | **the composite build** |
 | **v6** | 2.0 m standoff observer + mapper (KR260 flies, hi-start, 4S2P), layout-first pod 420 x 260 mm | STEP export, not a recipe: [`../v6/`](../v6/README.md) (`tools/export_v6_step.py`) | none yet: import `cad/v6/manta_mapper_v6.step` into SolidWorks / Fusion | **current design**, OML + blocks for hand CAD |
+| **v6 full** | v6 scripted full model: moulded shell halves, hatch, ribs, sleeves, deck, skid, tow hook, elevons, servos, motor, prop, every component at datasheet size | [`../v6_full/`](../v6_full/README.md) (`tools/cad_v6.py`, CadQuery) | none: open `cad/v6_full/manta_mapper_v6_full.step` in SolidWorks / Fusion | **current design model** |
 
 Regenerate any iteration the current code can still build (`--iteration v2`, `v3`, `v2.1` or `v3.1`; the live
 recipes are v2.1 and v3.1, which are also the `--build printed` / default `molded` builds):
