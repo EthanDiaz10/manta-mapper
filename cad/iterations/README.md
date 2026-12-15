@@ -13,6 +13,7 @@ files and new Fusion script folders; nothing earlier is overwritten.
 | **v6** | 2.0 m standoff observer + mapper (KR260 flies, hi-start, 4S2P), layout-first pod 420 x 260 mm | STEP export, not a recipe: [`../v6/`](../v6/README.md) (`tools/export_v6_step.py`) | none yet: import `cad/v6/manta_mapper_v6.step` into SolidWorks / Fusion | **current design**, OML + blocks for hand CAD |
 | **v6 full** | v6 scripted full model: moulded shell halves, hatch, ribs, sleeves, deck, skid, tow hook, elevons, servos, motor, prop, every component at datasheet size | [`../v6_full/`](../v6_full/README.md) (`tools/cad_v6.py`, CadQuery) | none: open `cad/v6_full/manta_mapper_v6_full.step` in SolidWorks / Fusion | **current design model** |
 | **v6 printed** | v6 test build: LW-ASA pod in 4 sections + TPU nose cap, EPP panels under film, mass dummies for the KR260 / IMX547 / Pi 4, hot-wire templates | [`../v6_printed/`](../v6_printed/README.md) (`tools/cad_v6.py --build printed`) | none: open `cad/v6_printed/manta_mapper_v6_printed.step` | **the EPP test build** |
+| **v6 1:3** | 1:3 desk model of the v6 printed build to rehearse assembly: thickened skin and spigots with clearance, printed spar rods and dummies | [`../v6_scale_1to3/`](../v6_scale_1to3/README.md) (`tools/v6_scale_model.py`) | none: print `stl/` | assembly rehearsal print |
 
 Regenerate any iteration the current code can still build (`--iteration v2`, `v3`, `v2.1` or `v3.1`; the live
 recipes are v2.1 and v3.1, which are also the `--build printed` / default `molded` builds):
@@ -34,4 +35,3 @@ What changed from v2 to v3, and why: [docs/molded_pod.md](../../docs/molded_pod.
 
 
 Superseded layout plots are kept in `docs/img/cad_v2/` and `docs/img/cad_v3/`.
-| v6 1:3 desk model | `cad/v6_scale_1to3/` | 1:3 print of the v6 printed build to rehearse assembly; thickened skin/spigots, printed spar rods (`tools/v6_scale_model.py`) |
