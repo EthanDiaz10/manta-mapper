@@ -269,6 +269,8 @@ _KR260_EXTRA = (
 CAMERA_KITS["kr260"] = dict(computer=_KR260, extra=_KR260_EXTRA)
 #: KR260 + the Pi Zero 2 W + Camera Module 3 already bought (colour mapping camera beside the KR260)
 CAMERA_KITS["kr260_pizero"] = dict(computer=_KR260, extra=_KR260_EXTRA + (CAMERA["pi"],))
+#: KR260 + a Raspberry Pi 4 (8 GB found by Ethan 2026-12-14) running the Camera Module 3 colour mapping camera
+CAMERA_KITS["kr260_pi4"] = dict(computer=_KR260, extra=_KR260_EXTRA + (CAMERA_KITS["pi4"]["computer"],))
 #: both computers: the Pi 5 + Camera Module 3 keeps the colour mapping camera, the KR260 does vision/ML
 CAMERA_KITS["kr260_pi5"] = dict(computer=_KR260, extra=_KR260_EXTRA + (CAMERA_KITS["pi5"]["computer"],)
                                 + CAMERA_KITS["pi5"]["extra"])
