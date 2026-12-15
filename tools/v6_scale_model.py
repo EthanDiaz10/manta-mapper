@@ -170,12 +170,12 @@ def _orient(name: str, s: cq.Shape) -> cq.Shape:
         return s.rotate(o, X, 90)  # root / inboard face down (ribs: flat)
     if name.startswith(("wing panel L", "elevon L")):
         return s.rotate(o, X, -90)
-    if name.startswith(("pod section front", "nose cap")):
-        return s.rotate(o, Y, 90)  # chordwise cut face (no spigot sticking out of it) down
-    if name.startswith("pod section rear L"):
-        return s.rotate(o, X, -90)  # centreline face down
-    if name.startswith("pod section rear R"):
-        return s.rotate(o, X, 90)  # centreline face down; its spigot band needs a little support
+    if name.startswith("nose cap"):
+        return s.rotate(o, Y, 90)  # its cut face down
+    if name.startswith("pod section") and name.endswith("R"):
+        return s.rotate(o, X, -90)  # flat outer end wall (where the panel root butts) down: least overhang
+    if name.startswith("pod section") and name.endswith("L"):
+        return s.rotate(o, X, 90)
     if name.startswith("spar rod"):
         bb = s.BoundingBox()
         d = np.array([bb.xlen, bb.ylen, 0.0])

@@ -1,8 +1,6 @@
 {
  "plate_1_pod_and_internals": {
   "parts": [
-   "pod section front R",
-   "pod section front L",
    "hatch landing ring (printed)",
    "hatch lid (KR260, louvred, printed)",
    "KR260 deck (lite ply 2 mm)",
@@ -10,6 +8,8 @@
    "nose cap L (TPU, replaceable)",
    "battery 4S2P Molicel P45B",
    "KR260 mass dummy (235 g steel plate)",
+   "pod section front R",
+   "pod section front L",
    "spar sleeve 16x14 R",
    "spar sleeve 16x14 L",
    "inner rib L",
@@ -23,8 +23,8 @@
    "deck post x214 y+76"
   ],
   "footprint_mm": [
-   261,
-   242
+   277,
+   229
   ],
   "height_mm": 73
  },
