@@ -263,9 +263,10 @@ _KR260_EXTRA = (
          (0.035, 0.035, 0.066), 0.0, "camera"),
     Part("12 V 3 A buck-boost regulator for the KR260 (4S sags under 12 V near empty)", 0.025, 15,
          (0.045, 0.030, 0.015), 0.0, "camera"),
-    Part("FLIR Lepton 3.5 radiometric LWIR on PureThermal board (fire edge through smoke)", 0.012, 260,
-         (0.030, 0.030, 0.020), 1.0, "camera"),
 )
+#: FUTURE add-on only (Ethan 2026-12-14: fly only the advisor's KR260 + IMX547 for now); not in any kit.
+LEPTON_FUTURE = Part("FLIR Lepton 3.5 radiometric LWIR on PureThermal board (future add-on)", 0.012, 297,
+                     (0.030, 0.030, 0.020), 1.0, "camera")
 CAMERA_KITS["kr260"] = dict(computer=_KR260, extra=_KR260_EXTRA)
 #: KR260 + the Pi Zero 2 W + Camera Module 3 already bought (colour mapping camera beside the KR260)
 CAMERA_KITS["kr260_pizero"] = dict(computer=_KR260, extra=_KR260_EXTRA + (CAMERA["pi"],))
