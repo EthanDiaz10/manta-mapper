@@ -82,6 +82,7 @@ class V6Cad:
     print_cut_x: float = 200.0  # chordwise cut between the front and rear sections
     spigot_lap_mm: float = 8.0  # each side of a cut
     spigot_t_mm: float = 1.6
+    spigot_clear_mm: float = 0.0  # gap between a spigot band and the skin it laps into (0 = glued fit)
     bed_mm: tuple[float, float, float] = (280.0, 280.0, 280.0)  # K2 Pro 300 mm cube less 10 mm margin per side
     kr_deck_x: tuple[float, float] = (90.0, 230.0)  # deck footprint (the KR260 board + 4 mm), both builds
 
@@ -317,8 +318,10 @@ def split_printed(m: Model, shell, inner, pod: PodShape, cutter, lid, flange, bo
     8 mm into its neighbour inside the skin (glued). Sections must fit the K2 Pro bed."""
     big = 2000.0
     t = C.spigot_t_mm
-    inset = loft([pod.loop3d(y, C.print_wall_mm + t) for y in pod.lofts_y(C.print_wall_mm + t)], ruled=True)
-    ring = inner.cut(inset)  # the band layer just inside the skin
+    w0, w1 = C.print_wall_mm + C.spigot_clear_mm, C.print_wall_mm + C.spigot_clear_mm + t
+    inset = loft([pod.loop3d(y, w1) for y in pod.lofts_y(w1)], ruled=True)
+    outer_band = inner if C.spigot_clear_mm <= 0 else loft([pod.loop3d(y, w0) for y in pod.lofts_y(w0)], ruled=True)
+    ring = outer_band.cut(inset)  # the band layer just inside the skin
     xn, xc, lap = C.nose_cap_x, C.print_cut_x, C.spigot_lap_mm
     nose = shell.intersect(box((-50, -big, -200), (xn, big, 200)))
     for tag, ylo, yhi in (("L", -big, 0.0), ("R", 0.0, big)):  # 300 mm wide: two halves to fit the bed
@@ -385,7 +388,8 @@ def build_wing(m: Model, geom, spar_rows, spar_line):
     for s in spar_rows:
         s0, s1 = s["from_mm"], min(s["to_mm"], span_len - 15.0)
         tubes.append((s, cylinder(p0 + s0 * d, p0 + s1 * d, s["od_mm"], s["id_mm"])))
-        panel = panel.cut(cylinder(p0 + max(s0, 0) * d, p0 + s1 * d, s["od_mm"] + 0.3, 0))
+        # from 30 mm outside the root face: the swept tube crosses the root face plane at an angle
+        panel = panel.cut(cylinder(p0 + (s0 if s0 > 0 else -30.0) * d, p0 + s1 * d, s["od_mm"] + 0.3, 0))
 
     # servo pocket (servo laid flat ahead of the hinge, 35 % along the elevon) + horn + pushrod
     eta_s = geom.elevon_start + 0.3 * (geom.elevon_end - geom.elevon_start)

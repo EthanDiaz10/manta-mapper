@@ -34,3 +34,4 @@ What changed from v2 to v3, and why: [docs/molded_pod.md](../../docs/molded_pod.
 
 
 Superseded layout plots are kept in `docs/img/cad_v2/` and `docs/img/cad_v3/`.
+| v6 1:3 desk model | `cad/v6_scale_1to3/` | 1:3 print of the v6 printed build to rehearse assembly; thickened skin/spigots, printed spar rods (`tools/v6_scale_model.py`) |

@@ -449,8 +449,8 @@
    "bought": false,
    "printed": false,
    "valid": true,
-   "volume_cm3": 2708.07,
-   "mass_g": 119.2,
+   "volume_cm3": 2713.16,
+   "mass_g": 119.4,
    "mass_source": "volume x density",
    "size_mm": [
     515.8,
@@ -602,8 +602,8 @@
    "bought": false,
    "printed": false,
    "valid": true,
-   "volume_cm3": 2708.07,
-   "mass_g": 119.2,
+   "volume_cm3": 2713.16,
+   "mass_g": 119.4,
    "mass_source": "volume x density",
    "size_mm": [
     515.8,

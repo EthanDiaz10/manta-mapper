@@ -59,7 +59,7 @@
   {
    "name": "CAD CG inside the band (pack at its layout spot)",
    "ok": true,
-   "detail": "CAD CG x 241.5 mm vs band 241.0-255.7 mm (layout 241.0 mm); the pack slides +-10 mm to trim"
+   "detail": "CAD CG x 241.6 mm vs band 241.0-255.7 mm (layout 241.0 mm); the pack slides +-10 mm to trim"
   }
  ],
  "part_list": [
@@ -376,8 +376,8 @@
    "bought": false,
    "printed": false,
    "valid": true,
-   "volume_cm3": 2708.07,
-   "mass_g": 165.2,
+   "volume_cm3": 2713.16,
+   "mass_g": 165.5,
    "mass_source": "volume x density",
    "size_mm": [
     515.8,
@@ -529,8 +529,8 @@
    "bought": false,
    "printed": false,
    "valid": true,
-   "volume_cm3": 2708.07,
-   "mass_g": 165.2,
+   "volume_cm3": 2713.16,
+   "mass_g": 165.5,
    "mass_source": "volume x density",
    "size_mm": [
     515.8,
@@ -1041,7 +1041,7 @@
  ],
  "mass": {
   "total_g": 2276,
-  "cg_x_mm": 241.5,
+  "cg_x_mm": 241.6,
   "unmodelled": [
    [
     48.1,

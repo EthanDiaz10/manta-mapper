@@ -1,0 +1,232 @@
+"""Scaled desk model of the v6 printed test build, to rehearse how it goes together before printing full size.
+
+    python tools/v6_scale_model.py            # 1:3 (750 mm span)
+    python tools/v6_scale_model.py --scale 4  # 1:4
+
+Same geometry as `cad_v6.py --build printed`, rebuilt so the scaled parts still print: the skin, spigot bands, sleeves
+and ribs are thickened to real printable sizes (set in mm *at model scale*), the spigots get a sliding clearance, and
+the carbon spar tubes become printed stepped rods. Everything is PLA/PETG; foam and carbon parts are printed solid.
+Output: cad/v6_scale_1toN/ (stl/, assembled STEP, part list, render, README).
+"""
+
+from __future__ import annotations
+
+import argparse
+import dataclasses as dc
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "tools"))
+
+import cadquery as cq  # noqa: E402
+
+import cad_v6 as cv  # noqa: E402
+from export_v6_step import cylinder  # noqa: E402
+from manta_mapper import layout as L  # noqa: E402
+from manta_mapper import structures as S  # noqa: E402
+from manta_mapper.cad import CadSettings, PodShape, _section_mid  # noqa: E402
+from manta_mapper.requirements import MissionRequirements as M  # noqa: E402
+
+# printable minimums at MODEL scale (mm), 0.4 mm nozzle
+WALL = 1.2  # pod skin: 3 perimeters
+SPIGOT_T = 1.2
+SPIGOT_CLEAR = 0.2  # sliding fit for the glued joints
+SLEEVE_WALL = 1.2
+RIB_T = 2.0
+DECK_T = 1.2
+ROD_CLEAR = 0.25  # printed spar rod under the scaled tube OD (bores are OD + 0.3 full size)
+
+#: part name prefix -> (print as, file stem, count note)
+PRINT = [("nose cap L", "PLA (TPU at full size)"), ("nose cap R", "PLA (TPU at full size)"),
+         ("pod section front L", "PLA"), ("pod section front R", "PLA"), ("pod section rear L", "PLA"),
+         ("pod section rear R", "PLA"), ("hatch lid", "PLA"), ("hatch landing ring", "PLA"),
+         ("inner rib R", "PLA"), ("inner rib L", "PLA"), ("spar sleeve 16x14 R", "PLA (carbon at full size)"),
+         ("spar sleeve 16x14 L", "PLA (carbon at full size)"),
+         ("KR260 deck", "PLA (ply at full size)"), ("deck post", "PLA"),
+         ("battery 4S2P", "PLA, dummy block"), ("KR260 mass dummy", "PLA, dummy plate"),
+         ("wing panel R", "PLA, 2 walls + 10 % infill (EPP at full size)"),
+         ("wing panel L", "PLA, 2 walls + 10 % infill (EPP at full size)"),
+         ("elevon R", "PLA (EPP at full size)"), ("elevon L", "PLA (EPP at full size)"),
+         ("fin R", "PLA (EPP at full size)"), ("fin L", "PLA (EPP at full size)"),
+         ("motor SunnySky", "PLA, motor + spinner dummy"), ("spinner", "")]
+
+
+def safe(name: str) -> str:
+    return "".join(ch if ch.isalnum() else "_" for ch in name.replace("+", "p").replace("-", "m")).strip("_")
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--scale", type=float, default=3.0, help="1:N, default 3")
+    a = ap.parse_args(argv)
+    n = a.scale
+    k = 1.0 / n
+    out = ROOT / f"cad/v6_scale_1to{n:g}"
+    (out / "stl").mkdir(parents=True, exist_ok=True)
+
+    # full-size build with the thin features thickened so they come out printable after scaling by 1/N
+    cv.BUILD = "printed"
+    spec_path, _ = cv.BUILDS["printed"]
+    base = cv.V6Cad()
+    cv.C = dc.replace(base, build="printed", sleeve_to=0.0, print_wall_mm=WALL * n, spigot_t_mm=SPIGOT_T * n,
+                      spigot_clear_mm=SPIGOT_CLEAR * n, shell_mm=WALL * n, rib_t=max(base.rib_t, RIB_T * n),
+                      sleeve_od=base.sleeve_id + 2 * SLEEVE_WALL * n,
+                      deck_t=max(base.deck_t, DECK_T * n))
+    req = M.from_toml(cv.MISSION)
+    spec = L.load_spec(spec_path)
+    geom = L.make_geom(spec.design)
+    lay = L.run(spec, req)
+    pod = PodShape(geom, CadSettings(n_airfoil=cv.N_AF))
+    ls = S.LoadSettings(design_mass_kg=3.5, gust_c_m_s=10.0, v_cruise_fast_m_s=20.0, v_dive_m_s=32.0,
+                        cat_release_m_s=15.0, cat_stroke_m=2.3)
+    spar = S.to_json(S.run(req, geom, ls, progress=lambda *a: None))["spar"]
+    p0 = _section_mid(geom, 0.0, geom.spar_chord_fraction)
+    p1 = _section_mid(geom, 1.0, geom.spar_chord_fraction)
+    d = (p1 - p0) / np.linalg.norm(p1 - p0)
+    m = cv.Model()
+    cv.build_pod(m, geom, lay, pod, (p0, d))
+    cv.build_wing(m, geom, spar, (p0, d))
+    cv.build_propulsion(m)
+    cv.build_components(m, lay)
+
+    # printed stepped spar rod per side (replaces the three carbon tubes)
+    span_len = float(np.linalg.norm(p1 - p0))
+    rods = {}
+    for side, tag in ((1, "R"), (-1, "L")):
+        segs = [cylinder(p0 + s["from_mm"] * d, p0 + min(s["to_mm"], span_len - 15.0) * d, s["od_mm"] - ROD_CLEAR * n, 0)
+                for s in spar]
+        rod = cv.fuse(*segs)
+        rods[tag] = rod if side > 0 else cv.mirror(rod)
+
+    # tidy overlaps that are harmless glue laps full size but would stop printed parts going together
+    part = {p.name: p for p in m.parts}
+
+    def cut_by(name, *others):
+        sh = part[name].shape
+        for o in others:
+            sh = sh.cut(part[o].shape if isinstance(o, str) else o)
+        part[name].shape = sh.clean()
+
+    secs = [nm for nm in part if nm.startswith("pod section")]
+    cut_by("pod section front R", "pod section front L")  # nose spigot vs centreline spigot corner
+    ring = next(nm for nm in part if nm.startswith("hatch landing ring"))
+    cut_by(ring, *secs)
+    for nm in [nm for nm in part if nm.startswith(("deck post", "battery 4S2P"))]:
+        cut_by(nm, *secs)
+    for tag in ("R", "L"):  # sleeve end flush with the root face (its end is square to the swept spar)
+        cut_by(f"spar sleeve 16x14 {tag}", f"wing panel {tag}")
+    mot = next(nm for nm in part if nm.startswith("motor SunnySky"))
+    spn = next(nm for nm in part if nm.startswith("spinner"))
+    part[mot].shape = cv.fuse(part[mot].shape, part[spn].shape)
+
+    shapes, rows = [], []
+    for prefix, mat in PRINT:
+        if prefix == "spinner":
+            continue  # printed as one piece with the motor dummy
+        for p in m.parts:
+            if p.name.startswith(prefix):
+                shapes.append((p.name, mat, p.shape))
+    for tag, rod in rods.items():
+        shapes.append((f"spar rod {tag} (stepped, replaces the 3 carbon tubes)", "PLA or PETG, print lying flat", rod))
+
+    asm = cq.Assembly(name=f"manta_mapper_v6_scale_1to{n:g}")
+    for i, (name, mat, shp) in enumerate(shapes):
+        s = shp.scale(k)
+        bb = s.BoundingBox()
+        stem = f"{i + 1:02d}_{safe(name)}"
+        cq.exporters.export(s, str(out / "stl" / f"{stem}.stl"), tolerance=0.02, angularTolerance=0.1)
+        asm.add(s, name=stem)
+        rows.append(dict(file=f"stl/{stem}.stl", part=name, print_as=mat, size_mm=[round(bb.xlen, 1), round(bb.ylen, 1),
+                    round(bb.zlen, 1)], volume_cm3=round(s.Volume() / 1000.0, 2), valid=bool(s.isValid())))
+    asm.save(str(out / f"manta_mapper_v6_scale_1to{n:g}.step"), exportType="STEP")
+    allb = cq.Compound.makeCompound([r for _, _, r in shapes]).scale(k).BoundingBox()
+    info = dict(scale=f"1:{n:g}", overall_mm=[round(allb.xlen, 1), round(allb.ylen, 1), round(allb.zlen, 1)],
+                printable_minimums_mm=dict(skin=WALL, spigot=SPIGOT_T, spigot_clearance=SPIGOT_CLEAR, sleeve_wall=SLEEVE_WALL,
+                                           rib=RIB_T, rod_clearance=ROD_CLEAR), parts=rows,
+                largest_part_mm=max((r["size_mm"] for r in rows), key=lambda v: max(v)))
+    (out / "parts.json").write_text(json.dumps(info, indent=1))
+    print(json.dumps({kk: v for kk, v in info.items() if kk != "parts"}, indent=1))
+    for r in rows:
+        print(f"{r['file']:60s} {r['size_mm']}  {r['volume_cm3']:7.2f} cm3  {'ok' if r['valid'] else 'INVALID'}")
+    render(shapes, k, out / f"manta_mapper_v6_scale_1to{n:g}.png", n)
+    return out, shapes, k
+
+
+def _offset(name: str) -> tuple[float, float, float]:
+    """Exploded-view offset (full-size mm) for a part, so the joints show."""
+    sgn = -1.0 if name.rstrip(")").endswith(("L", "L (stepped, replaces the 3 carbon tubes")) or " L " in name or "y-" in name \
+        or "ym" in name else 1.0
+    if name.startswith("nose cap"):
+        return (-160, sgn * 40, 0)
+    if name.startswith("pod section front"):
+        return (-70, sgn * 40, 0)
+    if name.startswith("pod section rear"):
+        return (40, sgn * 40, 0)
+    if name.startswith("hatch lid"):
+        return (0, 0, 230)
+    if name.startswith("hatch landing"):
+        return (0, 0, 150)
+    if name.startswith(("KR260", "deck post", "battery")):
+        return (0, 0, 80 if "battery" in name else 110)
+    if name.startswith("motor"):
+        return (150, 0, 0)
+    if name.startswith(("inner rib", "spar sleeve")):
+        return (0, sgn * 90, 0)
+    if name.startswith("spar rod"):
+        return (0, sgn * 200, 0)
+    if name.startswith("wing panel"):
+        return (0, sgn * 330, 0)
+    if name.startswith("elevon"):
+        return (120, sgn * 330, 0)
+    if name.startswith("fin"):
+        return (60, sgn * 420, 60)
+    return (0, 0, 0)
+
+
+def render(shapes, k, path: Path, n: float):
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from mpl_toolkits.mplot3d.art3d import Poly3DCollection
+
+    def col(name):
+        if name.startswith(("wing panel", "elevon", "fin")):
+            return (0.80, 0.86, 0.96)
+        if name.startswith(("spar", "motor")):
+            return (0.25, 0.25, 0.27)
+        if name.startswith(("KR260", "battery", "deck")):
+            return (0.85, 0.45, 0.35)
+        if name.startswith("nose cap"):
+            return (0.35, 0.35, 0.38)
+        return (0.95, 0.93, 0.86)
+
+    fig = plt.figure(figsize=(15, 6))
+    for i, exploded in enumerate((False, True)):
+        ax = fig.add_subplot(1, 2, i + 1, projection="3d")
+        allp = []
+        for name, _, shp in shapes:
+            off = np.array(_offset(name)) if exploded else np.zeros(3)
+            vs, tris = shp.translate(cq.Vector(*off)).scale(k).tessellate(0.15, 0.3)
+            P = np.array([(v.x, v.y, v.z) for v in vs])
+            allp.append(P)
+            pc = Poly3DCollection([P[list(t)] for t in tris], facecolors=[col(name)], edgecolors=[tuple(0.7 * c for c in col(name))],
+                                  linewidths=0.05, shade=False)
+            ax.add_collection3d(pc)
+        A = np.vstack(allp)
+        lo, hi = A.min(0), A.max(0)
+        ax.set_xlim(lo[0], hi[0]); ax.set_ylim(lo[1], hi[1]); ax.set_zlim(lo[2], hi[2])
+        ax.set_box_aspect(tuple(hi - lo), zoom=1.05); ax.view_init(elev=32, azim=-125); ax.set_axis_off()
+        ax.set_title("exploded: how the pieces go together" if exploded else f"assembled, 1:{n:g}", fontsize=11)
+    fig.tight_layout()
+    fig.savefig(path, dpi=110)
+    plt.close(fig)
+
+
+if __name__ == "__main__":
+    main()
