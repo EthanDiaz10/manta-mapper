@@ -33,7 +33,8 @@ allowance; v6 VSPAERO: NP 13.6 mm forward -> np_shift -14 mm); pack at 196 mm of
 The optimizer's simple pod check (`fit_problems`, floor ratio) still flags the KR260: that check is superseded by
 the layout tool's 3-D fit (same as v5).
 
-## Open before freeze
+## Freeze and open items
+0. FROZEN 2026-12-15 with the baseline fins; STEP export for hand CAD in `cad/v6/` (`tools/export_v6_step.py`).
 1. DONE 2026-12-14: VSPAERO (laptop). Baseline spiral 14.1 s, Dutch roll 0.080; fin-droop 8 deg / dihedral 2 deg variants trade Dutch roll (0.070 / 0.061) for spiral margin. NP 13.6 mm forward.
 2. Bench: weigh the KR260 + IMX547, log 12 V power running a model, hot-box test with the ducted hatch.
 3. Bench: Pi 4 + Camera Module 3 at 1.5-2 Hz (a 2 Hz pass widens the airspeed window past 3 m/s).
