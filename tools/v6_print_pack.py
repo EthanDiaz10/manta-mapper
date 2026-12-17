@@ -27,7 +27,9 @@ from export_v6_step import cylinder  # noqa: E402
 from manta_mapper import layout as L  # noqa: E402
 from manta_mapper.cad import CadSettings, PodShape, _section_mid  # noqa: E402
 from manta_mapper.requirements import MissionRequirements as M  # noqa: E402
-from v6_scale_model import BED, _orient, _pack, _plate_png, safe  # noqa: E402
+from v6_scale_model import _orient, _pack, _plate_png, safe  # noqa: E402
+
+BED = 250.0  # fits both the K2 Pro (300 mm) and a Bambu X1 Carbon (256 mm)
 
 OUT = ROOT / "cad/v6_printed/print_pack"
 SPIGOT_CLEAR = 0.2  # mm, glue gap on each spigot lap (the design model has 0)
@@ -106,7 +108,7 @@ def main():
         plates.setdefault(plate, []).append((p.name, s))
     summary = {}
     for pname, items in plates.items():
-        placed = _pack(items)
+        placed = _pack(items, bed=BED)
         comp = cq.Compound.makeCompound([s for _, s in placed])
         bb = comp.BoundingBox()
         assert bb.xmax <= BED + 0.5 and bb.ymax <= BED + 0.5 and bb.zmax <= BED, pname

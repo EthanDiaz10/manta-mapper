@@ -1,5 +1,7 @@
 # v6 printed pod: full-size print pack
 
+Every plate fits a 250 mm square, so it prints on both the K2 Pro and a Bambu X1 Carbon (256 mm).
+
 These are the files to print the test-build pod on the K2 Pro (300 mm cube, 280 mm usable). Made by
 `python tools/v6_print_pack.py` from the same model as `cad/v6_printed`. Every part was checked to:
 
