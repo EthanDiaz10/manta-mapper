@@ -1,5 +1,35 @@
 # Design-to-cost optimizer (milestone M1.6)
 
+> **Role changed: the optimizer no longer picks the design (Ethan, 2026-12-08).**
+> Designs v1 to v4 came out of this optimizer. It pushed every limit to its
+> edge (on v4: stall 8.78 of 8.8 m/s, printed mass 18 g under its cap, spiral
+> 12.2 of 12 s, payload floor ratio 1.003), all on simplified checks. That
+> clashes with the project rule of robust, forgiving margins. A true 3-D fit
+> check on v4 then showed that the payload bay, battery and camera could not
+> all sit where the CG needed them, because `fit_problems` only compared floor
+> areas.
+>
+> **The method since v5 is layout first:**
+>
+> 1. Freeze the requirements (`config/mission_v5.toml`, now `mission_v6.toml`).
+> 2. Place the real parts as true-size blocks where the CG needs them, with
+>    5 mm clearance, and draw the pod around them (`src/manta_mapper/layout.py`,
+>    `config/layout_v6.toml`). The tool solves the battery position for the CG
+>    and finds the thinnest pod section that fits.
+> 3. Size and check the wing around that pod with chosen margins, using the
+>    same aero, weights, propulsion, stability and structures code as before:
+>    design mass = built mass / 0.85, CG band shifted by the VSPAERO
+>    neutral-point offset, propulsion checked as a fixed pick
+>    (`tools/analyse_v6.py`).
+> 4. Freeze, then generate the CAD (`tools/cad_v6.py`).
+>
+> This optimizer is now an **analysis tool**: span, payload and launch trade
+> studies (`tools/dual_use_span_trade.py`, `tools/standoff_kr260_trade.py`)
+> and sensitivities. Its `fit_problems` pod check is superseded by the layout
+> tool's 3-D fit. The rest of this page documents the M1.6/M1.6b runs as they
+> were. See [design_v5_baseline.md](design_v5_baseline.md) and
+> [v6/README.md](v6/README.md).
+
 > **Re-run for the composite build (M1.6b, 2026-12-01).** M2.6 made the
 > fiberglass build the default. The glass skins put more mass out at the
 > panel tips, so the roll and yaw inertia went up. That pulled the 1.84 m
