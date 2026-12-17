@@ -1,9 +1,12 @@
 # Manta Mapper: project status report
 
-**Written 2026-12-03, updated 2026-12-08.** A single, complete summary of the
+**Written 2026-12-03, updated 2026-12-17.** A single, complete summary of the
 project for anyone new to it: where the design stands, every decision and the
-reasoning behind it, and the working rules. Everything below was true on
-2026-12-08 with PRs 1–33 merged into `main`. The repository is the source of truth for code and numbers. This
+reasoning behind it, and the working rules. The 2026-12-17 update adds the
+layout-first process (v5), the wildfire/dual-use studies, the 2026-12-14
+direction change and design v6 (frozen 2026-12-15) with its CAD, and is true
+for `main` on 2026-12-17 (through PR 40). Older sections are kept and marked where v6
+supersedes them. The repository is the source of truth for code and numbers. This
 report is the source of truth for **why** things are the way they are, for
 Ethan's preferences, and for anything that only lived in chat.
 
@@ -17,7 +20,7 @@ Repository: <https://github.com/EthanDiaz10/manta-mapper> (aircraft name:
 1. [What the project is](#1-what-the-project-is)
 2. [Current state in one page](#2-current-state-in-one-page)
 3. [Mission, requirements and targets](#3-mission-requirements-and-targets)
-4. [The current design (v4)](#4-the-current-design-v4)
+4. [The current design (v6)](#4-the-current-design-v6)
 5. [Decisions and the reasoning behind them](#5-decisions-and-the-reasoning-behind-them)
 6. [The professor's review and how each point was answered](#6-the-professors-review-and-how-each-point-was-answered)
 7. [Budget and bill of materials](#7-budget-and-bill-of-materials)
@@ -71,6 +74,20 @@ The idea of scripting a UAV concept design end to end came from
 *openvsp-scripts* by prahaas123. That was the approach only, and all code is
 original.
 
+**Direction since 2026-12-14 (advisor meeting).** The aircraft keeps the
+100 ha mapping job and adds **standoff fire observation**: watching prescribed
+burns and local weed burns from outside (perimeter, spread) with the AMD
+**KR260 + IMX547** vision kit running on-board ML. It does not fly into plumes,
+and crown fire and in-plume sensing are out. It launches from a **bungee
+hi-start every flight** and is recovered in a **net**. This made the aircraft
+bigger (design v6, 2.0 m, section 4).
+
+**Design process since v5 (2026-12-08): layout first.** The real parts are laid
+out as true-size blocks where the CG needs them, the pod is drawn round them,
+and the wing is then sized and checked with margins chosen up front. The
+optimizer code is now a checking and trade-study tool, not the designer. See
+`docs/optimizer.md` ("Current method") and `docs/design_v5_baseline.md`.
+
 **Novelty claim (agreed in the PR 27 brief).** The claim is the integrated
 mission-to-manufacture pipeline, validated against flight data, with the
 **payload as a design input**. The BWB shape is **not** the novelty, because it
@@ -79,6 +96,40 @@ looks like an eBee, and we say so.
 ---
 
 ## 2. Current state in one page
+
+*As of 2026-12-17.*
+
+* **PRs 35–40 are merged** (PRs 36–40, the v5 follow-ups and all v6 work, on
+  2026-12-17). Old branches still open or unmerged on GitHub (#23/#24 molded
+  pod, #27 pod brief, later commits on #33/#34 for the handoff report) are
+  superseded by this report and the v6 docs.
+* **The current design is v6, frozen 2026-12-15** (`docs/v6/README.md`):
+  2.0 m wing span (2.25 m tip to tip with the drooped fins), pod 420 × 260 mm at
+  1.9 × MH 78, **2.65 kg design mass, 2.22 kg built (glass)**. It carries the
+  **KR260 + IMX547** for on-board ML and a **Pi 4 + Camera Module 3** colour
+  mapping camera, flies 100 ha and lands with 45 % (L/D 12). Propulsion is a
+  **SunnySky X2820 920KV, 11x7 folding prop, 4S2P Molicel P45B, 80 A ESC**,
+  chosen up front so it never needs swapping for future add-ons (it still
+  passes at 3.5 kg). Launch is a **bungee hi-start**, recovery a **net**.
+* **Checks:** stall 9.76 m/s at the forward CG (limit 10 for the hi-start);
+  VSPAERO spiral 14.1 s (≥ 12), Dutch roll 0.080 (≥ 0.08, measured in flight as
+  VAL-10); neutral point 13.6 mm forward of the VLM, carried in the layout as
+  `np_shift_mm = -14`. **Tight:** the airspeed window is 2.7 m/s against 3.0,
+  set by the Pi 4's 1.5 Hz trigger cap; a 2 Hz bench result widens it.
+* **CAD exists for v6**, all scripted (CadQuery, `tools/cad_v6.py`):
+  `cad/v6/` (frozen STEP of the shape plus blocks), `cad/v6_full/` (glass
+  aircraft, 56 parts), `cad/v6_printed/` (EPP/LW-ASA test build with mass
+  dummies, print-ready STLs, wing build guide), `cad/v6_markforged/` (Mark Two
+  carbon-printed motor mount, tow hook, ribs) and `cad/v6_scale_1to3/` (1:3
+  desk model to rehearse assembly). All checks pass.
+* **Budget (BOM rev 7, v6):** **$1,755 to buy** for the whole project
+  ($1,300 test build plus flights, $455 composite add-on), including shipping
+  and tax, no contingency. The true all-in cost is $2,413, because $693 was
+  already bought by the professor and $228 is owned or borrowed by Ethan.
+* **Next (section 12):** bench-test the KR260 (mass, 12 V power, hot box), the
+  Pi 4 camera rate, and the hi-start release speed on the test build.
+
+### State on 2026-12-04 (v4), kept for history
 
 * **All PRs 1–33 are merged.** PR 30 (design v4) and PR 31 (BOM rev 3) were
   merged on 2026-12-03, PR 32 (BOM sized to the v4 planform, contingency
@@ -114,8 +165,10 @@ looks like an eBee, and we say so.
 ## 3. Mission, requirements and targets
 
 The numbered requirements are in `docs/requirements.md` and the mission is
-data in `config/mission.toml` (original) and `config/mission_v4.toml`
-(current). The history:
+data in `config/mission.toml` (original), `config/mission_v4.toml`,
+`config/mission_v5.toml`, `config/mission_fire.toml` (fire setup study) and
+`config/mission_v6.toml` (**current**). Each new design gets a new file and the
+old ones stay. The history:
 
 ### 3.1 Original targets (2026-11-25, still in `requirements.md`)
 
@@ -167,6 +220,20 @@ data in `config/mission.toml` (original) and `config/mission_v4.toml`
   (300 ft)**, so 5 m of altitude-hold error plus 5 m of terrain still gives
   ≤ 3.0 cm (+11 % flight path). Use terrain following on rangeland.
 
+### 3.2a v5 and v6 targets (2026-12-07 to 2026-12-14)
+
+* **v5 (`mission_v5.toml`, frozen by Ethan 2026-12-07/08):** as v4, but the
+  **landing reserve is 20 %** (Ethan lowered it from 30 % on 2026-12-08), with
+  the 15 % energy margin still on top. Pi 5 only, AMD kit on the bench. Hand
+  launch, stall ≤ 8.8 m/s at the design mass. Smaller than v4 where possible.
+* **v6 (`mission_v6.toml`, 2026-12-14, current):** the same as v5 except the
+  launch limits. **Bungee hi-start every flight**, so **stall ≤ 10 m/s** (release
+  at about 12–15 m/s, 1.2–1.5 × stall) and **wing loading ≤ 8 kg/m²** (the
+  hand-launch cap of 6 is lifted). The camera trigger rate cap is **1.5 Hz** (the
+  Pi 4 + Camera Module 3 must prove it on the bench, CAM-1), and the plan uses
+  ≤ 70 % of it. Still 100 ha at 3 cm/px, landscape camera, 92 m plan altitude,
+  1220 m / ISA + 25 °C design day. Recovery is by net.
+
 ### 3.3 Validation targets (stage 3)
 
 The VAL list in `requirements.md` §6 is predicted against measured: drag
@@ -187,7 +254,60 @@ simulator phase is skipped.
 
 ---
 
-## 4. The current design (v4)
+## 4. The current design (v6)
+
+From `docs/v6/README.md`, `docs/v6/analysis_v6.json`, `docs/vspaero_v6_report.txt`
+and `cad/v6*/README.md`. Sized with the layout-first process (section 1 and
+`docs/optimizer.md`): layout fit and CG, then design mass = built / 0.85, then
+the analysis chain at that mass, then the fixed propulsion and the spar at the
+3.5 kg growth mass, then VSPAERO.
+
+| | v6 (current) | v5 (2026-12-08) | v4 (2026-12-02) |
+|---|---|---|---|
+| wing span (fin roots) / tip to tip | **2.00 m / 2.25 m** | 1.80 m / 2.02 m | 1.872 m / 2.08 m |
+| pod chord × width, thickness | **420 × 260 mm, 1.9 × MH 78** | 387 × 222 mm, 1.60 × MH 78 | 387 × 222 mm, 1.69 × MH 78 |
+| design mass / built (glass) | **2.65 / 2.22 kg** | 1.8 / 1.44 kg | 2.0 / 1.64 kg |
+| payload | **KR260 + IMX547 (ML), Pi 4 + Camera Module 3 (mapping)** | Pi 5 + CM3 | KV260-size bay + Pi 5 |
+| launch / recovery | **bungee hi-start / net** | hand / belly | hand (hi-start backup) / belly |
+| stall at forward CG | **9.76 m/s** (limit 10) | 8.58 (limit 8.8) | 8.78 (limit 8.8) |
+| Dutch roll damping | **0.080 VSPAERO**, 0.098 model | 0.081 VSPAERO, 0.087 model | 0.092 model |
+| spiral (time to double) | **14.1 s VSPAERO** (≥ 12) | 14.2 s model, stable in VSPAERO | 12.2 s model |
+| cruise L/D (model) | 18.4 | 17.2 | 17.9 |
+| propulsion | **X2820 920KV, 11x7, 4S2P P45B, 80 A** | X2814 900KV, 10x7, 4S1P P45B | X2814 1100KV, 11x6, 3S2P 50S |
+| 100 ha lands with (L/D 12 / 10) | **45 % / 38 %** (need 20 % + 15 %) | 34 % / 24 % at design mass | 54 % (need 30 %) |
+| spar | **14x12 > 12x10 > 10x8**, 0.63 of allowable at 3.5 kg | not re-sized | 12x10 > 10x8 > 8x6 (M2.2, 1.92 m) |
+
+**Layout** (`config/layout_v6.toml`, 5 mm clearance, CG solved): the 4S2P pack
+(cells across) on floor rails, with a lite-ply deck above it carrying the KR260
+under a scooped, louvred hatch for its fan. The IMX547 and Camera Module 3 sit
+in the nose over belly windows with the Pi 4 beside them; FC, ESC and radios
+outboard; a 50 × 50 × 25 mm spare add-on slot aft with 12 V and 5 V rails. CG
+243 mm at the forward end of the 243–258 mm band (CAD: 241–256 mm); the pack
+slides ±10 mm to trim. Avionics power 22.8 W, of which the KR260's 15 W is an
+**estimate**.
+
+**Future add-ons:** at 3.5 kg the propulsion still passes (T/W 0.61) and 100 ha
+lands with 30 %, but the stall rises to about 11.2 m/s, which needs a stronger
+launcher. Thermal (FLIR Lepton) is a future add-on only.
+
+**Two builds, one shape** (CAD section 11):
+* **Glass flight aircraft** (`cad/v6_full/`): molded glass shell in two halves,
+  XPS-core panels, 2,276 g in CAD against 2,218 g in the layout (within 5 %).
+* **Printed test build** (`cad/v6_printed/`): LW-ASA pod in four sections plus
+  a two-piece TPU nose cap, hot-wired EPP panels under film, the same spar.
+  **Mass dummies** (KR260 = 235 g steel plate, IMX547 60 g, Pi 4 55 g) fly on
+  the first hi-start launches so a bad launch only breaks foam and plastic. The
+  KR260 dummy sits 50 mm aft of the real board's spot to keep the CG on the
+  band; the real board in this airframe needs about 50 g of tail ballast or
+  longer pack rails.
+
+**What is tight / open:** the airspeed window (2.7 against 3.0 m/s, camera
+rate), Dutch roll right at 0.08 (flight test, VAL-10), and every KR260 number
+(mass of the camera kit assumed, 15 W estimated, 0–35 °C lab rating with an
+open fan). The optimizer's old `fit_problems` pod check still flags the KR260;
+the layout tool's 3-D fit supersedes it.
+
+### 4.1 Design v4 (superseded by v5 and v6, kept for history)
 
 From `docs/design_v4.md` and `docs/optimizer_v4_report.txt`. The optimizer
 found 146 feasible designs out of 477, and the three finalists agree within
@@ -277,9 +397,103 @@ hot day, use the hi-start.
 ## 5. Decisions and the reasoning behind them
 
 Dated decisions, newest first within each topic. "Ethan chose" means he made
-the call in chat or on a decision card.
+the call in chat or on a decision card. Section 5.0 is new in the 2026-12-17
+update. Where it overrides an older entry below, the older entry is kept as
+history and 5.0 says so.
+
+### 5.0 Decisions from 2026-12-07 to 2026-12-17 (v5, wildfire study, v6)
+
+**Process**
+* **2026-12-08, layout first (M3.1).** After the first true 3-D fit showed
+  v4's parts did not fit where the CG needed them, the order changed: freeze
+  the requirements, lay out the real parts, draw the pod round them, then size
+  and check the wing with chosen margins. The optimizer became a checking and
+  trade tool (`docs/optimizer.md`, "Current method"). The write-up for the
+  professor is the Claude Doc "Manta Mapper: Why the Concept Design Process
+  Changed".
+* **2026-12-08, every limit is a config number.** "One airframe, two setups":
+  each mission is its own config file kept side by side, and the tools report
+  what each choice costs (`mission_v5.toml`, `mission_fire.toml`,
+  `mission_v6.toml`).
+
+**v5 (2026-12-07/08), superseded by v6**
+* Requirements frozen 2026-12-07: Pi 5 flies, the AMD kit is **bench-only**
+  (reversed on 2026-12-14), hand launch, as small as the mission allows.
+* **Landing reserve 30 % → 20 %**, 15 % energy margin kept on top (2026-12-08).
+* **Dutch roll of about 0.08 accepted** (meets the 0.08 requirement, short of
+  the 0.09 robust target), measured in flight with yaw doublets (VAL-10). The
+  v5b layout carried the CG band 12 mm forward for the VSPAERO neutral point.
+* **Map-accuracy survey gear dropped** (2026-12-08): GSD is shown from objects
+  of known size in the map; no absolute-accuracy claim; marker test optional.
+* **BOM rev 6** (2026-12-08/09): the professor's purchases taken out of the
+  to-buy totals and her 40 A ESC reused (later a bench ESC); contingency
+  removed again "for now"; EPP bought as two 14 × 48 in sheets.
+
+**Wildfire study and dual use (M4.0/M4.1, 2026-12-08/09)**
+* M4.0 feasibility study only (`docs/wildfire_feasibility.md`): a real fire
+  aircraft is a second program (catapult, net, TFR partner). Two cheap pieces
+  fit now: the aircraft as a turbulence sensor from its own logs, and a small
+  weather pod.
+* **Ethan: make the wildfire case work with one airframe and two setups, span
+  left open.** The span trade picked **2.0 m** (about 1.0 kg of sensor room in
+  the fire setup, stock pultruded spar, more hand-launch margin for the mapper).
+  2.2 m bought only about 0.16 kg more room and needed a custom spar.
+
+**The 2026-12-14 advisor meeting → v6**
+* **Use case:** 100 ha mapping plus **standoff observation** of prescribed and
+  local weed burns (perimeter and spread). No flight into plumes; crown fire and
+  in-plume sensing are out, so the heavy catapult fire setup with about 1 kg of
+  in-situ sensors is no longer the target.
+* **The KR260 + IMX547 kit flies** and does the on-board ML (reverses the v5
+  bench-only call). The AMD board is confirmed as the **KR260** (132 × 140 ×
+  36 mm, 235 g, 12 V), which closes the KV260/KR260 question in 12.2. It
+  needs a 12 V buck-boost, a ducted air path and a hot-day bench test.
+* **Colour mapping camera: Pi 4 (8 GB, already owned) + Camera Module 3**; the
+  Pi 5 is dropped from the BOM (−$130). The trigger cap is 1.5 Hz.
+* **Thermal (FLIR Lepton) is a future add-on only**, not in the KR260 kits.
+* **Bungee hi-start every flight** (stall ≤ 10 m/s, wing loading ≤ 8 kg/m²) and
+  **net recovery**. The M5.0 trade showed hand launch with the KR260 sits right
+  at the 9 m/s edge at 2.0 m, and growing the span does not fix it because the
+  airframe grows too. This replaces hand launch (5.3) as the baseline.
+* **Propulsion and spar are bought once, sized for 3.5 kg of future add-ons:**
+  X2820 920KV + 80 A ESC + 11x7 + 4S2P P45B, spar 14x12 > 12x10 > 10x8.
+* **2.0 m wing kept** from the dual-use trade; the pod is redrawn layout-first
+  round the KR260 (420 × 260 mm, 1.9 × MH 78).
+
+**v6 freeze and CAD (2026-12-15)**
+* **Frozen with the baseline fins** (16° droop) after VSPAERO. The fin-droop 8°
+  and dihedral 2° variants were rejected: they buy spiral margin the baseline
+  already has (14.1 s) at the cost of Dutch roll (0.070 / 0.061 against 0.080).
+  NP 13.6 mm forward of the VLM, carried in the layout as `np_shift_mm = -14`.
+* **Scripted CadQuery CAD is the source of truth for v6** (`tools/cad_v6.py`),
+  with STEP out for SolidWorks / Fusion / Ansys. v6 went straight from the
+  layout to a scripted CadQuery model, with no JSON recipe or Fusion script
+  (the 5.6 plan had a CadQuery reader of the recipe). The Ansys and SolidWorks
+  steps of 5.6 are still on hold.
+* **The printed test build is its own model** (`cad/v6_printed/`) so the two
+  builds never get mixed up, and it flies **mass dummies** first.
+* **Wing build guide** with 1:1 plans and hot-wire templates for the EPP panels
+  (`tools/v6_wing_guide.py`).
+* **1:3 desk model** (`tools/v6_scale_model.py`) to rehearse the assembly
+  before the full-size pod is printed. Not meant to fly.
+
+**2026-12-17**
+* **Markforged Mark Two** (NMSU has one): print the motor mount (was a hand-cut
+  G10 firewall), the tow hook (was an aluminium hook) and the spar-sleeve inner
+  ribs (were PETG) in Onyx with continuous carbon. +4.4 g in all. The tow hook's
+  finger now points **aft**, the usual glider tow hook, which also fixes the
+  forward-pointing finger in `cad_v6.py`.
+* **Files reorganized:** the laptop repo is on `main`; generated run output
+  (VSPAERO runs, results zips, plots, renders) moved out of the repo to
+  `C:\Users\ethan\Projects\manta-mapper-runs`; the fabrication exports (STEP,
+  print plates, STLs, wing guide) sorted in the OneDrive `Manta Mapper` folder
+  (section 13).
 
 ### 5.1 Redesign direction (v4), Ethan, 2026-12-02
+
+*v4 is superseded by v5 and v6 (5.0). The payload-as-input and both-builds
+rules carried forward; the hand launch, the Pi 5 and the optimizer-led sizing
+did not.*
 
 Triggered by the professor's review and Ethan's worry that the generated pod
 limited payload room.
@@ -307,6 +521,9 @@ limited payload room.
 
 ### 5.2 Why the Raspberry Pi 5
 
+*Superseded on 2026-12-14: v6 maps with the Pi 4 Ethan already owns, and the
+KR260 does the ML (5.0). Kept for the reasoning.*
+
 * **Frame-rate headroom.** Landscape needs about 0.98 Hz at full resolution
   (4608 × 2592). The plan uses ≤ 70 % of the bench-proven rate, so the Pi 5
   must show **1.5 Hz** in the CAM-1 bench test. The Pi Zero 2 W is unproven
@@ -322,6 +539,9 @@ limited payload room.
   three are in the weights model.
 
 ### 5.3 Launch comparison (hand vs bungee hi-start)
+
+*Superseded on 2026-12-14: v6 uses the hi-start for every flight (5.0). The
+hi-start kit and tow-hook notes below still apply.*
 
 Ethan asked for hand launch against a bungee hi-start only. A rail catapult
 (rail, carriage, release, safety) would be a design project of its own, so it
@@ -499,9 +719,30 @@ about 79 ha at 3 cm. Details are in `docs/users_novelty.md`.
 
 The source is `docs/bom.md` and `docs/bom.csv`, generated by `python -m
 manta_mapper.bom --md docs/bom.md --csv docs/bom.csv`
-(`src/manta_mapper/bom.py`). **PR 32 (merged 2026-12-04) is the current
-budget.** It sizes the BOM to the 1.87 m v4 planform and
-removes the contingency (Ethan, 2026-12-04).
+(`src/manta_mapper/bom.py`).
+
+**Current budget: BOM rev 7 (2026-12-14/15, design v6).** No contingency
+(Ethan, 2026-12-08). The professor's purchases ($693) and what Ethan owns or
+borrows ($228) are listed but not in the to-buy totals.
+
+| | Test build + flights | Composite add-on | Whole project |
+|---|---:|---:|---:|
+| Parts to buy | $1,118.56 | $374.49 | $1,493.05 |
+| Shipping | $88.00 | $49.00 | $137.00 |
+| Tax (8.39 %) | $93.43 | $31.42 | $124.85 |
+| **Budget** | **$1,299.99** | **$454.91** | **$1,754.90** |
+
+All-in project cost including what is already bought or owned: $2,413.39.
+Rev 7 changes: X2820 920KV ($34.99), V-Good 80 A ESC ($44.49; the professor's
+40 A ESC becomes a bench ESC), 11x7 folding blades, 4S2P Molicel P45B
+shop-built pack (spare is a second 4S2P), Pi 5 removed (Pi 4 owned), 12 V
+buck-boost for the KR260, Pi 4 heatsink, hi-start, 14x12 root spar. The
+Mark Two parts (2026-12-17) use NMSU's printer and are not yet in the BOM.
+
+The v4-era budget (PR 32) below is kept for history.
+
+**PR 32 (merged 2026-12-04)** sized the BOM to the 1.87 m v4 planform and
+removed the contingency (Ethan, 2026-12-04).
 
 | | Test build + flights | Composite add-on | Whole project |
 |---|---:|---:|---:|
@@ -594,7 +835,11 @@ propulsion), $2,040 / $2,852 (PR 32, v4 sizing, second EPP sheet), then
 * 2023 ASUS ROG Zephyrus G16, Intel i7-13620H (10 cores / 16 threads),
   **16 GB RAM, upgrading to 32 GB soon**.
 * Project folder: **`C:\Users\ethan\Projects\manta-mapper`**, a clone of the
-  repo. Not the "Torpedo" folder, which is unrelated.
+  repo. Not the "Torpedo" folder, which is unrelated. Since 2026-12-17 it is
+  kept on `main`, with generated run output (VSPAERO runs, results zips, plots,
+  renders) in **`C:\Users\ethan\Projects\manta-mapper-runs`**, outside git, and
+  the fabrication exports in the OneDrive `Manta Mapper` folder (section 13).
+  The laptop-only branches and an old stash are backed up there as git bundles.
 * **OpenVSP 3.57.1** in `%USERPROFILE%\OpenVSP`. OpenVSP is blocked in the
   cloud, so VSPAERO always runs here. The 3.57 API uses GeomSet/ThinGeomSet to
   pick VLM or panel and `UnsteadyType=STABILITY_DEFAULT`. VLM takes about
@@ -647,6 +892,13 @@ propulsion), $2,040 / $2,852 (PR 32, v4 sizing, second EPP sheet), then
   CAD assumes 0.70). The M2.4 calibration plan prints three runs: 250/65,
   255/55 and 260/48.
 * PETG for the mold tiles (8 tiles, about 3.7 kg at 15 % infill, 3 spools).
+* **Markforged Mark Two at NMSU** (from 2026-12-17): Onyx (nylon + chopped
+  carbon) with continuous carbon, glass or Kevlar in chosen layers, bed
+  320 × 132 × 154 mm. Used for the v6 motor mount, tow hook and inner ribs
+  (`cad/v6_markforged/`, print settings in its README).
+* v6 printed pod sections are cut at x = 200 mm and the centreline, the
+  largest is 236 × 210 × 91 mm, so every printed part fits the K2 Pro with
+  10 mm margin.
 
 ### 9.4 Software stack in the repo
 
@@ -714,6 +966,11 @@ All merged. Dates are 2026.
 | 31 | **BOM rev 3** | Dec 3 | v4 propulsion; $1,990 / $812 / $2,802 |
 | 32 | BOM v4 sizing, no contingency | Dec 4 | 2 EPP sheets; $1,774 / $706 / $2,480 |
 | 33 | Project status report | Dec 4 | this document (first version) |
+| 35 | **M3.1 layout first + v5 baseline** | Dec 8 | layout tool (3-D fit, CG solve); v5 1.80 m, 1.8 kg; 20 % reserve; v5 VSPAERO; v5b forward CG band; v5 traceability |
+| 36 | BOM rev 6 + manifold3d < 4 pin | Dec 8–9 (merged Dec 17) | v5 parts; survey gear dropped; professor purchases subtracted, her 40 A ESC reused; contingency removed; manifold3d 4.0 broke the byte-for-byte CAD tests |
+| 37 | v5 VSPAERO, v5b layout, Dutch roll accepted | Dec 8 (merged Dec 17) | VSPAERO `--mass`; v5b CG band 12 mm forward; VAL-10 |
+| 38, 39, 40 | **M4.0/M4.1, M5.0, M6 design v6** and its CAD | Dec 9–17 (merged Dec 17; the branches build on each other) | wildfire study and dual-use span trade (2.0 m); KR260 standoff trade; v6 layout, analysis, VSPAERO and freeze; BOM rev 7; full, printed and 1:3 CAD; wing guide; Mark Two parts (tow hook finger aft) |
+| (this update) | Docs catch-up | Dec 17 | optimizer method, this report, README and requirements brought up to v6 |
 
 Each milestone has its own doc in `docs/` (the README table links them). Doc
 names: `requirements, airfoils, geometry, aero_stability, weights_propulsion,
@@ -732,11 +989,20 @@ design_v4, review_traceability, bom, plan`.
 | v3 | 1.92 m wing, molded fiberglass pod, 8 PETG mold tiles | superseded by v3.1 |
 | v2.1 | v2 + db120 Remote ID | was the test build; superseded by v4 |
 | v3.1 | v3 + db120 Remote ID | was the composite build; superseded by v4 |
-| **v4** | 1.872 m, payload bay, thicker pod, X2814, 3S2P | **sized (PR 30); CAD not yet made** |
+| v4 | 1.872 m, payload bay, thicker pod, X2814, 3S2P | sized (PR 30); never got CAD, superseded |
+| v5 / v5b | 1.80 m, Pi 5 + 4S1P, layout-first | layout only (`config/layout_v5*.toml`), superseded |
+| **v6** | 2.0 m, KR260 + Pi 4, hi-start, 4S2P | **frozen STEP of the shape plus blocks (`cad/v6/`)** |
+| **v6 full** | glass flight aircraft, every component, 56 parts | **current design model (`cad/v6_full/`)** |
+| **v6 printed** | LW-ASA + EPP test build, mass dummies, wing guide | **the test build (`cad/v6_printed/`)** |
+| v6 Mark Two | carbon-printed motor mount, tow hook, ribs | swap-in parts for both builds (`cad/v6_markforged/`) |
+| v6 1:3 | desk model of the printed build | assembly rehearsal print (`cad/v6_scale_1to3/`) |
+
+The full table with commands is `cad/iterations/README.md`. The v6 models are
+made by scripts in `tools/` (CadQuery), not by Fusion scripts.
 
 The aerodynamic design lineage: 1.525 m baseline (M1.3) → 1.668 m (M1.6,
 invalidated by the rate bug) → 1.836 m (M1.6 re-run) → 1.916 m (M1.6b,
-composite) → **1.872 m v4**.
+composite) → 1.872 m v4 → 1.80 m v5 (layout first) → **2.00 m v6**.
 
 Molded pod details (v3/v3.1, carry into v4): a flat parting plane
 z = −0.68 + 0.0016x with no undercuts, 8 tiles (2 halves × 4) of 236 × 194 mm,
@@ -748,6 +1014,31 @@ and ribs, and the 34 g nacelle.
 ---
 
 ## 12. On hold, open items and next steps
+
+### 12.0 v6 open items (2026-12-17, current)
+
+From `docs/v6/README.md` and the v6 CAD READMEs:
+
+1. **Bench the KR260 + IMX547:** weigh the kit (the camera mass is assumed),
+   log the 12 V current while it runs a model (15 W is an estimate), and run a
+   hot-box test with the ducted, louvred hatch (the kit is rated 0–35 °C).
+2. **Bench the Pi 4 + Camera Module 3 at 1.5–2 Hz** (CAM-1). A 2 Hz pass widens
+   the airspeed window past 3 m/s.
+3. **Hi-start release speed** on the EPP test build: it needs ≥ 1.2 × 9.76 =
+   11.7 m/s.
+4. **Print the 1:3 desk model** to rehearse assembly, then the full-size
+   printed pod and the Mark Two parts. Pull-test the tow hook on a luggage scale.
+5. **CAD detail pass** (not yet modelled): wiring runs, magnets and panel
+   bolts, the separate TPU nose cap on the glass model, mold tiles, glass ply
+   zones for Ansys ACP, net-recovery contact pads.
+6. When the real KR260 goes into the printed airframe: about 50 g of tail
+   ballast or longer pack rails (re-check with the layout tool).
+7. Re-render the one-pager from v6 (on hold until Ethan says go).
+8. Shared trim item from M4.1: cruise elevon at the aft CG about 3.6° against
+   3°; fix with reflex or washout, or narrow the aft CG limit.
+
+Sections 12.2 and 12.3 below are the v4-era list, kept for history. Items 1–3
+of 12.2 are done or replaced (VSPAERO on v6, v6 CAD, KR260 confirmed).
 
 ### 12.1 On hold until Ethan says go
 
@@ -800,6 +1091,13 @@ and ribs, and the 34 g nacelle.
 
 ## 13. Files outside the repository
 
+**On Ethan's laptop (since 2026-12-17):**
+
+| Folder | What it is |
+|---|---|
+| `C:\Users\ethan\OneDrive\Desktop\Manta Mapper\` | Fabrication exports, regenerated from the repo: `01_STEP\glass`, `01_STEP\printed`, `02_Print\v6_printed`, `02_Print\markforged`, `02_Print\scale_1to3` (with the print plates), `03_Wing_guide`, empty `04_SolidWorks`, `05_Ansys`, `06_Reports`, and `_archive` (superseded plate, git bundles of the laptop-only branches and stash, move log). Its README names the repo commit it came from |
+| `C:\Users\ethan\Projects\manta-mapper-runs\` | Generated analysis output kept out of git: VSPAERO v5, v6 and M1.6b runs, results zips, plots, v6 renders, the 1:3 model build folder. README plus a move log |
+
 Some deliverables live in the project's shared file folder
 (`/mnt/project-files/`) rather than in the repository. This is what each item
 is and whether the repo has a copy.
@@ -841,8 +1139,9 @@ report.
 
 The short version of section 8, for quick reference:
 
-> Manta Mapper: Ethan's engineering portfolio project, a hand-launched BWB
-> flying-wing mapping UAV designed by an automated Python pipeline. Repo:
+> Manta Mapper: Ethan's engineering portfolio project, a hi-start-launched BWB
+> flying-wing UAV for 100 ha mapping and standoff fire observation, designed
+> layout-first with an automated Python analysis pipeline. Repo:
 > EthanDiaz10/manta-mapper. Read docs/PROJECT_STATUS.md first.
 >
 > * Only merge a PR when Ethan says "merge it".
@@ -857,5 +1156,9 @@ The short version of section 8, for quick reference:
 >   Software is not a cost item.
 > * Paused until Ethan says go: the Ansys/SolidWorks workflow, ply book, shell
 >   FEA, one-pager refresh, ordering and printing.
-> * The current design is v4 (docs/design_v4.md). The printed build has only
->   18 g of weight margin.
+> * The current design is v6, frozen 2026-12-15 (docs/v6/README.md): 2.0 m,
+>   2.65 kg design, KR260 + Pi 4, X2820 + 4S2P, hi-start and net. CAD is
+>   scripted CadQuery in tools/ (cad/v6_full, cad/v6_printed). Don't change a
+>   frozen design: a change is a new version.
+> * Fabrication exports live in OneDrive\Desktop\Manta Mapper; run output in
+>   Projects\manta-mapper-runs. The repo is the source of truth.

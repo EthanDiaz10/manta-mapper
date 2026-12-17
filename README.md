@@ -1,14 +1,26 @@
 # Manta Mapper
 
 A tailless blended-wing-body (BWB) flying-wing UAV for autonomous aerial
-mapping. An automated pipeline designs it from the mission requirements, the
-airframe is designed as a fiberglass composite structure, and then it is
-built, flown and compared against its own predictions.
+mapping and standoff fire observation. An automated pipeline designs it from
+the mission requirements, the airframe is designed as a fiberglass composite
+structure, and then it is built, flown and compared against its own
+predictions.
 
-**Mission:** map 25 ha (stretch: 50 ha) per flight at 3 cm/px with a Raspberry
-Pi Zero 2 W + Camera Module 3, land with 30 % battery left, hand launch, belly
-landing, under 400 ft AGL in visual line of sight. Photos go to WebODM for an
-orthomosaic, elevation model and 3D model.
+**Mission (design v6, frozen 2026-12-15):** map 100 ha per flight at 3 cm/px
+with a Raspberry Pi 4 + Camera Module 3 and land with a 20 % reserve plus a
+15 % energy margin, and watch prescribed and local weed burns from outside the
+smoke (perimeter, spread) with an AMD Kria KR260 + IMX547 running on-board ML.
+2.0 m span, 2.65 kg design mass, bungee hi-start launch, net recovery, under
+400 ft AGL in visual line of sight. Photos go to WebODM for an orthomosaic,
+elevation model and 3D model. The design is in [docs/v6/README.md](docs/v6/README.md).
+The original brief (25–50 ha, Pi Zero 2 W, hand launch, belly landing) is kept in
+[docs/requirements.md](docs/requirements.md).
+
+**How it is designed now (layout first, from v5):** the requirements are frozen,
+the real parts are laid out as true-size blocks where the CG needs them, the pod
+is drawn round them, and the wing is sized and checked with margins chosen up
+front. The optimizer is now a checking and trade-study tool. See
+[docs/optimizer.md](docs/optimizer.md#current-method-v5-onward-layout-first-the-optimizer-as-a-checking-tool).
 
 ![Manta Mapper in Fusion 360](docs/img/fusion/m23_hero.png)
 
@@ -23,6 +35,8 @@ for the numbered requirements and validation targets and
 An automated pipeline sizes the aircraft from the mission, then each result is
 checked one step up a fidelity ladder.
 
+Up to v4 (M1.1–M1.10):
+
 ```
 mission requirements ─▶ constraint analysis ─▶ airfoils ─▶ parametric BWB geometry
                                                                 │
@@ -30,6 +44,19 @@ mission requirements ─▶ constraint analysis ─▶ airfoils ─▶ parametri
      │   aero (NeuralFoil ▶ AeroSandbox VLM), weights, propulsion, stability
      ▼
  VSPAERO panel/VLM check ─▶ OpenFOAM CFD ─▶ load cases and spar sizing
+```
+
+From v5 (M3.1) on, layout first:
+
+```
+frozen requirements ─▶ true-size part layout, pod drawn round it, CG solved (layout.py)
+                                    │
+                                    ▼
+      design mass = built / 0.85 ─▶ analysis chain at that mass (optimize.evaluate:
+      stall, trim, Dutch roll, spiral, fit) ─▶ fixed propulsion + spar at the growth mass
+                                    │
+                                    ▼
+      VSPAERO (NP shift fed back into the layout) ─▶ freeze ─▶ scripted CadQuery CAD
 ```
 
 | Step | What it found | Doc |
@@ -45,6 +72,10 @@ mission requirements ─▶ constraint analysis ─▶ airfoils ─▶ parametri
 | Structure (M2.2) | gusts and fin tip strikes, not 4 g, size a telescoping carbon spar | [structures.md](docs/structures.md) |
 | Payload and imaging (M1.8, M1.9) | camera kit as a design input, thicker centre body; 3 cm needs ≤ 333 ft (plan 300 ft); fin trade costs little image quality, roll tune and rolling shutter matter more; Pi 5 landscape ~94 ha; hand-launch ceiling ~1.5 kg | [payload_imaging.md](docs/payload_imaging.md) |
 | Design v4 (M1.10) | payload-sized: KV260-size bay, Pi 5, 100 ha per flight, 2.0 kg design with 15 % built-mass margin, both builds pass; 1.87 m span; hand launch with a bungee hi-start backup | [design_v4.md](docs/design_v4.md), [review_traceability.md](docs/review_traceability.md) |
+| Layout first + design v5 (M3.1) | process change: parts laid out at true size, pod drawn round them, 3-D fit and CG solve; v5 1.80 m, 1.8 kg, Pi 5 + 4S1P; VSPAERO Dutch roll ~0.08 accepted (VAL-10) | [design_v5_baseline.md](docs/design_v5_baseline.md), [review_traceability_v5.md](docs/review_traceability_v5.md) |
+| Wildfire study and dual use (M4.0, M4.1) | a full fire aircraft is a second program; one airframe with two setups; span trade picks 2.0 m (~1 kg of sensor room) | [wildfire_feasibility.md](docs/wildfire_feasibility.md) |
+| KR260 standoff trade (M5.0) | flying the KR260 adds ~0.45 kg; hand launch sits at the 9 m/s edge, so hi-start; the pod has to be redrawn round the board | [standoff/README.md](docs/standoff/README.md) |
+| **Design v6 (M6, current)** | 2.0 m, 2.65 kg design / 2.22 kg built, KR260 + IMX547 + Pi 4, X2820 + 4S2P sized for 3.5 kg add-ons, hi-start + net; stall 9.76 m/s; VSPAERO spiral 14.1 s, Dutch roll 0.080; 100 ha lands with 45 % | [v6/README.md](docs/v6/README.md), [vspaero_v6_report.txt](docs/vspaero_v6_report.txt) |
 
 ![Constraint diagram](docs/img/constraint_diagram.png)
 
@@ -64,6 +95,10 @@ pipeline.
 | Molded pod CAD and molds (M2.7) | glass shell + printed internals, pack about 50 mm forward, camera behind the spar strip; flat parting plane, eight PETG mold tiles; printed pod kept as the test build | [molded_pod.md](docs/molded_pod.md) |
 | Remote ID in both pods (M2.7b) | BlueMark db120 (48 x 38 x 28 mm) pinned beside the battery; tray, camera, printed parts and molds unchanged; CAD v2.1 / v3.1 kept beside v2 / v3 | [remote_id.md](docs/remote_id.md) |
 | Ply book, shell FEA, sandwich coupon (M2.8–M2.10) | planned | [plan.md](docs/plan.md) |
+| v6 CAD (M6.1–M6.3) | scripted CadQuery: frozen STEP, full glass aircraft (56 parts), printed test build with mass dummies and print-ready STLs, wing build guide with 1:1 hot-wire templates; all fit, clash and CG checks pass | [cad/v6](cad/v6/README.md), [cad/v6_full](cad/v6_full/README.md), [cad/v6_printed](cad/v6_printed/README.md) |
+| v6 Mark Two parts and 1:3 model | carbon-printed motor mount, tow hook and ribs on NMSU's Markforged; 1:3 desk model with ready plates to rehearse assembly | [cad/v6_markforged](cad/v6_markforged/README.md), [cad/v6_scale_1to3](cad/v6_scale_1to3/README.md) |
+
+All CAD iterations, old and new, are listed in [cad/iterations/README.md](cad/iterations/README.md).
 
 ![Skin strain against face wrinkling](docs/img/composites_strain.png)
 
@@ -94,6 +129,21 @@ python -m manta_mapper.cad --build printed --json cad/manta_cad.json --dxf cad/t
 pytest
 ```
 
+Design v6 (layout first, analysis, CAD; CadQuery needed for the CAD tools):
+
+```bash
+python -m manta_mapper.layout config/layout_v6.toml --mission config/mission_v6.toml   # 3-D fit and CG
+python tools/analyse_v6.py                                    # -> docs/v6/analysis_v6.json
+python tools/make_v6_vsp_cases.py                             # VSPAERO cases (run on a machine with OpenVSP)
+python tools/export_v6_step.py                                # -> cad/v6/
+python tools/cad_v6.py                                        # -> cad/v6_full/
+python tools/cad_v6.py --build printed                        # -> cad/v6_printed/
+python tools/v6_wing_guide.py                                 # -> cad/v6_printed/wing_guide/
+python tools/markforged_v6.py [--build printed]              # -> cad/v6_markforged/
+python tools/v6_scale_model.py                                # -> cad/v6_scale_1to3/
+python -m manta_mapper.bom --md docs/bom.md --csv docs/bom.csv
+```
+
 The report gives the survey geometry (altitude for 3 cm/px, photo footprint,
 trigger interval, flight-line length), the constraint-chart design point
 (wing loading and power loading), and a first-cut size for a guessed take-off
@@ -104,8 +154,10 @@ mass.
 ## Repository layout
 
 ```
-config/mission.toml     the mission, as data
-docs/                   requirements, plan, figures
+config/mission.toml     the original mission, as data (mission_v4/v5/v6, mission_fire: later missions, kept side by side)
+config/layout_*.toml    true-size part layouts (v5, v5b, v6, v6_printed)
+docs/                   requirements, plan, figures; docs/v6/ is the current design
+tools/                  v6 analysis, trade studies, CadQuery CAD, wing guide, Mark Two parts, 1:3 model
 src/manta_mapper/
   requirements.py       mission requirements and first-guess assumptions
   atmosphere.py         ISA atmosphere
@@ -126,11 +178,16 @@ src/manta_mapper/
   cad_mesh.py           builds the CAD recipe as meshes (manifold3d): STLs, masses, fit checks (M2.3)
   cad_templates.py      DXF hot-wire templates for the EPP panels, fins and skid (M2.3)
   electronics.py        detailed bought parts, wiring routes, fit/CG checks, STEP hand-off (M2.5)
+  layout.py             layout first: true-size blocks, 3-D fit, hatch lift-out, battery travel, CG solve (M3.1)
+  vspaero.py            OpenVSP/VSPAERO case scripts and result analysis (M1.7)
+  bom.py                bill of materials (docs/bom.md, docs/bom.csv)
   testprints.py         test-print coupons, fit gauges, check sheet, weigh-in log and checker (M2.4)
   validation.py         (placeholder for a later milestone)
 cad/
-  fusion/MantaMapperCAD/  Fusion 360 script that builds the parts from cad/manta_cad.json
-  manta_cad.json, stl/, templates/   generated recipe, printable STLs, DXF templates
+  fusion/MantaMapperCAD/  Fusion 360 script that builds the parts from cad/manta_cad.json (v1–v3.1)
+  manta_cad.json, stl/, templates/   generated recipe, printable STLs, DXF templates (v2.1 / v3.1)
+  v6/, v6_full/, v6_printed/, v6_markforged/, v6_scale_1to3/   design v6 CAD (STEP, STL, reports)
+  iterations/           every CAD iteration, kept side by side
 tests/
 ```
 

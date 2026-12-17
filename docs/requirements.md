@@ -8,6 +8,27 @@ and `src/manta_mapper/requirements.py`, tagged with the same IDs.
 Verification methods: **A** analysis (pipeline), **T** test (bench or flight),
 **I** inspection, **D** demonstration.
 
+> **Current values (design v6, 2026-12-14): `config/mission_v6.toml`.** The tables below are the original
+> M1.1 set (2026-11-25) and are kept as written. Each later design changed some values in its own mission file,
+> kept side by side; where they differ, the newest file wins. The changes:
+>
+> | ID | Original | v4 (2026-12-02) | v5 (2026-12-08) | **v6 (2026-12-14, current)** |
+> |---|---|---|---|---|
+> | MIS-1 area | 25 ha, stretch 50 | 50 ha min at L/D 10, **100 ha** at L/D 12 | same as v4 | same as v4 |
+> | MIS-3a camera orientation | portrait | **landscape** (twice the swath, ~1 Hz) | landscape | landscape |
+> | MIS-4 landing reserve | 30 % | 30 % + 15 % energy margin | **20 %** + 15 % margin | 20 % + 15 % margin |
+> | Design mass, as-built rule | 1.5 kg sizing mass | **2.0 kg**, built ≤ 85 % | 1.8 kg, built ≤ 85 % | **design = built / 0.85** (2.65 kg) |
+> | AC-1 stall at forward CG | ≤ 9 m/s (hand launch) | ≤ 8.8 m/s | ≤ 8.8 m/s | **≤ 10 m/s** (hi-start, release ~12–15 m/s) |
+> | AC-2 wing loading | ≤ 6 kg/m² | ≤ 6 | ≤ 6 | **≤ 8 kg/m²** |
+> | AC-13 / recovery | belly landing on a skid | belly | belly | **net recovery** (replaceable skid kept) |
+> | AC-14 launch | hand; catapult stretch | hand; hi-start backup | hand | **bungee hi-start every flight** |
+> | CAM-1 camera computer | Pi Zero 2 W, ≥ 1 Hz | Pi 5, 1.5 Hz | Pi 5 | **Pi 4 + Camera Module 3, 1.5 Hz** (plan ≤ 70 %) |
+> | Payload | camera only | KV260-size bay | Pi 5 only (AMD kit bench-only) | **KR260 + IMX547 on-board ML** flies; 50 × 50 × 25 mm add-on slot |
+> | Growth | none | none | none | propulsion and spar sized for **3.5 kg** of future add-ons |
+>
+> Plan altitude is 92 m (300 ft) for a worst-case 3.0 cm/px (v4 onward). Why each change was made:
+> [PROJECT_STATUS.md](PROJECT_STATUS.md) sections 3 and 5.
+
 ## 1. Mission (MIS)
 
 | ID | Requirement | Minimum | Stretch | Verify |
