@@ -1,0 +1,19 @@
+Manta Mapper v6 (glass) Mark Two parts
+
+[PASS] MF motor mount: clear of shell, motor and components: none
+[PASS] MF tow hook: clear of shell, motor and components: none
+[PASS] MF inner rib R: clear of shell, motor and components: none
+[PASS] MF inner rib L: clear of shell, motor and components: none
+[PASS] motor seats on the mount, prop moves aft only: motor and prop move 1.0 mm aft vs cad_v6 (prop disc clearance to the pod grows)
+[PASS] tow hook finger stress (Onyx alone, no fibre credited): 13.8 MPa at 150 N vs Onyx flexural strength 71 MPa (FoS 5.1); continuous carbon rings add on top
+[PASS] MF motor mount: fits the Mark Two bed flange face down, collar up: footprint 40.0 x 40.0 mm, height 16.0 mm
+[PASS] MF tow hook: fits the Mark Two bed on its side (x-z profile flat on the bed) so fibre loops the hook: footprint 40.0 x 16.5 mm, height 10.0 mm
+[PASS] MF inner rib R: fits the Mark Two bed plate flat, boss up: footprint 112.1 x 50.0 mm, height 22.2 mm
+[PASS] MF inner rib L: fits the Mark Two bed plate flat, boss up: footprint 112.1 x 50.0 mm, height 22.2 mm
+[PASS] mass change vs cad_v6 small (< 20 g): +4.7 g for the four parts
+
+part                mass g   was g  size mm             print
+MF motor mount         8.1     6.3  [16.0, 40.0, 40.0]   flange face down, collar up
+MF tow hook            3.5     2.6  [40.0, 10.0, 16.5]   on its side (x-z profile flat on the bed) so fibre loops the hook
+MF inner rib R        27.1    26.1  [50.2, 22.2, 112.4]  plate flat, boss up
+MF inner rib L        27.1    26.1  [50.2, 22.2, 112.4]  plate flat, boss up

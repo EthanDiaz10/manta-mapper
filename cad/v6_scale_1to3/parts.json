@@ -1,0 +1,359 @@
+{
+ "scale": "1:3",
+ "overall_mm": [
+  214.9,
+  749.3,
+  38.6
+ ],
+ "printable_minimums_mm": {
+  "skin": 1.2,
+  "spigot": 1.2,
+  "spigot_clearance": 0.2,
+  "sleeve_wall": 1.2,
+  "rib": 2.0,
+  "rod_clearance": 0.25
+ },
+ "parts": [
+  {
+   "file": "stl/01_nose_cap_L__TPU__replaceable.stl",
+   "part": "nose cap L (TPU, replaceable)",
+   "print_as": "PLA (TPU at full size)",
+   "size_mm": [
+    8.3,
+    50.1,
+    27.5
+   ],
+   "volume_cm3": 1.79,
+   "valid": true
+  },
+  {
+   "file": "stl/02_nose_cap_R__TPU__replaceable.stl",
+   "part": "nose cap R (TPU, replaceable)",
+   "print_as": "PLA (TPU at full size)",
+   "size_mm": [
+    8.3,
+    50.1,
+    27.5
+   ],
+   "volume_cm3": 1.79,
+   "valid": true
+  },
+  {
+   "file": "stl/03_pod_section_front_L.stl",
+   "part": "pod section front L",
+   "print_as": "PLA",
+   "size_mm": [
+    58.3,
+    70.0,
+    38.6
+   ],
+   "volume_cm3": 8.94,
+   "valid": true
+  },
+  {
+   "file": "stl/04_pod_section_front_R.stl",
+   "part": "pod section front R",
+   "print_as": "PLA",
+   "size_mm": [
+    58.3,
+    72.7,
+    38.6
+   ],
+   "volume_cm3": 9.18,
+   "valid": true
+  },
+  {
+   "file": "stl/05_pod_section_rear_L.stl",
+   "part": "pod section rear L",
+   "print_as": "PLA",
+   "size_mm": [
+    78.7,
+    70.0,
+    29.9
+   ],
+   "volume_cm3": 12.99,
+   "valid": true
+  },
+  {
+   "file": "stl/06_pod_section_rear_R.stl",
+   "part": "pod section rear R",
+   "print_as": "PLA",
+   "size_mm": [
+    78.7,
+    72.7,
+    29.9
+   ],
+   "volume_cm3": 13.33,
+   "valid": true
+  },
+  {
+   "file": "stl/07_hatch_lid__KR260__louvred__printed.stl",
+   "part": "hatch lid (KR260, louvred, printed)",
+   "print_as": "PLA",
+   "size_mm": [
+    53.3,
+    53.3,
+    11.3
+   ],
+   "volume_cm3": 3.25,
+   "valid": true
+  },
+  {
+   "file": "stl/08_hatch_landing_ring__printed.stl",
+   "part": "hatch landing ring (printed)",
+   "print_as": "PLA",
+   "size_mm": [
+    60.0,
+    60.0,
+    13.4
+   ],
+   "volume_cm3": 1.7,
+   "valid": true
+  },
+  {
+   "file": "stl/09_inner_rib_R.stl",
+   "part": "inner rib R",
+   "print_as": "PLA",
+   "size_mm": [
+    16.7,
+    2.0,
+    35.6
+   ],
+   "volume_cm3": 1.05,
+   "valid": true
+  },
+  {
+   "file": "stl/10_inner_rib_L.stl",
+   "part": "inner rib L",
+   "print_as": "PLA",
+   "size_mm": [
+    16.7,
+    2.0,
+    35.6
+   ],
+   "volume_cm3": 1.05,
+   "valid": true
+  },
+  {
+   "file": "stl/11_spar_sleeve_16x14_R.stl",
+   "part": "spar sleeve 16x14 R",
+   "print_as": "PLA (carbon at full size)",
+   "size_mm": [
+    20.7,
+    36.8,
+    7.6
+   ],
+   "volume_cm3": 0.82,
+   "valid": true
+  },
+  {
+   "file": "stl/12_spar_sleeve_16x14_L.stl",
+   "part": "spar sleeve 16x14 L",
+   "print_as": "PLA (carbon at full size)",
+   "size_mm": [
+    20.7,
+    36.8,
+    7.6
+   ],
+   "volume_cm3": 0.82,
+   "valid": true
+  },
+  {
+   "file": "stl/13_KR260_deck__lite_ply_2_mm.stl",
+   "part": "KR260 deck (lite ply 2 mm)",
+   "print_as": "PLA (ply at full size)",
+   "size_mm": [
+    46.7,
+    53.3,
+    1.2
+   ],
+   "volume_cm3": 2.99,
+   "valid": true
+  },
+  {
+   "file": "stl/14_deck_post_x106_ym76.stl",
+   "part": "deck post x106 y-76",
+   "print_as": "PLA",
+   "size_mm": [
+    2.7,
+    2.7,
+    11.4
+   ],
+   "volume_cm3": 0.06,
+   "valid": true
+  },
+  {
+   "file": "stl/15_deck_post_x106_yp76.stl",
+   "part": "deck post x106 y+76",
+   "print_as": "PLA",
+   "size_mm": [
+    2.7,
+    2.7,
+    11.4
+   ],
+   "volume_cm3": 0.06,
+   "valid": true
+  },
+  {
+   "file": "stl/16_deck_post_x214_ym76.stl",
+   "part": "deck post x214 y-76",
+   "print_as": "PLA",
+   "size_mm": [
+    2.7,
+    2.7,
+    9.8
+   ],
+   "volume_cm3": 0.05,
+   "valid": true
+  },
+  {
+   "file": "stl/17_deck_post_x214_yp76.stl",
+   "part": "deck post x214 y+76",
+   "print_as": "PLA",
+   "size_mm": [
+    2.7,
+    2.7,
+    9.8
+   ],
+   "volume_cm3": 0.05,
+   "valid": true
+  },
+  {
+   "file": "stl/18_battery_4S2P_Molicel_P45B.stl",
+   "part": "battery 4S2P Molicel P45B",
+   "print_as": "PLA, dummy block",
+   "size_mm": [
+    29.1,
+    46.7,
+    7.1
+   ],
+   "volume_cm3": 7.45,
+   "valid": true
+  },
+  {
+   "file": "stl/19_KR260_mass_dummy__235_g_steel_plate.stl",
+   "part": "KR260 mass dummy (235 g steel plate)",
+   "print_as": "PLA, dummy plate",
+   "size_mm": [
+    13.3,
+    40.0,
+    2.0
+   ],
+   "volume_cm3": 1.06,
+   "valid": true
+  },
+  {
+   "file": "stl/20_wing_panel_R.stl",
+   "part": "wing panel R",
+   "print_as": "PLA, 2 walls + 10 % infill (EPP at full size)",
+   "size_mm": [
+    171.9,
+    263.3,
+    12.1
+   ],
+   "volume_cm3": 100.49,
+   "valid": true
+  },
+  {
+   "file": "stl/21_wing_panel_L.stl",
+   "part": "wing panel L",
+   "print_as": "PLA, 2 walls + 10 % infill (EPP at full size)",
+   "size_mm": [
+    171.9,
+    263.3,
+    12.1
+   ],
+   "volume_cm3": 100.49,
+   "valid": true
+  },
+  {
+   "file": "stl/22_elevon_R.stl",
+   "part": "elevon R",
+   "print_as": "PLA (EPP at full size)",
+   "size_mm": [
+    72.7,
+    197.5,
+    8.4
+   ],
+   "volume_cm3": 5.52,
+   "valid": true
+  },
+  {
+   "file": "stl/23_elevon_L.stl",
+   "part": "elevon L",
+   "print_as": "PLA (EPP at full size)",
+   "size_mm": [
+    72.7,
+    197.5,
+    8.4
+   ],
+   "volume_cm3": 5.52,
+   "valid": true
+  },
+  {
+   "file": "stl/24_fin_R.stl",
+   "part": "fin R",
+   "print_as": "PLA (EPP at full size)",
+   "size_mm": [
+    59.4,
+    41.3,
+    18.5
+   ],
+   "volume_cm3": 3.5,
+   "valid": true
+  },
+  {
+   "file": "stl/25_fin_L.stl",
+   "part": "fin L",
+   "print_as": "PLA (EPP at full size)",
+   "size_mm": [
+    59.4,
+    41.3,
+    18.5
+   ],
+   "volume_cm3": 3.5,
+   "valid": true
+  },
+  {
+   "file": "stl/26_motor_SunnySky_X2820_920KV.stl",
+   "part": "motor SunnySky X2820 920KV",
+   "print_as": "PLA, motor + spinner dummy",
+   "size_mm": [
+    27.0,
+    12.7,
+    12.7
+   ],
+   "volume_cm3": 2.12,
+   "valid": true
+  },
+  {
+   "file": "stl/27_spar_rod_R__stepped__replaces_the_3_carbon_tubes.stl",
+   "part": "spar rod R (stepped, replaces the 3 carbon tubes)",
+   "print_as": "PLA or PETG, print lying flat",
+   "size_mm": [
+    122.4,
+    291.0,
+    7.8
+   ],
+   "volume_cm3": 3.77,
+   "valid": true
+  },
+  {
+   "file": "stl/28_spar_rod_L__stepped__replaces_the_3_carbon_tubes.stl",
+   "part": "spar rod L (stepped, replaces the 3 carbon tubes)",
+   "print_as": "PLA or PETG, print lying flat",
+   "size_mm": [
+    122.4,
+    291.0,
+    7.8
+   ],
+   "volume_cm3": 3.77,
+   "valid": true
+  }
+ ],
+ "largest_part_mm": [
+  122.4,
+  291.0,
+  7.8
+ ]
+}

@@ -1,0 +1,75 @@
+{
+ "plate_1_pod": {
+  "parts": [
+   "hatch landing ring (printed)",
+   "hatch lid (KR260, louvred, printed)",
+   "nose cap R (TPU, replaceable)",
+   "nose cap L (TPU, replaceable)",
+   "pod section front R",
+   "pod section front L",
+   "spar sleeve 16x14 R",
+   "spar sleeve 16x14 L",
+   "inner rib L",
+   "inner rib R",
+   "pod section rear L",
+   "pod section rear R"
+  ],
+  "footprint_mm": [
+   258,
+   145
+  ],
+  "height_mm": 73
+ },
+ "plate_2_wing_R": {
+  "parts": [
+   "wing panel R",
+   "elevon R",
+   "fin R"
+  ],
+  "footprint_mm": [
+   251,
+   263
+  ],
+  "height_mm": 15
+ },
+ "plate_3_wing_L": {
+  "parts": [
+   "wing panel L",
+   "elevon L",
+   "fin L"
+  ],
+  "footprint_mm": [
+   251,
+   263
+  ],
+  "height_mm": 15
+ },
+ "plate_4_spar_rods_PETG": {
+  "parts": [
+   "spar rod R (stepped, replaces the 3 carbon tubes)",
+   "spar rod L (stepped, replaces the 3 carbon tubes)"
+  ],
+  "footprint_mm": [
+   238,
+   238
+  ],
+  "height_mm": 7
+ },
+ "plate_5_internals_optional": {
+  "parts": [
+   "KR260 deck (lite ply 2 mm)",
+   "battery 4S2P Molicel P45B",
+   "KR260 mass dummy (235 g steel plate)",
+   "motor SunnySky X2820 920KV",
+   "deck post x106 y+76",
+   "deck post x106 y-76",
+   "deck post x214 y-76",
+   "deck post x214 y+76"
+  ],
+  "footprint_mm": [
+   169,
+   53
+  ],
+  "height_mm": 13
+ }
+}

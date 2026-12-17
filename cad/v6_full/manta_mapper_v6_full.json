@@ -1,0 +1,1083 @@
+{
+ "design": "v6: 2.0 m, KR260 + IMX547 + Pi 4 colour camera, 4S2P P45B, spare add-on slot",
+ "parts": 56,
+ "invalid": [],
+ "overall_mm": [
+  674.7,
+  2247.9,
+  127.5
+ ],
+ "layout": {
+  "built_mass_g": 2218,
+  "cg_x_mm": 241.0,
+  "band_mm": [
+   241.0,
+   255.7
+  ]
+ },
+ "checks": [
+  {
+   "name": "components inside the shell",
+   "ok": true,
+   "detail": "worst outside volume 0.0 mm^3 (spare add-on slot (12 V + 5 V rails))"
+  },
+  {
+   "name": "no component clashes",
+   "ok": true,
+   "detail": "none"
+  },
+  {
+   "name": "internal structure clear of components",
+   "ok": true,
+   "detail": "none"
+  },
+  {
+   "name": "KR260 lifts out through the hatch",
+   "ok": true,
+   "detail": "hatch 160 x 160 mm vs board 132 x 140 mm"
+  },
+  {
+   "name": "elevon servo inside the panel",
+   "ok": true,
+   "detail": "100 % of the servo inside the panel envelope"
+  },
+  {
+   "name": "prop disc clear (10 mm margin)",
+   "ok": true,
+   "detail": "overlap 0 mm^3"
+  },
+  {
+   "name": "spar tubes buried in panel + pod",
+   "ok": true,
+   "detail": "exposed 0.0 mm^3"
+  },
+  {
+   "name": "CAD mass vs layout build-up (within 5 %)",
+   "ok": true,
+   "detail": "CAD 2276 g (141 g of it wiring/hardware/core not modelled as solids) vs layout 2218 g"
+  },
+  {
+   "name": "CAD CG inside the band (pack at its layout spot)",
+   "ok": true,
+   "detail": "CAD CG x 241.6 mm vs band 241.0-255.7 mm (layout 241.0 mm); the pack slides +-10 mm to trim"
+  }
+ ],
+ "part_list": [
+  {
+   "name": "pod shell upper",
+   "group": "structure",
+   "material": "glass shell",
+   "bought": false,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 204.88,
+   "mass_g": 79.6,
+   "mass_source": "volume x density",
+   "size_mm": [
+    428.0,
+    420.0,
+    68.7
+   ],
+   "note": "moulded glass, top half; hatch cut out"
+  },
+  {
+   "name": "pod shell lower",
+   "group": "structure",
+   "material": "glass shell",
+   "bought": false,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 204.48,
+   "mass_g": 79.4,
+   "mass_source": "volume x density",
+   "size_mm": [
+    428.0,
+    420.0,
+    47.2
+   ],
+   "note": "moulded glass + aramid belly ply, camera windows"
+  },
+  {
+   "name": "hatch lid (KR260, louvred)",
+   "group": "structure",
+   "material": "glass hatch",
+   "bought": false,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 24.64,
+   "mass_g": 9.6,
+   "mass_source": "volume x density",
+   "size_mm": [
+    160.9,
+    160.9,
+    32.1
+   ],
+   "note": "cut from the shell; magnets + tab"
+  },
+  {
+   "name": "hatch landing flange",
+   "group": "structure",
+   "material": "glass shell",
+   "bought": false,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 13.08,
+   "mass_g": 5.1,
+   "mass_source": "volume x density",
+   "size_mm": [
+    180.0,
+    180.0,
+    34.8
+   ],
+   "note": ""
+  },
+  {
+   "name": "inner rib R",
+   "group": "structure",
+   "material": "PETG",
+   "bought": false,
+   "printed": true,
+   "valid": true,
+   "volume_cm3": 20.56,
+   "mass_g": 26.1,
+   "mass_source": "volume x density",
+   "size_mm": [
+    50.2,
+    4.2,
+    112.4
+   ],
+   "note": "bonded to the shell; holds the sleeve"
+  },
+  {
+   "name": "spar sleeve 16x14 R",
+   "group": "structure",
+   "material": "carbon",
+   "bought": true,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 5.39,
+   "mass_g": 8.4,
+   "mass_source": "volume x density",
+   "size_mm": [
+    60.4,
+    117.1,
+    17.6
+   ],
+   "note": ""
+  },
+  {
+   "name": "inner rib L",
+   "group": "structure",
+   "material": "PETG",
+   "bought": false,
+   "printed": true,
+   "valid": true,
+   "volume_cm3": 20.56,
+   "mass_g": 26.1,
+   "mass_source": "volume x density",
+   "size_mm": [
+    50.2,
+    4.2,
+    112.4
+   ],
+   "note": "bonded to the shell; holds the sleeve"
+  },
+  {
+   "name": "spar sleeve 16x14 L",
+   "group": "structure",
+   "material": "carbon",
+   "bought": true,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 5.39,
+   "mass_g": 8.4,
+   "mass_source": "volume x density",
+   "size_mm": [
+    60.4,
+    117.1,
+    17.6
+   ],
+   "note": ""
+  },
+  {
+   "name": "carry-through strip 10x1 (floor)",
+   "group": "structure",
+   "material": "carbon",
+   "bought": true,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 2.53,
+   "mass_g": 3.9,
+   "mass_source": "volume x density",
+   "size_mm": [
+    10.0,
+    252.8,
+    1.0
+   ],
+   "note": "bonded across the floor between the inner ribs"
+  },
+  {
+   "name": "pack rail y-35",
+   "group": "structure",
+   "material": "PETG",
+   "bought": false,
+   "printed": true,
+   "valid": true,
+   "volume_cm3": 1.6,
+   "mass_g": 2.0,
+   "mass_source": "volume x density",
+   "size_mm": [
+    108.0,
+    8.0,
+    1.9
+   ],
+   "note": "pack slides +-10 mm on these to trim the CG"
+  },
+  {
+   "name": "pack rail y+35",
+   "group": "structure",
+   "material": "PETG",
+   "bought": false,
+   "printed": true,
+   "valid": true,
+   "volume_cm3": 1.6,
+   "mass_g": 2.0,
+   "mass_source": "volume x density",
+   "size_mm": [
+    108.0,
+    8.0,
+    1.9
+   ],
+   "note": "pack slides +-10 mm on these to trim the CG"
+  },
+  {
+   "name": "KR260 deck (lite ply 2 mm)",
+   "group": "structure",
+   "material": "lite ply",
+   "bought": false,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 44.8,
+   "mass_g": 20.2,
+   "mass_source": "volume x density",
+   "size_mm": [
+    140.0,
+    160.0,
+    2.0
+   ],
+   "note": "bolted to 4 posts; KR260 on M3 standoffs"
+  },
+  {
+   "name": "deck post x106 y-76",
+   "group": "structure",
+   "material": "PETG",
+   "bought": false,
+   "printed": true,
+   "valid": true,
+   "volume_cm3": 1.97,
+   "mass_g": 2.5,
+   "mass_source": "volume x density",
+   "size_mm": [
+    8.0,
+    8.0,
+    39.3
+   ],
+   "note": ""
+  },
+  {
+   "name": "deck post x106 y+76",
+   "group": "structure",
+   "material": "PETG",
+   "bought": false,
+   "printed": true,
+   "valid": true,
+   "volume_cm3": 1.97,
+   "mass_g": 2.5,
+   "mass_source": "volume x density",
+   "size_mm": [
+    8.0,
+    8.0,
+    39.3
+   ],
+   "note": ""
+  },
+  {
+   "name": "deck post x214 y-76",
+   "group": "structure",
+   "material": "PETG",
+   "bought": false,
+   "printed": true,
+   "valid": true,
+   "volume_cm3": 1.55,
+   "mass_g": 2.0,
+   "mass_source": "volume x density",
+   "size_mm": [
+    8.0,
+    8.0,
+    30.9
+   ],
+   "note": ""
+  },
+  {
+   "name": "deck post x214 y+76",
+   "group": "structure",
+   "material": "PETG",
+   "bought": false,
+   "printed": true,
+   "valid": true,
+   "volume_cm3": 1.55,
+   "mass_g": 2.0,
+   "mass_source": "volume x density",
+   "size_mm": [
+    8.0,
+    8.0,
+    30.9
+   ],
+   "note": ""
+  },
+  {
+   "name": "belly skid (replaceable)",
+   "group": "structure",
+   "material": "EPP + HDPE strip",
+   "bought": false,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 40.5,
+   "mass_g": 20.2,
+   "mass_source": "volume x density",
+   "size_mm": [
+    270.0,
+    30.0,
+    43.3
+   ],
+   "note": "sacrificial; net recovery is primary"
+  },
+  {
+   "name": "hi-start tow hook",
+   "group": "structure",
+   "material": "aluminium",
+   "bought": false,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 0.97,
+   "mass_g": 2.6,
+   "mass_source": "volume x density",
+   "size_mm": [
+    24.0,
+    8.0,
+    15.0
+   ],
+   "note": "x 218 mm, ~23 mm ahead of the forward CG; ring hooks on from the front, drops at release"
+  },
+  {
+   "name": "wing panel R",
+   "group": "wing",
+   "material": "XPS core + glass",
+   "bought": false,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 2713.16,
+   "mass_g": 165.5,
+   "mass_source": "volume x density",
+   "size_mm": [
+    515.8,
+    790.0,
+    36.3
+   ],
+   "note": "XPS 250 core, bagged glass skins"
+  },
+  {
+   "name": "elevon R",
+   "group": "wing",
+   "material": "XPS core + glass",
+   "bought": false,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 149.08,
+   "mass_g": 9.1,
+   "mass_source": "volume x density",
+   "size_mm": [
+    218.2,
+    592.5,
+    25.2
+   ],
+   "note": "tape hinge, 1 mm gap"
+  },
+  {
+   "name": "fin R",
+   "group": "wing",
+   "material": "XPS core + glass",
+   "bought": false,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 94.6,
+   "mass_g": 5.8,
+   "mass_source": "volume x density",
+   "size_mm": [
+    178.3,
+    124.0,
+    55.6
+   ],
+   "note": "drooped 16 deg, 20 N breakaway"
+  },
+  {
+   "name": "elevon servo ES08MD II R",
+   "group": "avionics",
+   "material": "electronics",
+   "bought": true,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 6.35,
+   "mass_g": 12.0,
+   "mass_source": "datasheet/layout",
+   "size_mm": [
+    23.0,
+    24.0,
+    11.6
+   ],
+   "note": ""
+  },
+  {
+   "name": "control horn R",
+   "group": "wing",
+   "material": "nylon",
+   "bought": true,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 0.39,
+   "mass_g": 0.5,
+   "mass_source": "volume x density",
+   "size_mm": [
+    14.0,
+    2.0,
+    14.0
+   ],
+   "note": ""
+  },
+  {
+   "name": "pushrod R",
+   "group": "wing",
+   "material": "steel",
+   "bought": true,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 0.07,
+   "mass_g": 0.6,
+   "mass_source": "volume x density",
+   "size_mm": [
+    40.0,
+    1.5,
+    1.5
+   ],
+   "note": ""
+  },
+  {
+   "name": "spar 14x12 R",
+   "group": "wing",
+   "material": "carbon",
+   "bought": true,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 19.12,
+   "mass_g": 29.6,
+   "mass_source": "volume x density",
+   "size_mm": [
+    190.7,
+    438.3,
+    20.1
+   ],
+   "note": ""
+  },
+  {
+   "name": "spar 12x10 R",
+   "group": "wing",
+   "material": "carbon",
+   "bought": true,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 7.61,
+   "mass_g": 11.8,
+   "mass_source": "volume x density",
+   "size_mm": [
+    94.7,
+    208.2,
+    14.9
+   ],
+   "note": ""
+  },
+  {
+   "name": "spar 10x8 R",
+   "group": "wing",
+   "material": "carbon",
+   "bought": true,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 9.92,
+   "mass_g": 15.4,
+   "mass_source": "volume x density",
+   "size_mm": [
+    142.5,
+    328.4,
+    14.6
+   ],
+   "note": ""
+  },
+  {
+   "name": "wing panel L",
+   "group": "wing",
+   "material": "XPS core + glass",
+   "bought": false,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 2713.16,
+   "mass_g": 165.5,
+   "mass_source": "volume x density",
+   "size_mm": [
+    515.8,
+    790.0,
+    36.3
+   ],
+   "note": "XPS 250 core, bagged glass skins"
+  },
+  {
+   "name": "elevon L",
+   "group": "wing",
+   "material": "XPS core + glass",
+   "bought": false,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 149.08,
+   "mass_g": 9.1,
+   "mass_source": "volume x density",
+   "size_mm": [
+    218.2,
+    592.5,
+    25.2
+   ],
+   "note": "tape hinge, 1 mm gap"
+  },
+  {
+   "name": "fin L",
+   "group": "wing",
+   "material": "XPS core + glass",
+   "bought": false,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 94.6,
+   "mass_g": 5.8,
+   "mass_source": "volume x density",
+   "size_mm": [
+    178.3,
+    124.0,
+    55.6
+   ],
+   "note": "drooped 16 deg, 20 N breakaway"
+  },
+  {
+   "name": "elevon servo ES08MD II L",
+   "group": "avionics",
+   "material": "electronics",
+   "bought": true,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 6.35,
+   "mass_g": 12.0,
+   "mass_source": "datasheet/layout",
+   "size_mm": [
+    23.0,
+    24.0,
+    11.6
+   ],
+   "note": ""
+  },
+  {
+   "name": "control horn L",
+   "group": "wing",
+   "material": "nylon",
+   "bought": true,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 0.39,
+   "mass_g": 0.5,
+   "mass_source": "volume x density",
+   "size_mm": [
+    14.0,
+    2.0,
+    14.0
+   ],
+   "note": ""
+  },
+  {
+   "name": "pushrod L",
+   "group": "wing",
+   "material": "steel",
+   "bought": true,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 0.07,
+   "mass_g": 0.6,
+   "mass_source": "volume x density",
+   "size_mm": [
+    40.0,
+    1.5,
+    1.5
+   ],
+   "note": ""
+  },
+  {
+   "name": "spar 14x12 L",
+   "group": "wing",
+   "material": "carbon",
+   "bought": true,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 19.12,
+   "mass_g": 29.6,
+   "mass_source": "volume x density",
+   "size_mm": [
+    190.7,
+    438.3,
+    20.1
+   ],
+   "note": ""
+  },
+  {
+   "name": "spar 12x10 L",
+   "group": "wing",
+   "material": "carbon",
+   "bought": true,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 7.61,
+   "mass_g": 11.8,
+   "mass_source": "volume x density",
+   "size_mm": [
+    94.7,
+    208.2,
+    14.9
+   ],
+   "note": ""
+  },
+  {
+   "name": "spar 10x8 L",
+   "group": "wing",
+   "material": "carbon",
+   "bought": true,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 9.92,
+   "mass_g": 15.4,
+   "mass_source": "volume x density",
+   "size_mm": [
+    142.5,
+    328.4,
+    14.6
+   ],
+   "note": ""
+  },
+  {
+   "name": "motor mount / firewall (G10 3 mm)",
+   "group": "propulsion",
+   "material": "G10",
+   "bought": false,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 3.4,
+   "mass_g": 6.3,
+   "mass_source": "volume x density",
+   "size_mm": [
+    3.0,
+    38.0,
+    38.0
+   ],
+   "note": ""
+  },
+  {
+   "name": "motor SunnySky X2820 920KV",
+   "group": "propulsion",
+   "material": "electronics",
+   "bought": true,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 43.96,
+   "mass_g": 145.0,
+   "mass_source": "datasheet/layout",
+   "size_mm": [
+    61.0,
+    35.0,
+    35.0
+   ],
+   "note": "pusher; 11x7 folding; 80 A ESC"
+  },
+  {
+   "name": "spinner + folding hub",
+   "group": "propulsion",
+   "material": "aluminium",
+   "bought": true,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 13.41,
+   "mass_g": 6.0,
+   "mass_source": "datasheet/layout",
+   "size_mm": [
+    30.0,
+    38.0,
+    38.0
+   ],
+   "note": ""
+  },
+  {
+   "name": "propeller blades 11x7 folding",
+   "group": "propulsion",
+   "material": "nylon",
+   "bought": true,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 12.72,
+   "mass_g": 18.0,
+   "mass_source": "datasheet/layout",
+   "size_mm": [
+    17.0,
+    279.4,
+    22.0
+   ],
+   "note": "disc 279 mm at x 494"
+  },
+  {
+   "name": "battery 4S2P Molicel P45B",
+   "group": "payload",
+   "material": "cells",
+   "bought": true,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 201.42,
+   "mass_g": 590.0,
+   "mass_source": "datasheet/layout",
+   "size_mm": [
+    87.4,
+    140.0,
+    21.4
+   ],
+   "note": "slides on the rails: x 187-207 mm trims the CG"
+  },
+  {
+   "name": "AMD Kria KR260 (SK-KR260-G)",
+   "group": "payload",
+   "material": "KR260",
+   "bought": true,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 130.86,
+   "mass_g": 235.0,
+   "mass_source": "datasheet/layout",
+   "size_mm": [
+    132.0,
+    140.0,
+    27.6
+   ],
+   "note": "132 x 140 x 36 mm, 12 V; 4 mm duct gap under the louvred lid"
+  },
+  {
+   "name": "AMD IMX547 camera kit + lens",
+   "group": "payload",
+   "material": "camera",
+   "bought": true,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 58.35,
+   "mass_g": 60.0,
+   "mass_source": "datasheet/layout",
+   "size_mm": [
+    35.0,
+    35.0,
+    66.0
+   ],
+   "note": "35 mm dia x 66 mm with lens; 150 mm flex to the KR260"
+  },
+  {
+   "name": "Raspberry Pi 4 8 GB + heatsink",
+   "group": "payload",
+   "material": "pcb",
+   "bought": true,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 33.28,
+   "mass_g": 55.0,
+   "mass_source": "datasheet/layout",
+   "size_mm": [
+    56.0,
+    85.0,
+    17.4
+   ],
+   "note": ""
+  },
+  {
+   "name": "Camera Module 3 + printed mount",
+   "group": "payload",
+   "material": "camera",
+   "bought": true,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 4.13,
+   "mass_g": 12.0,
+   "mass_source": "datasheet/layout",
+   "size_mm": [
+    36.0,
+    32.0,
+    15.0
+   ],
+   "note": ""
+  },
+  {
+   "name": "Pololu S18V20F12 12 V buck-boost",
+   "group": "avionics",
+   "material": "electronics",
+   "bought": true,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 20.08,
+   "mass_g": 25.0,
+   "mass_source": "datasheet/layout",
+   "size_mm": [
+    45.0,
+    30.0,
+    15.0
+   ],
+   "note": ""
+  },
+  {
+   "name": "spare add-on slot (12 V + 5 V rails)",
+   "group": "payload",
+   "material": "spare",
+   "bought": false,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 62.26,
+   "mass_g": 0.0,
+   "mass_source": "datasheet/layout",
+   "size_mm": [
+    50.0,
+    50.0,
+    25.0
+   ],
+   "note": "reserved volume"
+  },
+  {
+   "name": "airspeed sensor",
+   "group": "avionics",
+   "material": "electronics",
+   "bought": true,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 8.33,
+   "mass_g": 5.0,
+   "mass_source": "datasheet/layout",
+   "size_mm": [
+    32.0,
+    22.0,
+    12.0
+   ],
+   "note": ""
+  },
+  {
+   "name": "GPS / compass",
+   "group": "avionics",
+   "material": "electronics",
+   "bought": true,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 4.16,
+   "mass_g": 15.0,
+   "mass_source": "datasheet/layout",
+   "size_mm": [
+    20.0,
+    20.0,
+    10.5
+   ],
+   "note": ""
+  },
+  {
+   "name": "flight controller SpeedyBee F405 WING",
+   "group": "avionics",
+   "material": "electronics",
+   "bought": true,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 31.42,
+   "mass_g": 30.0,
+   "mass_source": "datasheet/layout",
+   "size_mm": [
+    52.0,
+    32.0,
+    19.0
+   ],
+   "note": ""
+  },
+  {
+   "name": "ESC 80 A",
+   "group": "avionics",
+   "material": "electronics",
+   "bought": true,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 31.28,
+   "mass_g": 70.0,
+   "mass_source": "datasheet/layout",
+   "size_mm": [
+    70.0,
+    30.0,
+    15.0
+   ],
+   "note": ""
+  },
+  {
+   "name": "Remote ID BlueMark db120",
+   "group": "avionics",
+   "material": "electronics",
+   "bought": true,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 50.86,
+   "mass_g": 25.0,
+   "mass_source": "datasheet/layout",
+   "size_mm": [
+    48.0,
+    38.0,
+    28.0
+   ],
+   "note": ""
+  },
+  {
+   "name": "SiK telemetry radio",
+   "group": "avionics",
+   "material": "electronics",
+   "bought": true,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 16.15,
+   "mass_g": 20.0,
+   "mass_source": "datasheet/layout",
+   "size_mm": [
+    53.0,
+    28.0,
+    11.0
+   ],
+   "note": ""
+  },
+  {
+   "name": "BEC 5 V 3 A (Pi 4)",
+   "group": "avionics",
+   "material": "electronics",
+   "bought": true,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 5.89,
+   "mass_g": 10.0,
+   "mass_source": "datasheet/layout",
+   "size_mm": [
+    30.0,
+    20.0,
+    10.0
+   ],
+   "note": ""
+  },
+  {
+   "name": "ELRS receiver",
+   "group": "avionics",
+   "material": "electronics",
+   "bought": true,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 0.93,
+   "mass_g": 2.0,
+   "mass_source": "datasheet/layout",
+   "size_mm": [
+    18.0,
+    11.0,
+    5.0
+   ],
+   "note": ""
+  },
+  {
+   "name": "pitot probe",
+   "group": "avionics",
+   "material": "aluminium",
+   "bought": true,
+   "printed": false,
+   "valid": true,
+   "volume_cm3": 0.28,
+   "mass_g": 3.0,
+   "mass_source": "datasheet/layout",
+   "size_mm": [
+    55.0,
+    3.0,
+    3.0
+   ],
+   "note": "through the nose; silicone line aft to the sensor"
+  }
+ ],
+ "spar": [
+  {
+   "tube": "14x12 pultruded",
+   "od_mm": 14.0,
+   "id_mm": 12.0,
+   "from_mm": -100.0,
+   "to_mm": 368.0516982117497
+  },
+  {
+   "tube": "12x10 pultruded",
+   "od_mm": 12.0,
+   "id_mm": 10.0,
+   "from_mm": 318.0516982117497,
+   "to_mm": 538.1955200156339
+  },
+  {
+   "tube": "10x8 pultruded",
+   "od_mm": 10.0,
+   "id_mm": 8.0,
+   "from_mm": 488.19552001563386,
+   "to_mm": 854.278603199419
+  }
+ ],
+ "mass": {
+  "total_g": 2276,
+  "cg_x_mm": 241.6,
+  "unmodelled": [
+   [
+    48.1,
+    211,
+    "wiring: XT60, 14 AWG, motor leads, servo extensions"
+   ],
+   [
+    32.5,
+    210,
+    "hardware: hatch magnets, panel bolts, velcro, glue"
+   ],
+   [
+    19.2,
+    12,
+    "replaceable TPU nose cap (part of the shell nose in this model)"
+   ],
+   [
+    30.0,
+    200,
+    "belly PVC core + aramid ply + bosses (molded belly sandwich)"
+   ],
+   [
+    6.6,
+    493,
+    "elevon stiffeners"
+   ],
+   [
+    3.5,
+    291,
+    "anti-rotation pins"
+   ],
+   [
+    1.1,
+    265,
+    "microSD"
+   ]
+  ]
+ }
+}

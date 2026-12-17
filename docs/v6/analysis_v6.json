@@ -1,0 +1,165 @@
+{
+ "layout": {
+  "name": "v6: 2.0 m, KR260 + IMX547 + Pi 4 colour camera, 4S2P P45B, spare add-on slot",
+  "fits": true,
+  "built_layout_kg": 2.218,
+  "cg": 242.99616064275995,
+  "band": [
+   242.99616064275992,
+   257.7464991842107
+  ],
+  "failed": []
+ },
+ "design_mass_kg": 2.65,
+ "evaluate": {
+  "metrics": {
+   "stall_speed_m_s": 9.759973064296144,
+   "dutch_roll_damping": 0.09800869866379552,
+   "spiral_rate_per_s": 0.09581381374920234,
+   "short_period_damping": 0.5491179084795054,
+   "tip_stall_margin": 0.22670437491691697,
+   "cn_beta": 0.00801490355365731,
+   "cruise_elevon_sm5_deg": 2.9481145487570637,
+   "cruise_elevon_sm10_deg": -1.1403045081385579,
+   "wing_loading_kg_m2": 4.908042435386806,
+   "window_low_m_s": 12.687964983584987,
+   "cruise_ld": 18.385133152597344,
+   "best_ld_model": 18.38897616340281,
+   "mass_built_glass_kg": 2.09427591907753,
+   "mass_built_printed_kg": 2.1545522754785797,
+   "area_m2": 0.5399301320000001,
+   "aspect_ratio": 7.4083659402065
+  },
+  "failed": [
+   "spiral divergence, 1/doubling time, 1/s: 0.096 vs 0.083",
+   "airspeed window, m/s (AC-9): 2.724 vs 3.000",
+   "payload floor / needed (AC-12): 0.774 vs 1.000",
+   "parts too tall for the pod: 2.000 vs 0.000"
+  ],
+  "error": ""
+ },
+ "propulsion_today": {
+  "mass_kg": 2.65,
+  "avionics_w": 22.8,
+  "feasible": true,
+  "cruise_power_w": 64.9,
+  "static_tw": 0.8,
+  "climb_m_s": 6.28,
+  "top_speed_m_s": 30.6,
+  "checks": {
+   "static thrust/weight": [
+    true,
+    "0.80 (want >= 0.6, hot day, 80% charge)"
+   ],
+   "launch climb gradient (AC-6)": [
+    true,
+    "0.57 at 11.7 m/s (want >= 0.15, L/D 10)"
+   ],
+   "climb rate (AC-5)": [
+    true,
+    "6.3 m/s at 17.2 m/s (want >= 2.5, 30% charge, L/D 10)"
+   ],
+   "top speed": [
+    true,
+    "30.6 m/s (want >= 17.7)"
+   ],
+   "motor current": [
+    true,
+    "45.6 A peak (rated 52 A)"
+   ],
+   "cell current": [
+    true,
+    "46.5 A peak (cells rated 90 A)"
+   ],
+   "ESC current": [
+    true,
+    "46.5 A peak (80 A ESC)"
+   ],
+   "cruise within throttle": [
+    true,
+    "throttle 44% at cruise"
+   ]
+  }
+ },
+ "future_addons": {
+  "stall_est_m_s": 11.22,
+  "propulsion": {
+   "mass_kg": 3.5,
+   "avionics_w": 22.8,
+   "feasible": true,
+   "cruise_power_w": 89.9,
+   "static_tw": 0.61,
+   "climb_m_s": 4.44,
+   "top_speed_m_s": 30.1,
+   "checks": {
+    "static thrust/weight": [
+     true,
+     "0.61 (want >= 0.6, hot day, 80% charge)"
+    ],
+    "launch climb gradient (AC-6)": [
+     true,
+     "0.39 at 13.5 m/s (want >= 0.15, L/D 10)"
+    ],
+    "climb rate (AC-5)": [
+     true,
+     "4.4 m/s at 17.5 m/s (want >= 2.5, 30% charge, L/D 10)"
+    ],
+    "top speed": [
+     true,
+     "30.1 m/s (want >= 17.7)"
+    ],
+    "motor current": [
+     true,
+     "45.8 A peak (rated 52 A)"
+    ],
+    "cell current": [
+     true,
+     "46.7 A peak (cells rated 90 A)"
+    ],
+    "ESC current": [
+     true,
+     "46.7 A peak (80 A ESC)"
+    ],
+    "cruise within throttle": [
+     true,
+     "throttle 48% at cruise"
+    ]
+   }
+  }
+ },
+ "spar": {
+  "layout": [
+   "14x12 pultruded",
+   "12x10 pultruded",
+   "10x8 pultruded"
+  ],
+  "mass_g": 114.92921637108894,
+  "checks": {
+   "tube buried in the foam with 2 mm cover (spare depth)": [
+    0.0004883262998569629,
+    0.0,
+    true
+   ],
+   "spar strength (ultimate, bending + torsion)": [
+    0.6316421679087906,
+    0.8,
+    true
+   ],
+   "crushing at the sleeve mouth (ultimate)": [
+    0.16925666539188508,
+    0.8,
+    true
+   ],
+   "tip deflection, level flight 1.5 kg": [
+    0.007991995775750979,
+    0.012,
+    true
+   ],
+   "elevon reversal speed": [
+    38.4,
+    47.33068488998833,
+    true
+   ]
+  }
+ }
+}
