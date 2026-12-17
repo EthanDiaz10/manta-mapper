@@ -25,7 +25,6 @@ import cad_v6 as cv  # noqa: E402
 import cadquery as cq  # noqa: E402
 from export_v6_step import cylinder  # noqa: E402
 from manta_mapper import layout as L  # noqa: E402
-from manta_mapper import structures as S  # noqa: E402
 from manta_mapper.cad import CadSettings, PodShape, _section_mid  # noqa: E402
 from manta_mapper.requirements import MissionRequirements as M  # noqa: E402
 from v6_scale_model import BED, _orient, _pack, _plate_png, safe  # noqa: E402
