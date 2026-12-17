@@ -111,9 +111,12 @@ looks like an eBee, and we say so.
   parts were bought from the first BOM and some are still shipping; the
   X2216 arrived but v6 uses the X2820. Electronics bench work will be done
   by someone other than Ethan, working from a standalone playbook.
-* **Budget:** BOM rev 7 in [bom.md](bom.md); parts + shipping + Las Cruces
-  tax, **no contingency** (Ethan, 2026-12-08). About $950 still needed for the
-  test build, plus spares and the composite add-on.
+* **Budget (BOM rev 7, [bom.md](bom.md)):** **$1,755 to buy** for the whole
+  project ($1,300 test build plus flights and spares, $455 composite add-on),
+  including shipping and Las Cruces tax, **no contingency** (Ethan,
+  2026-12-08). The all-in cost is $2,413, because $693 was already bought by
+  the advisor and $228 is owned or borrowed by Ethan. The Mark Two parts use
+  NMSU's printer and are not in the BOM yet.
 * **Still on hold until Ethan says go:** ply book (M2.8), shell FEA (M2.9),
   the Ansys/SolidWorks workflow, and the composite build.
 
@@ -878,6 +881,16 @@ and ribs, and the 34 g nacelle.
 ---
 
 ## 13. Files outside the repository
+
+**On Ethan's laptop (since 2026-12-17):**
+
+| Folder | What it is |
+|---|---|
+| `C:\Users\ethan\Projects\manta-mapper\` | the git repo, kept on `main` |
+| `C:\Users\ethan\OneDrive\Desktop\Manta Mapper\` | fabrication exports, regenerated from the repo: `01_STEP\glass`, `01_STEP\printed`, `02_Print\v6_printed`, `02_Print\markforged`, `02_Print\scale_1to3` (with the print plates), `03_Wing_guide`, empty `04_SolidWorks`, `05_Ansys`, `06_Reports`, and `_archive` (superseded plate, git bundles of the old laptop-only branches and stash, move log). Its README names the repo commit it came from |
+| `C:\Users\ethan\Projects\manta-mapper-runs\` | generated analysis output kept out of git: VSPAERO v5, v6 and M1.6b runs, results zips, plots, v6 renders, the 1:3 model build folder. README plus a move log |
+
+**In the project's shared file folder:**
 
 Some deliverables live in the project's shared file folder
 (`/mnt/project-files/`) rather than in the repository. This is what each item
