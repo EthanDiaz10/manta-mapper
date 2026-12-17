@@ -812,8 +812,10 @@ propulsion), $2,040 / $2,852 (PR 32, v4 sizing, second EPP sheet), then
   days or 3 failed laptop runs. If the laptop lacks the tool or isn't
   reachable within 2 min, run in the cloud and say so. The optimizer has been
   run in the cloud (about 15–16 min on 4 cores).
-* **The laptop can't push to GitHub** (no GitHub sign-in there). Results come
-  back as text through Remote Control, and a cloud session commits them.
+* **The laptop can push branches over HTTPS** (first done 2026-12-17; before
+  that it had no GitHub sign-in and results came back as text for a cloud
+  session to commit). It has **no `gh` CLI**, so pull requests are opened and
+  merged from the cloud or on github.com.
 * **Versioning:** never overwrite old designs (5.7).
 * **Portfolio documentation:** at each milestone, suggest a short shot list
   (hero, exploded, section cut, process) and offer cloud renders. When he
@@ -1151,7 +1153,7 @@ The short version of section 8, for quick reference:
 > * Ethan runs Fusion 360 scripts himself. Ship them as standalone zips.
 > * Long runs (over 10 min, full suites, VSPAERO, big CFD) go on his laptop
 >   via Remote Control in C:\Users\ethan\Projects\manta-mapper. The laptop
->   can't push to GitHub.
+>   can push branches but has no gh CLI, so PRs are opened from the cloud.
 > * BOM: US sellers only, no AliExpress, lean orders, no contingency line.
 >   Software is not a cost item.
 > * Paused until Ethan says go: the Ansys/SolidWorks workflow, ply book, shell
