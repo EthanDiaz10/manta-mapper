@@ -231,8 +231,8 @@ def _pack(items, bed=BED, gap=GAP):
     placed, x, y, row = [], 0.0, 0.0, 0.0
     for name, s in items:
         bb = s.BoundingBox()
-        if bb.xlen > bb.ylen and bb.xlen > bed - x:  # turn long parts to fit the row
-            s = s.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), 90)
+        if bb.xlen > bb.ylen and bb.xlen > bed - x and bb.ylen <= bed - x and y + bb.xlen <= bed:
+            s = s.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), 90)  # turn a long part to fit the row
             bb = s.BoundingBox()
         if x + bb.xlen > bed:
             x, y, row = 0.0, y + row + gap, 0.0

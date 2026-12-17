@@ -82,6 +82,7 @@ class V6Cad:
     print_cut_x: float = 200.0  # chordwise cut between the front and rear sections
     spigot_lap_mm: float = 8.0  # each side of a cut
     spigot_t_mm: float = 1.6
+    spigot_anchor_mm: float = 4.0  # band length inside its own section (fused to the skin)
     spigot_clear_mm: float = 0.0  # gap between a spigot band and the skin it laps into (0 = glued fit)
     bed_mm: tuple[float, float, float] = (280.0, 280.0, 280.0)  # K2 Pro 300 mm cube less 10 mm margin per side
     kr_deck_x: tuple[float, float] = (90.0, 230.0)  # deck footprint (the KR260 board + 4 mm), both builds
@@ -313,6 +314,13 @@ def build_pod(m: Model, geom, lay, pod: PodShape, spar_line):
     m.info["shell"] = shell
 
 
+def _clean(s):
+    try:
+        return s.clean()
+    except Exception:  # OCC's upgrader fails on some seam curves; the unclean solid is still valid
+        return s
+
+
 def split_printed(m: Model, shell, inner, pod: PodShape, cutter, lid, flange, boxes):
     """Printed test build: TPU nose cap + four LW-ASA sections (front/rear x L/R), each with a spigot band that laps
     8 mm into its neighbour inside the skin (glued). Sections must fit the K2 Pro bed."""
@@ -321,28 +329,40 @@ def split_printed(m: Model, shell, inner, pod: PodShape, cutter, lid, flange, bo
     w0, w1 = C.print_wall_mm + C.spigot_clear_mm, C.print_wall_mm + C.spigot_clear_mm + t
     inset = loft([pod.loop3d(y, w1) for y in pod.lofts_y(w1)], ruled=True)
     outer_band = inner if C.spigot_clear_mm <= 0 else loft([pod.loop3d(y, w0) for y in pod.lofts_y(w0)], ruled=True)
-    ring = outer_band.cut(inset)  # the band layer just inside the skin
+    ring = outer_band.cut(inset)  # the protruding band layer just inside the skin (glue/slide gap outside it)
+    # anchor: the same band inside the section's OWN skin, overlapping the skin by 0.3 mm so it fuses to one solid
+    # (a protruding band alone touches its section only along a line)
+    wa = max(C.print_wall_mm - 0.3, 0.1)
+    ring_a = loft([pod.loop3d(y, wa) for y in pod.lofts_y(wa)], ruled=True).cut(inset)
+    anc = C.spigot_anchor_mm
     xn, xc, lap = C.nose_cap_x, C.print_cut_x, C.spigot_lap_mm
     nose = shell.intersect(box((-50, -big, -200), (xn, big, 200)))
     for tag, ylo, yhi in (("L", -big, 0.0), ("R", 0.0, big)):  # 300 mm wide: two halves to fit the bed
         m.add(f"nose cap {tag} (TPU, replaceable)", nose.intersect(box((-50, ylo, -200), (xn, yhi, 200))), "TPU",
               "structure", printed=True, note="pitot passes through the left half; bolts to the front sections")
     body = shell.cut(box((-50, -big, -200), (xn, big, 200)))
-    band_x = ring.intersect(box((xc - lap, -big, -200), (xc + lap, big, 200))).cut(cutter)
-    band_y = ring.intersect(box((xn + 2, -lap, -200), (big, lap, 200))).cut(cutter).cut(box((xc - lap - 2, -big, -200), (xc + lap + 2, big, 200)))
-    band_n = ring.intersect(box((xn, -big, -200), (xn + lap, big, 200)))
+    no_hatch = cutter
+    # chordwise joint: carried by the rear sections, protrudes forward into the fronts
+    band_x = ring.intersect(box((xc - lap, -big, -200), (xc, big, 200))).cut(no_hatch)
+    anch_x = ring_a.intersect(box((xc, -big, -200), (xc + anc, big, 200))).cut(no_hatch)
+    # centreline joint: carried by the right sections, protrudes into the left ones (clear of the chordwise joint)
+    keep_y = box((xn + 2, -lap, -200), (big, anc, 200))
+    gap_x = box((xc - lap - 2, -big, -200), (xc + anc + 2, big, 200))
+    band_y = ring.intersect(keep_y).intersect(box((-big, -lap, -200), (big, 0.0, 200))).cut(no_hatch).cut(gap_x)
+    anch_y = ring_a.intersect(keep_y).intersect(box((-big, 0.0, -200), (big, anc, 200))).cut(no_hatch).cut(gap_x)
     for tag, ylo, yhi in (("L", -big, 0.0), ("R", 0.0, big)):
         front = body.intersect(box((xn, ylo, -200), (xc, yhi, 200)))
         rear = body.intersect(box((xc, ylo, -200), (big, yhi, 200)))
-        # the rear sections carry the chordwise spigot; the right sections the centreline one; fronts the nose spigot
-        rear = rear.fuse(band_x.intersect(box((xc - lap, ylo, -200), (xc, yhi, 200))))
-        front = front.fuse(band_n.intersect(box((xn, ylo, -200), (xn + lap, yhi, 200))))
+        rear = rear.fuse(band_x.intersect(box((xc - lap, ylo, -200), (xc, yhi, 200))),
+                         anch_x.intersect(box((xc, ylo, -200), (xc + anc, yhi, 200))))
         if tag == "R":
-            front = front.fuse(band_y.intersect(box((xn, -lap, -200), (xc, 0.0, 200))))
-            rear = rear.fuse(band_y.intersect(box((xc, -lap, -200), (big, 0.0, 200))))
-        m.add(f"pod section front {tag}", front.clean(), "LW-ASA", "structure", printed=True,
+            front = front.fuse(band_y.intersect(box((xn, -big, -200), (xc, big, 200))),
+                               anch_y.intersect(box((xn, -big, -200), (xc, big, 200))))
+            rear = rear.fuse(band_y.intersect(box((xc, -big, -200), (big, big, 200))),
+                             anch_y.intersect(box((xc, -big, -200), (big, big, 200))))
+        m.add(f"pod section front {tag}", _clean(front), "LW-ASA", "structure", printed=True,
               note="LW-ASA 0.8 mm; glued at the spigots; holes print horizontal")
-        m.add(f"pod section rear {tag}", rear.clean(), "LW-ASA", "structure", printed=True,
+        m.add(f"pod section rear {tag}", _clean(rear), "LW-ASA", "structure", printed=True,
               note="LW-ASA 0.8 mm; nacelle printed in; motor mount bolts here")
     m.add("hatch lid (KR260, louvred, printed)", lid, "LW-ASA", "structure", printed=True, note="magnets + front tab")
     if flange.Volume() > 1:
