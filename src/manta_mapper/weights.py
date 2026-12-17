@@ -249,6 +249,33 @@ CAMERA_KITS: dict[str, dict] = {
                     "camera"),)),
 }
 
+#: M5.0 (2026-12-14): the AMD kit flies. The advisor's kit is the KR260 (SK-KR260-G) + IMX547 camera
+#: (HW-IMX547M-SK). Board mass and size from AMD DS988 (235 g, 132 x 140 x 36 mm, 12 V 3 A input,
+#: K26 SOM up to 15 W thermal). Average power 15 W is an ESTIMATE (SOM near its thermal limit running
+#: inference + carrier + camera rails) until the kit is measured on the bench. Camera-kit mass (Framos
+#: sensor module + adapter + lens + 150 mm flex) is ASSUMED 60 g until weighed. 4S Li-ion sags under
+#: 12 V near empty, so the board gets a 12 V buck-boost. The FLIR Lepton 3.5 (radiometric 160 x 120 LWIR
+#: on a PureThermal board, about 12 g) is the thermal channel for fire-edge mapping through smoke.
+_KR260 = Part("AMD Kria KR260 starter kit (K26 SOM + carrier + fan heatsink), 15 W ESTIMATED", 0.235, 0,
+              (0.132, 0.140, 0.036), 15.0, "camera")
+_KR260_EXTRA = (
+    Part("IMX547 camera kit (28 mm cube module + lens, 35 mm dia x 66 mm; 150 mm flex), mass ASSUMED", 0.060, 0,
+         (0.035, 0.035, 0.066), 0.0, "camera"),
+    Part("12 V 3 A buck-boost regulator for the KR260 (4S sags under 12 V near empty)", 0.025, 15,
+         (0.045, 0.030, 0.015), 0.0, "camera"),
+)
+#: FUTURE add-on only (Ethan 2026-12-14: fly only the advisor's KR260 + IMX547 for now); not in any kit.
+LEPTON_FUTURE = Part("FLIR Lepton 3.5 radiometric LWIR on PureThermal board (future add-on)", 0.012, 297,
+                     (0.030, 0.030, 0.020), 1.0, "camera")
+CAMERA_KITS["kr260"] = dict(computer=_KR260, extra=_KR260_EXTRA)
+#: KR260 + the Pi Zero 2 W + Camera Module 3 already bought (colour mapping camera beside the KR260)
+CAMERA_KITS["kr260_pizero"] = dict(computer=_KR260, extra=_KR260_EXTRA + (CAMERA["pi"],))
+#: KR260 + a Raspberry Pi 4 (8 GB found by Ethan 2026-12-14) running the Camera Module 3 colour mapping camera
+CAMERA_KITS["kr260_pi4"] = dict(computer=_KR260, extra=_KR260_EXTRA + (CAMERA_KITS["pi4"]["computer"],))
+#: both computers: the Pi 5 + Camera Module 3 keeps the colour mapping camera, the KR260 does vision/ML
+CAMERA_KITS["kr260_pi5"] = dict(computer=_KR260, extra=_KR260_EXTRA + (CAMERA_KITS["pi5"]["computer"],)
+                                + CAMERA_KITS["pi5"]["extra"])
+
 
 # --------------------------------------------------------------------------
 # Geometry helpers

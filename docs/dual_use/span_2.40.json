@@ -1,0 +1,60 @@
+{
+ "span_m": 2.4,
+ "area_m2": null,
+ "mapper": {
+  "error": "",
+  "propulsion": "SunnySky X2814 900KV + folding 10x7 + 4S1P Molicel P45B",
+  "feasible": false,
+  "metrics": {
+   "stall_speed_m_s": 7.256876304852156,
+   "dutch_roll_damping": 0.10139319129490773,
+   "spiral_rate_per_s": 0.03731752844148214,
+   "short_period_damping": 0.7238747329657557,
+   "mass_built_kg": 1.8238852100722873,
+   "wing_loading_kg_m2": 2.510579726162076,
+   "cruise_elevon_sm5_deg": 4.503202716557525,
+   "cruise_elevon_sm10_deg": 2.590149212839991,
+   "tip_stall_margin": 0.2996898865452592,
+   "cn_beta": 0.002770509389474541,
+   "window_low_m_s": 9.433939196307803,
+   "propulsion_fails": 0.0
+  },
+  "failed": [
+   "cruise elevon at SM 5 %, |deg| (AC-8): 4.503 vs 3.000",
+   "pod pitch at cruise vs camera wedge, |deg| (CAM-4): 2.437 vs 2.000",
+   "bank angle before a tip touches, deg (AC-13): 0.945 vs 1.000",
+   "battery fwd room at SM 10 %, m (no ballast): -0.017 vs 0.000",
+   "as-built mass, kg (margin to design mass): 1.824 vs 1.530"
+  ]
+ },
+ "fire_design_mass_kg": 4.14,
+ "fire": {
+  "error": "",
+  "propulsion": "SunnySky X2820 920KV (typical, verify) + folding 11x6 + 4S2P Molicel P45B",
+  "feasible": false,
+  "metrics": {
+   "stall_speed_m_s": 10.542913210618188,
+   "dutch_roll_damping": 0.07121691078140378,
+   "spiral_rate_per_s": 0.049277972500850864,
+   "short_period_damping": 0.5493014525079678,
+   "mass_built_kg": 2.1883972146294415,
+   "wing_loading_kg_m2": 5.774333370172775,
+   "cruise_elevon_sm5_deg": 3.7545138762137373,
+   "cruise_elevon_sm10_deg": 1.092771532152447,
+   "tip_stall_margin": 0.26312367351729415,
+   "cn_beta": 0.004372640033967088,
+   "window_low_m_s": 13.705787173803644,
+   "propulsion_fails": 1.0
+  },
+  "failed": [
+   "cruise elevon at SM 5 %, |deg| (AC-8): 3.755 vs 3.000",
+   "Dutch roll damping: 0.071 vs 0.080",
+   "propulsion checks failed (AC-5, AC-6, MIS-4): 1.000 vs 0.000",
+   "bank angle before a tip touches, deg (AC-13): 0.945 vs 1.000"
+  ]
+ },
+ "sensor_room_kg": 1.331,
+ "spar": {
+  "error": "no spar layout passes every check"
+ }
+}

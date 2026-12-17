@@ -1,0 +1,50 @@
+{
+ "span_m": 2.2,
+ "kit": "kr260_pizero",
+ "pod_thickness_scale": 1.6,
+ "design_mass_kg": 2.6,
+ "iterations": [
+  {
+   "design_mass_kg": 1.8,
+   "built_kg": 2.15
+  },
+  {
+   "design_mass_kg": 2.55,
+   "built_kg": 2.17
+  },
+  {
+   "design_mass_kg": 2.6,
+   "built_kg": 2.17
+  }
+ ],
+ "hand_launch_ok": false,
+ "result": {
+  "error": "",
+  "propulsion": "SunnySky X2820 920KV + folding 12x8 + 3S2P Samsung 50S",
+  "feasible": false,
+  "metrics": {
+   "stall_speed_m_s": 8.860498961708391,
+   "dutch_roll_damping": 0.1016505823368593,
+   "spiral_rate_per_s": 0.07917350262867118,
+   "short_period_damping": 0.6005637142741768,
+   "mass_built_kg": 2.1700058535926607,
+   "wing_loading_kg_m2": 4.225934097209486,
+   "cruise_elevon_sm5_deg": 3.2996983403070543,
+   "cruise_elevon_sm10_deg": 0.02296350424572993,
+   "tip_stall_margin": 0.2153601781192781,
+   "cn_beta": 0.005948753973318335,
+   "window_low_m_s": 11.518648650220909,
+   "propulsion_fails": 0.0,
+   "cruise_power_w": 62.383465971528935,
+   "mass_built_glass_kg": 2.16223888900009,
+   "mass_built_printed_kg": 2.1700058535926607,
+   "ballast_kg": 0.0,
+   "cost_usd": 880.5147035845032
+  },
+  "failed": [
+   "cruise elevon at SM 5 %, |deg| (AC-8): 3.300 vs 3.000",
+   "payload floor / needed (AC-12): 0.516 vs 1.000",
+   "parts too tall for the pod: 2.000 vs 0.000"
+  ]
+ }
+}

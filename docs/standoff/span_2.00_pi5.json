@@ -1,0 +1,43 @@
+{
+ "span_m": 2.0,
+ "kit": "pi5",
+ "design_mass_kg": 1.9,
+ "iterations": [
+  {
+   "design_mass_kg": 1.8,
+   "built_kg": 1.591
+  },
+  {
+   "design_mass_kg": 1.9,
+   "built_kg": 1.591
+  }
+ ],
+ "hand_launch_ok": true,
+ "result": {
+  "error": "",
+  "propulsion": "SunnySky X2820 800KV + folding 10x7 + 4S1P Molicel P45B",
+  "feasible": false,
+  "metrics": {
+   "stall_speed_m_s": 8.042965156032727,
+   "dutch_roll_damping": 0.08764595372554268,
+   "spiral_rate_per_s": 0.06263269018139271,
+   "short_period_damping": 0.6091930878925338,
+   "mass_built_kg": 1.5911946207589174,
+   "wing_loading_kg_m2": 3.63335226764565,
+   "cruise_elevon_sm5_deg": 3.880067910860702,
+   "cruise_elevon_sm10_deg": 0.9769242126203793,
+   "tip_stall_margin": 0.15712505281952394,
+   "cn_beta": 0.004799687033708244,
+   "window_low_m_s": 10.455854702842545,
+   "propulsion_fails": 0.0,
+   "cruise_power_w": 49.857961540409676,
+   "mass_built_glass_kg": 1.566261358166988,
+   "mass_built_printed_kg": 1.5911946207589174,
+   "ballast_kg": 0.0,
+   "cost_usd": 628.3816690726071
+  },
+  "failed": [
+   "cruise elevon at SM 5 %, |deg| (AC-8): 3.880 vs 3.000"
+  ]
+ }
+}

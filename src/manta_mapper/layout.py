@@ -94,6 +94,8 @@ class LayoutSpec:
     hatch_mm: tuple[float, float] = (150.0, 150.0)  # opening length x width
     static_margin_fwd: float = 0.10  # CG target = forward end of the band (first flights)
     static_margin_aft: float = 0.05
+    #: shift of the aero CG band, mm (negative = forward): v5 holds the VSPAERO neutral point, 12 mm ahead of the VLM's
+    np_shift_mm: float = 0.0
     camera_kit: str = "pi5"  # weights.py camera kit (mass/power of the computer)
     telemetry_radio: bool = True
     propulsion: dict = field(default_factory=lambda: dict(DEFAULT_PROPULSION))
@@ -135,6 +137,7 @@ def load_spec(path: str | Path) -> LayoutSpec:
                       clear_mm=s.get("clear_mm", 3.0), floor_gap_mm=s.get("floor_gap_mm", 2.5), deck_mm=s.get("deck_mm", 2.0),
                       wall_mm=s.get("wall_mm", 1.0), hatch_mm=tuple(s.get("hatch_mm", (150.0, 150.0))),
                       static_margin_fwd=s.get("static_margin_fwd", 0.10), static_margin_aft=s.get("static_margin_aft", 0.05),
+                      np_shift_mm=s.get("np_shift_mm", 0.0),
                       camera_kit=s.get("camera_kit", "pi5"), telemetry_radio=s.get("telemetry_radio", True),
                       propulsion=dict(DEFAULT_PROPULSION, **d.get("propulsion", {})),
                       build=s.get("build", "glass"), notes=d.get("notes", []))
@@ -372,7 +375,7 @@ def run(spec: LayoutSpec, req=None, band: tuple[float, float] | None = None) -> 
     aero = {}
     if band is None:
         aero = aero_band(geom, req, spec.static_margin_fwd, spec.static_margin_aft)
-        band = (aero["fwd"], aero["aft"])
+        band = (aero["fwd"] + spec.np_shift_mm, aero["aft"] + spec.np_shift_mm)
     boxes = place(spec, inside)
     cg = cg_solve(spec, geom, boxes, band[0])
     # put the pack where the CG needs it, if its travel allows, and check the fit there
@@ -426,6 +429,9 @@ def report(r: Result) -> str:
         a = r.aero
         L.append(f"NP {a['x_np']:.1f} mm, MAC {a['mac']:.1f} mm -> CG band {a['fwd']:.1f} (SM {sp.static_margin_fwd:.0%}) "
                  f"to {a['aft']:.1f} mm (SM {sp.static_margin_aft:.0%})")
+        if sp.np_shift_mm:
+            L.append(f"band shifted {sp.np_shift_mm:+.0f} mm for the neutral-point uncertainty -> "
+                     f"{c_band[0]:.1f} to {c_band[1]:.1f} mm" if (c_band := r.cg.get("band")) else "")
     c = r.cg
     L.append(f"mass {c['mass_g']:.0f} g as built ({sp.build} build); pack needs x = {c['battery_x_needed']:.0f} mm for the "
              f"forward CG (nominal {c['battery_x_nominal']:.0f} +- {c['travel']:.0f}); CG {c['cg_x']:.1f} mm")

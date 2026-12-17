@@ -1,0 +1,72 @@
+Layout v6: 2.0 m, KR260 + IMX547 + Pi 4 colour camera, 4S2P P45B, spare add-on slot: FITS
+pod chord 420 mm, width 260 mm, section mh78*1.900; span 2.000 m; clearance 5 mm all round
+NP 284.5 mm, MAC 295.0 mm -> CG band 255.0 (SM 10%) to 269.7 mm (SM 5%)
+band shifted -14 mm for the neutral-point uncertainty -> 241.0 to 255.7 mm
+mass 2218 g as built (glass build); pack needs x = 189 mm for the forward CG (nominal 197 +- 10); CG 241.0 mm
+
+Blocks (x, y, z in mm; bottom z):
+  battery 4S2P P45B (flat)   88 x  140 x   23   590 g  x  153- 241  y   -70..  +70  z -31.7.. -8.7
+  IMX547 camera + lens     35 x   35 x   66    60 g  x   52-  88  y   -18..  +18  z -39.2..+26.8
+  AMD KR260 + fan (4 mm duct gap)  132 x  140 x   40   235 g  x   94- 226  y   -70..  +70  z  -5.7..+34.3
+  Pi 4 + CM3 colour camera   56 x   85 x   22    55 g  x   40-  96  y  -112..  -28  z -35.8..-13.8
+  Camera Module 3 + mount   36 x   32 x   22    14 g  x   52-  88  y   +29..  +61  z -39.1..-17.1
+  12 V buck-boost (KR260)   45 x   30 x   15    25 g  x  278- 322  y   +40..  +70  z -18.4.. -3.4
+  spare add-on slot (future sensor)   50 x   50 x   25     0 g  x  275- 325  y   -25..  +25  z -17.9.. +7.1
+  airspeed sensor          32 x   22 x   12    12 g  x  284- 316  y   -59..  -37  z -19.6.. -7.6
+  GPS (under front lid)    20 x   20 x   10     9 g  x  110- 130  y   -10..  +10  z +52.0..+62.5
+  flight controller        52 x   32 x   19    25 g  x  229- 281  y  -116..  -84  z -25.7.. -6.7
+  ESC 80 A                 70 x   30 x   15    75 g  x  220- 290  y   +85.. +115  z -24.2.. -9.2
+  Remote ID db120          48 x   38 x   28    25 g  x   41-  89  y   +76.. +114  z -36.2.. -8.2
+  SiK radio                53 x   28 x   11    25 g  x  168- 222  y  -109..  -81  z -34.4..-23.4
+  BEC 5 V 3 A (Pi 4)       30 x   20 x   10    10 g  x  183- 213  y   +85.. +105  z -35.4..-25.4
+  receiver                 18 x   11 x    5     2 g  x  336- 354  y    -6..   +6  z -11.6.. -6.6
+
+Checks:
+  ok   battery 4S2P P45B (flat): roof clearance: 43.4 mm (min 5)
+  ok   IMX547 camera + lens: roof clearance: 36.7 mm (min 5)
+  ok   AMD KR260 + fan (4 mm duct gap): roof clearance: 7.0 mm (min 5)
+  ok   AMD KR260 + fan (4 mm duct gap): floor clearance: 30.6 mm (min 5)
+  ok   Pi 4 + CM3 colour camera: roof clearance: 72.3 mm (min 5)
+  ok   Camera Module 3 + mount: roof clearance: 80.4 mm (min 5)
+  ok   12 V buck-boost (KR260): roof clearance: 20.0 mm (min 5)
+  ok   spare add-on slot (future sensor): roof clearance: 8.9 mm (min 5)
+  ok   airspeed sensor: roof clearance: 25.7 mm (min 5)
+  ok   flight controller: roof clearance: 33.5 mm (min 5)
+  ok   ESC 80 A: roof clearance: 33.7 mm (min 5)
+  ok   Remote ID db120: roof clearance: 67.2 mm (min 5)
+  ok   SiK radio: roof clearance: 65.8 mm (min 5)
+  ok   BEC 5 V 3 A (Pi 4): roof clearance: 70.2 mm (min 5)
+  ok   receiver: roof clearance: 16.1 mm (min 5)
+  ok   IMX547 camera + lens to AMD KR260 + fan (4 mm duct gap): 6.5 mm (min 5)
+  ok   ESC 80 A to BEC 5 V 3 A (Pi 4): 7.1 mm (min 5)
+  ok   flight controller to SiK radio: 7.5 mm (min 5)
+  ok   AMD KR260 + fan (4 mm duct gap) to Pi 4 + CM3 colour camera: 8.1 mm (min 5)
+  ok   AMD KR260 + fan (4 mm duct gap) to Remote ID db120: 8.2 mm (min 5)
+  ok   SiK radio to inner rib L: 9.1 mm (min 5)
+  ok   IMX547 camera + lens to Pi 4 + CM3 colour camera: 10.0 mm (min 5)
+  ok   battery 4S2P P45B (flat) to SiK radio: 11.0 mm (min 5)
+  ok   spare add-on slot (future sensor) to receiver: 11.0 mm (min 5)
+  ok   IMX547 camera + lens to Camera Module 3 + mount: 11.5 mm (min 5)
+  ok   spare add-on slot (future sensor) to airspeed sensor: 12.0 mm (min 5)
+  ok   AMD KR260 + fan (4 mm duct gap) to Camera Module 3 + mount: 12.9 mm (min 5)
+  ok   battery 4S2P P45B (flat) to flight controller: 14.0 mm (min 5)
+  ok   AMD KR260 + fan (4 mm duct gap) to flight controller: 14.3 mm (min 5)
+  ok   AMD KR260 + fan (4 mm duct gap): deck over the battery 4S2P P45B (flat) (room for a 2 mm deck + 1 mm): 3.0 mm (min 3)
+  ok   IMX547 camera + lens: window clear of the floor carbon strip: 47.0 mm (min 5)
+  ok   IMX547 camera + lens: nothing between it and the floor: -0.0 parts (min 0)
+  ok   Camera Module 3 + mount: window clear of the floor carbon strip: 46.5 mm (min 5)
+  ok   Camera Module 3 + mount: nothing between it and the floor: -0.0 parts (min 0)
+  ok   battery 4S2P P45B (flat): goes in through a 160 x 160 mm hatch: 20.0 mm (min 2)
+  ok   AMD KR260 + fan (4 mm duct gap): goes in through a 160 x 160 mm hatch: 20.0 mm (min 2)
+  ok   Pi 4 + CM3 colour camera: goes in through a 160 x 160 mm hatch: 75.0 mm (min 2)
+  ok   12 V buck-boost (KR260): goes in through a 160 x 160 mm hatch: 115.0 mm (min 2)
+  ok   spare add-on slot (future sensor): goes in through a 160 x 160 mm hatch: 110.0 mm (min 2)
+  ok   airspeed sensor: goes in through a 160 x 160 mm hatch: 128.0 mm (min 2)
+  ok   flight controller: goes in through a 160 x 160 mm hatch: 108.0 mm (min 2)
+  ok   ESC 80 A: goes in through a 160 x 160 mm hatch: 90.0 mm (min 2)
+  ok   Remote ID db120: goes in through a 160 x 160 mm hatch: 112.0 mm (min 2)
+  ok   SiK radio: goes in through a 160 x 160 mm hatch: 107.0 mm (min 2)
+  ok   BEC 5 V 3 A (Pi 4): goes in through a 160 x 160 mm hatch: 130.0 mm (min 2)
+  ok   receiver: goes in through a 160 x 160 mm hatch: 142.0 mm (min 2)
+  ok   pack position for the forward CG lies inside its travel: 1.5 mm (min 0)  [needs 189 mm, nominal 197 +- 10 mm]
+  ok   CG inside the band with the pack in reach: -0.0 mm (min -0.5)  [CG 241.0 mm, band 241.0-255.7 mm]
