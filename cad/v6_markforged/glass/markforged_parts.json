@@ -1,0 +1,166 @@
+{
+ "build": "glass",
+ "bed_mm": [
+  320.0,
+  132.0,
+  154.0
+ ],
+ "parts": [
+  {
+   "name": "MF motor mount",
+   "replaces": "replaces the 3 mm G10 firewall",
+   "material": "Onyx + CF",
+   "volume_cm3": 6.72,
+   "mass_g": 8.1,
+   "size_mm": [
+    16.0,
+    40.0,
+    40.0
+   ],
+   "print_up_axis": "x",
+   "print_orientation": "flange face down, collar up",
+   "valid": true,
+   "old_mass_g": 6.3
+  },
+  {
+   "name": "MF tow hook",
+   "replaces": "replaces the aluminium hook",
+   "material": "Onyx + CF",
+   "volume_cm3": 2.95,
+   "mass_g": 3.5,
+   "size_mm": [
+    40.0,
+    10.0,
+    16.5
+   ],
+   "print_up_axis": "y",
+   "print_orientation": "on its side (x-z profile flat on the bed) so fibre loops the hook",
+   "valid": true,
+   "old_mass_g": 2.6
+  },
+  {
+   "name": "MF inner rib R",
+   "replaces": "replaces the PETG rib",
+   "material": "Onyx + CF",
+   "volume_cm3": 22.62,
+   "mass_g": 27.1,
+   "size_mm": [
+    50.2,
+    22.2,
+    112.4
+   ],
+   "print_up_axis": "y",
+   "print_orientation": "plate flat, boss up",
+   "valid": true,
+   "old_mass_g": 26.1
+  },
+  {
+   "name": "MF inner rib L",
+   "replaces": "replaces the PETG rib",
+   "material": "Onyx + CF",
+   "volume_cm3": 22.62,
+   "mass_g": 27.1,
+   "size_mm": [
+    50.2,
+    22.2,
+    112.4
+   ],
+   "print_up_axis": "y",
+   "print_orientation": "plate flat, boss up",
+   "valid": true,
+   "old_mass_g": 26.1
+  }
+ ],
+ "mass_change_g": 4.7,
+ "hook_check": {
+  "load_n": 150.0,
+  "lever_mm": 5.5,
+  "stress_mpa": 13.8,
+  "onyx_flex_strength_mpa": 71.0,
+  "base_top_z": -43.3
+ },
+ "settings": {
+  "flange_t": 4.0,
+  "collar_len": 12.0,
+  "collar_wall": 2.0,
+  "bore_clear": 0.2,
+  "slot_r": [
+   8.0,
+   12.5
+  ],
+  "slot_w": 3.3,
+  "centre_hole_d": 10.0,
+  "hook_w": 10.0,
+  "hook_base": [
+   40.0,
+   3.5
+  ],
+  "hook_post": 5.0,
+  "hook_throat": 7.0,
+  "hook_finger": [
+   16.0,
+   6.0
+  ],
+  "hook_bolt_dx": 15.0,
+  "hook_load_n": 150.0,
+  "boss_len": 15.0,
+  "boss_wall": 3.0
+ },
+ "checks": [
+  {
+   "name": "MF motor mount: clear of shell, motor and components",
+   "ok": true,
+   "detail": "none"
+  },
+  {
+   "name": "MF tow hook: clear of shell, motor and components",
+   "ok": true,
+   "detail": "none"
+  },
+  {
+   "name": "MF inner rib R: clear of shell, motor and components",
+   "ok": true,
+   "detail": "none"
+  },
+  {
+   "name": "MF inner rib L: clear of shell, motor and components",
+   "ok": true,
+   "detail": "none"
+  },
+  {
+   "name": "motor seats on the mount, prop moves aft only",
+   "ok": true,
+   "detail": "motor and prop move 1.0 mm aft vs cad_v6 (prop disc clearance to the pod grows)"
+  },
+  {
+   "name": "tow hook finger stress (Onyx alone, no fibre credited)",
+   "ok": true,
+   "detail": "13.8 MPa at 150 N vs Onyx flexural strength 71 MPa (FoS 5.1); continuous carbon rings add on top"
+  },
+  {
+   "name": "MF motor mount: fits the Mark Two bed flange face down, collar up",
+   "ok": true,
+   "detail": "footprint 40.0 x 40.0 mm, height 16.0 mm"
+  },
+  {
+   "name": "MF tow hook: fits the Mark Two bed on its side (x-z profile flat on the bed) so fibre loops the hook",
+   "ok": true,
+   "detail": "footprint 40.0 x 16.5 mm, height 10.0 mm"
+  },
+  {
+   "name": "MF inner rib R: fits the Mark Two bed plate flat, boss up",
+   "ok": true,
+   "detail": "footprint 112.1 x 50.0 mm, height 22.2 mm"
+  },
+  {
+   "name": "MF inner rib L: fits the Mark Two bed plate flat, boss up",
+   "ok": true,
+   "detail": "footprint 112.1 x 50.0 mm, height 22.2 mm"
+  },
+  {
+   "name": "mass change vs cad_v6 small (< 20 g)",
+   "ok": true,
+   "detail": "+4.7 g for the four parts"
+  }
+ ]
+}

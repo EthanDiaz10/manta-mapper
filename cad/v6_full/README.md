@@ -37,5 +37,7 @@ Masses: bought parts use datasheet / layout values; structure uses volume x dens
 glass layup thickness (it is modelled 1 mm thick). Wiring, hardware, the belly core and the TPU nose cap (141 g) are
 counted at their layout positions but not drawn as solids.
 
+Carbon-fibre printed (Mark Two) replacements for the firewall, tow hook and inner ribs: `cad/v6_markforged/`.
+
 Not yet modelled (next detail pass): wiring runs, magnets and panel bolts, the separate TPU nose cap, mould tiles,
 glass ply zones for Ansys ACP, the net-recovery contact pads.
