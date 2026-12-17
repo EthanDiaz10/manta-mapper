@@ -162,12 +162,38 @@ BED = 280.0  # K2 Pro usable (300 mm less 10 mm a side)
 GAP = 6.0
 
 
+def _level_and_shave(s: cq.Shape, shave: float = 0.3) -> cq.Shape:
+    """Tilt a curved part (panel, elevon, fin) so the most of its bottom sits near the bed, then shave `shave` mm off
+    the low side so the first layer is a solid patch instead of a line (the part then needs supports only at its
+    edges)."""
+    vs, _ = s.tessellate(0.05, 0.1)
+    P = np.array([(v.x, v.y, v.z) for v in vs])
+    c = P.mean(0)
+    best = (-1, 0.0, 0.0)
+    for ax in np.arange(-10.0, 10.01, 0.5):
+        for ay in np.arange(-10.0, 10.01, 0.5):
+            a, b = np.radians(ax), np.radians(ay)
+            # z after rotating about X by ax then Y by ay (about the centroid)
+            y1 = (P[:, 1] - c[1]) * np.cos(a) - (P[:, 2] - c[2]) * np.sin(a)
+            z1 = (P[:, 1] - c[1]) * np.sin(a) + (P[:, 2] - c[2]) * np.cos(a)
+            z2 = -(P[:, 0] - c[0]) * np.sin(b) + z1 * np.cos(b)
+            n = int(np.sum(z2 < z2.min() + shave + 0.4))
+            if n > best[0]:
+                best = (n, ax, ay)
+    o = cq.Vector(*c)
+    r = s.rotate(o, o + cq.Vector(1, 0, 0), best[1]).rotate(o, o + cq.Vector(0, 1, 0), best[2])
+    bb = r.BoundingBox()
+    return r.cut(cq.Solid.makeBox(bb.xlen + 20, bb.ylen + 20, shave, cq.Vector(bb.xmin - 10, bb.ymin - 10, bb.zmin))).clean()
+
+
 def _orient(name: str, s: cq.Shape) -> cq.Shape:
     """Turn a part (model scale, aircraft axes) to its print orientation: a flat cut face on the bed."""
     X, Y = cq.Vector(1, 0, 0), cq.Vector(0, 1, 0)
     o = cq.Vector(0, 0, 0)
     # wing panels and elevons print flat in their flying attitude (bottom down, ~12 mm tall): layers run along the
     # span so the panel is strong in bending, and nothing tall can be knocked over; tree supports under the bottom
+    if name.startswith(("wing panel", "elevon", "fin")):
+        return _level_and_shave(s)
     if name.startswith("inner rib"):
         return s.rotate(o, X, 90)  # flat
     if name.startswith("nose cap"):
