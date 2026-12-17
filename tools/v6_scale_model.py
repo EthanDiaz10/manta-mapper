@@ -162,6 +162,9 @@ BED = 280.0  # K2 Pro usable (300 mm less 10 mm a side)
 GAP = 6.0
 
 
+FILL = 2.0  # mm under a curved part that is filled solid
+
+
 def _level_and_shave(s: cq.Shape, shave: float = 0.3) -> cq.Shape:
     """Tilt a curved part (panel, elevon, fin) so the most of its bottom sits near the bed, then shave `shave` mm off
     the low side so the first layer is a solid patch instead of a line (the part then needs supports only at its
@@ -183,7 +186,17 @@ def _level_and_shave(s: cq.Shape, shave: float = 0.3) -> cq.Shape:
     o = cq.Vector(*c)
     r = s.rotate(o, o + cq.Vector(1, 0, 0), best[1]).rotate(o, o + cq.Vector(0, 1, 0), best[2])
     bb = r.BoundingBox()
-    return r.cut(cq.Solid.makeBox(bb.xlen + 20, bb.ylen + 20, shave, cq.Vector(bb.xmin - 10, bb.ymin - 10, bb.zmin))).clean()
+    r = r.cut(cq.Solid.makeBox(bb.xlen + 20, bb.ylen + 20, shave, cq.Vector(bb.xmin - 10, bb.ymin - 10, bb.zmin))).clean()
+    # fill the thin wedge under the part (bottom less than FILL mm above the bed) solid: too low for supports, so it
+    # would otherwise print as sagging strands the nozzle snags. The section at FILL mm is extruded down to the bed.
+    bb = r.BoundingBox()
+    z = bb.zmin + FILL
+    cut = r.intersect(cq.Solid.makeBox(bb.xlen + 20, bb.ylen + 20, 0.01, cq.Vector(bb.xmin - 10, bb.ymin - 10, z)))
+    faces = [f for f in cut.Faces() if abs(f.Center().z - z) < 1e-3 and f.normalAt().z < -0.5]
+    if faces:
+        fill = cq.Compound.makeCompound([cq.Solid.extrudeLinear(f, cq.Vector(0, 0, -(z - bb.zmin))) for f in faces])
+        r = r.fuse(fill).clean()
+    return r
 
 
 def _orient(name: str, s: cq.Shape) -> cq.Shape:
