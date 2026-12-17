@@ -1,5 +1,59 @@
 # Design-to-cost optimizer (milestone M1.6)
 
+## Current method (v5 onward): layout first, the optimizer as a checking tool
+
+*Added 2026-12-17. The M1.6 to M1.10 write-up below is kept unchanged as the record of how v1 to v4 were sized.*
+
+**What changed and why.** Up to design v4 the optimizer chose the whole aircraft (span, chords, sweep, twist, fins,
+pod size), and the payload was checked afterwards against the pod's total floor area. Two problems showed up:
+
+1. **The floor-area check was too loose.** The first true 3-D fit of v4 showed that the KV260-size bay, the 3S2P pack
+   and the centreline camera did not all fit where the CG needed them.
+2. **The optimum sat on every edge.** The search pushes each constraint to its limit on simplified checks (v4: stall
+   8.78 against 8.8 m/s, printed build 18 g under the mass cap). A small modelling error or a heavy part then breaks
+   the design. Ethan wants comfortable, robust margins.
+
+So from M3.1 (v5, 2026-12-08) the order is reversed. The analysis code is the same as M1.6 to M1.10, but it checks a
+design chosen by the designer and runs trade studies; it no longer picks the design.
+
+**The process, step by step**
+
+| Step | What happens | Tool / file |
+|---|---|---|
+| 1. Freeze the requirements | Mission, launch method, payload and margins are fixed before any sizing | `config/mission_v5.toml`, `config/mission_v6.toml` |
+| 2. Lay out the real parts | Every bought part goes in as a true-size block where the CG needs it. The pod is drawn round the blocks with a stated clearance (5 mm). The tool checks the fit in true 3-D (inside skin, block to block, spar carry-through, camera window on clear floor, hatch lift-out, battery travel) and solves the pack position that puts the CG on target | `src/manta_mapper/layout.py`, `config/layout_v5.toml`, `layout_v5b.toml`, `layout_v6.toml`, `layout_v6_printed.toml` |
+| 3. Set the design mass from the build | Design mass = as-built mass from the layout / 0.85, rounded up to 50 g (Ethan's as-built ≤ 85 % rule) | `tools/analyse_v6.py` |
+| 4. Size and check the wing | `optimize.evaluate` (the same chain as M1.6: VLM + NeuralFoil, trim, stall at the forward CG, Dutch roll, spiral, tip stall, fit) runs at that mass against the mission, as a single analysis, not a search | `optimize.evaluate` |
+| 5. Check fixed propulsion | The motor, prop, pack and ESC are chosen up front and only checked, at the design mass and at a future-growth mass (v6: 3.5 kg) | `propulsion.py`, catalogue `m41` |
+| 6. Size the spar | Telescoping spar at the growth mass with a 10 m/s gust and a 15 m/s launch | `structures.py` |
+| 7. Fidelity check | VSPAERO on the laptop for the baseline and fin/dihedral variants. Its neutral point is fed back into the layout as `np_shift_mm`, so the CG band is safe for the more forward NP | `vspaero.py`, `tools/make_v6_vsp_cases.py` |
+| 8. Freeze, then CAD | STEP export of the frozen design, then the scripted CadQuery model | `tools/export_v6_step.py`, `tools/cad_v6.py` |
+
+**Trade studies use the same chain.** A question such as "what span carries the KR260?" becomes a set of inputs, and
+the tools report what each choice costs: the M4.1 dual-use span trade (`tools/dual_use_span_trade.py`,
+[wildfire_feasibility.md §10](wildfire_feasibility.md)) and the M5.0 KR260 standoff trade
+(`tools/standoff_kr260_trade.py`, [standoff/README.md](standoff/README.md)). The optimizer's variables (x), objective
+(y) and constraints are listed in [wildfire_feasibility.md §1](wildfire_feasibility.md) for the professor.
+
+**What is superseded.** The optimizer's simple pod check (`fit_problems`, floor-area ratio) still runs inside
+`optimize.evaluate` and still flags the KR260. The layout tool's 3-D fit replaces it, so ignore that flag on v5 and v6.
+The full search (`python -m manta_mapper.optimize ...`, LHS screen + COBYLA) still works and is still useful for
+exploring a new mission, but its optimum is a starting point for a layout, not the design.
+
+**Designs made this way**
+
+| Design | Date | Inputs that set it | Result | Doc |
+|---|---|---|---|---|
+| v5 | 2026-12-08 | Pi 5 only (AMD kit bench-only), hand launch at stall ≤ 8.8 m/s, 100 ha, 20 % reserve + 15 % margin | 1.80 m, 1.8 kg design, 1.44 / 1.48 kg built; span set by Dutch roll and spiral | [design_v5_baseline.md](design_v5_baseline.md) |
+| **v6** (current, frozen 2026-12-15) | 2026-12-14 | KR260 + IMX547 flies, Pi 4 colour camera, bungee hi-start every flight (stall ≤ 10 m/s), 100 ha, propulsion and spar sized for 3.5 kg of add-ons | 2.0 m, 2.65 kg design, 2.22 kg built (glass); stall 9.76 m/s; spiral 14.1 s, Dutch roll 0.080 (VSPAERO) | [v6/README.md](v6/README.md) |
+
+Re-run v6: `python -m manta_mapper.layout config/layout_v6.toml --mission config/mission_v6.toml` then `python tools/analyse_v6.py` (writes
+`docs/v6/analysis_v6.json` and `docs/v6/layout_v6_report.txt`).
+
+---
+
+## M1.6 to M1.10: the optimizer as the designer (v1 to v4, kept for history)
+
 > **Re-run for the composite build (M1.6b, 2026-12-01).** M2.6 made the
 > fiberglass build the default. The glass skins put more mass out at the
 > panel tips, so the roll and yaw inertia went up. That pulled the 1.84 m
