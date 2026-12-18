@@ -1,0 +1,316 @@
+{
+ "parts": [
+  {
+   "part": "nose cap L (TPU, replaceable)",
+   "file": "stl/nose_cap_L__TPU__replaceable.stl",
+   "material": "TPU",
+   "plate": "D_nose_cap_TPU",
+   "size_mm": [
+    82.5,
+    150.2,
+    25.0
+   ],
+   "volume_cm3": 11.1,
+   "est_mass_g": 13.3,
+   "fits_bed": true,
+   "valid": true
+  },
+  {
+   "part": "nose cap R (TPU, replaceable)",
+   "file": "stl/nose_cap_R__TPU__replaceable.stl",
+   "material": "TPU",
+   "plate": "D_nose_cap_TPU",
+   "size_mm": [
+    82.5,
+    150.2,
+    25.0
+   ],
+   "volume_cm3": 11.4,
+   "est_mass_g": 13.6,
+   "fits_bed": true,
+   "valid": true
+  },
+  {
+   "part": "pod section front L",
+   "file": "stl/pod_section_front_L.stl",
+   "material": "LW-ASA",
+   "plate": "A_front_sections_LW-ASA",
+   "size_mm": [
+    175.0,
+    115.9,
+    210.0
+   ],
+   "volume_cm3": 61.3,
+   "est_mass_g": 42.9,
+   "fits_bed": true,
+   "valid": true
+  },
+  {
+   "part": "pod section rear L",
+   "file": "stl/pod_section_rear_L.stl",
+   "material": "LW-ASA",
+   "plate": "B_rear_sections_LW-ASA",
+   "size_mm": [
+    236.0,
+    90.6,
+    210.0
+   ],
+   "volume_cm3": 108.5,
+   "est_mass_g": 76.0,
+   "fits_bed": true,
+   "valid": true
+  },
+  {
+   "part": "pod section front R",
+   "file": "stl/pod_section_front_R.stl",
+   "material": "LW-ASA",
+   "plate": "A_front_sections_LW-ASA",
+   "size_mm": [
+    175.0,
+    115.9,
+    218.0
+   ],
+   "volume_cm3": 64.3,
+   "est_mass_g": 45.0,
+   "fits_bed": true,
+   "valid": true
+  },
+  {
+   "part": "pod section rear R",
+   "file": "stl/pod_section_rear_R.stl",
+   "material": "LW-ASA",
+   "plate": "B_rear_sections_LW-ASA",
+   "size_mm": [
+    236.0,
+    90.6,
+    218.0
+   ],
+   "volume_cm3": 116.2,
+   "est_mass_g": 81.4,
+   "fits_bed": true,
+   "valid": true
+  },
+  {
+   "part": "hatch lid (KR260, louvred, printed)",
+   "file": "stl/hatch_lid__KR260__louvred__printed.stl",
+   "material": "LW-ASA",
+   "plate": "C1_hatch_lid_LW-ASA",
+   "size_mm": [
+    160.0,
+    160.0,
+    31.0
+   ],
+   "volume_cm3": 19.7,
+   "est_mass_g": 13.8,
+   "fits_bed": true,
+   "valid": true
+  },
+  {
+   "part": "hatch landing ring (printed)",
+   "file": "stl/hatch_landing_ring__printed.stl",
+   "material": "LW-ASA",
+   "plate": "C2_hatch_ring_LW-ASA",
+   "size_mm": [
+    180.0,
+    180.0,
+    34.8
+   ],
+   "volume_cm3": 12.3,
+   "est_mass_g": 8.6,
+   "fits_bed": true,
+   "valid": true
+  },
+  {
+   "part": "inner rib R",
+   "file": "stl/inner_rib_R.stl",
+   "material": "PETG",
+   "plate": "E_small_parts_PETG",
+   "size_mm": [
+    50.0,
+    112.6,
+    4.0
+   ],
+   "volume_cm3": 20.6,
+   "est_mass_g": 26.2,
+   "fits_bed": true,
+   "valid": true
+  },
+  {
+   "part": "inner rib L",
+   "file": "stl/inner_rib_L.stl",
+   "material": "PETG",
+   "plate": "E_small_parts_PETG",
+   "size_mm": [
+    50.0,
+    112.6,
+    4.0
+   ],
+   "volume_cm3": 20.6,
+   "est_mass_g": 26.2,
+   "fits_bed": true,
+   "valid": true
+  },
+  {
+   "part": "pack rail y-35",
+   "file": "stl/pack_rail_ym35.stl",
+   "material": "PETG",
+   "plate": "E_small_parts_PETG",
+   "size_mm": [
+    108.0,
+    8.0,
+    1.9
+   ],
+   "volume_cm3": 1.6,
+   "est_mass_g": 2.0,
+   "fits_bed": true,
+   "valid": true
+  },
+  {
+   "part": "pack rail y+35",
+   "file": "stl/pack_rail_yp35.stl",
+   "material": "PETG",
+   "plate": "E_small_parts_PETG",
+   "size_mm": [
+    108.0,
+    8.0,
+    1.9
+   ],
+   "volume_cm3": 1.6,
+   "est_mass_g": 2.0,
+   "fits_bed": true,
+   "valid": true
+  },
+  {
+   "part": "deck post x106 y-76",
+   "file": "stl/deck_post_x106_ym76.stl",
+   "material": "PETG",
+   "plate": "E_small_parts_PETG",
+   "size_mm": [
+    8.0,
+    8.0,
+    38.7
+   ],
+   "volume_cm3": 1.9,
+   "est_mass_g": 2.5,
+   "fits_bed": true,
+   "valid": true
+  },
+  {
+   "part": "deck post x106 y+76",
+   "file": "stl/deck_post_x106_yp76.stl",
+   "material": "PETG",
+   "plate": "E_small_parts_PETG",
+   "size_mm": [
+    8.0,
+    8.0,
+    38.7
+   ],
+   "volume_cm3": 1.9,
+   "est_mass_g": 2.5,
+   "fits_bed": true,
+   "valid": true
+  },
+  {
+   "part": "deck post x214 y-76",
+   "file": "stl/deck_post_x214_ym76.stl",
+   "material": "PETG",
+   "plate": "E_small_parts_PETG",
+   "size_mm": [
+    8.0,
+    8.0,
+    30.9
+   ],
+   "volume_cm3": 1.5,
+   "est_mass_g": 1.9,
+   "fits_bed": true,
+   "valid": true
+  },
+  {
+   "part": "deck post x214 y+76",
+   "file": "stl/deck_post_x214_yp76.stl",
+   "material": "PETG",
+   "plate": "E_small_parts_PETG",
+   "size_mm": [
+    8.0,
+    8.0,
+    30.9
+   ],
+   "volume_cm3": 1.5,
+   "est_mass_g": 1.9,
+   "fits_bed": true,
+   "valid": true
+  }
+ ],
+ "plates": {
+  "D_nose_cap_TPU": {
+   "parts": [
+    "nose cap R (TPU, replaceable)",
+    "nose cap L (TPU, replaceable)"
+   ],
+   "footprint_mm": [
+    172,
+    151
+   ],
+   "height_mm": 25
+  },
+  "A_front_sections_LW-ASA": {
+   "parts": [
+    "pod section front R",
+    "pod section front L"
+   ],
+   "footprint_mm": [
+    175,
+    242
+   ],
+   "height_mm": 218
+  },
+  "B_rear_sections_LW-ASA": {
+   "parts": [
+    "pod section rear L",
+    "pod section rear R"
+   ],
+   "footprint_mm": [
+    236,
+    193
+   ],
+   "height_mm": 218
+  },
+  "C1_hatch_lid_LW-ASA": {
+   "parts": [
+    "hatch lid (KR260, louvred, printed)"
+   ],
+   "footprint_mm": [
+    160,
+    160
+   ],
+   "height_mm": 31
+  },
+  "C2_hatch_ring_LW-ASA": {
+   "parts": [
+    "hatch landing ring (printed)"
+   ],
+   "footprint_mm": [
+    180,
+    180
+   ],
+   "height_mm": 35
+  },
+  "E_small_parts_PETG": {
+   "parts": [
+    "inner rib R",
+    "inner rib L",
+    "deck post x106 y+76",
+    "deck post x106 y-76",
+    "pack rail y-35",
+    "pack rail y+35",
+    "deck post x214 y-76",
+    "deck post x214 y+76"
+   ],
+   "footprint_mm": [
+    249,
+    127
+   ],
+   "height_mm": 39
+  }
+ }
+}

@@ -1,0 +1,222 @@
+[
+ {
+  "file": "01_nose_cap_L__TPU__replaceable",
+  "size_mm": [
+   27.8,
+   50.3,
+   8.7
+  ],
+  "solids": 1,
+  "valid": true,
+  "fits_250": true
+ },
+ {
+  "file": "02_nose_cap_R__TPU__replaceable",
+  "size_mm": [
+   27.9,
+   50.3,
+   8.8
+  ],
+  "solids": 1,
+  "valid": true,
+  "fits_250": true
+ },
+ {
+  "file": "03_pod_section_front_L",
+  "size_mm": [
+   59.9,
+   40.2,
+   71.1
+  ],
+  "solids": 1,
+  "valid": true,
+  "fits_250": true
+ },
+ {
+  "file": "04_pod_section_front_R",
+  "size_mm": [
+   59.9,
+   40.2,
+   73.5
+  ],
+  "solids": 1,
+  "valid": true,
+  "fits_250": true
+ },
+ {
+  "file": "05_pod_section_rear_L",
+  "size_mm": [
+   71.1,
+   69.7,
+   71.3
+  ],
+  "solids": 1,
+  "valid": true,
+  "fits_250": true
+ },
+ {
+  "file": "06_pod_section_rear_R",
+  "size_mm": [
+   71.2,
+   69.8,
+   73.9
+  ],
+  "solids": 1,
+  "valid": true,
+  "fits_250": true
+ },
+ {
+  "file": "07_hatch_lid__KR260__louvred__printed",
+  "size_mm": [
+   53.6,
+   53.6,
+   11.6
+  ],
+  "solids": 1,
+  "valid": true,
+  "fits_250": true
+ },
+ {
+  "file": "08_hatch_landing_ring__printed",
+  "size_mm": [
+   60.1,
+   60.1,
+   13.4
+  ],
+  "solids": 1,
+  "valid": true,
+  "fits_250": true
+ },
+ {
+  "file": "09_wing_panel_R_true_airfoil",
+  "size_mm": [
+   244.6,
+   246.8,
+   17.1
+  ],
+  "solids": 1,
+  "valid": true,
+  "fits_250": true
+ },
+ {
+  "file": "10_wing_panel_L_true_airfoil",
+  "size_mm": [
+   246.8,
+   244.6,
+   17.1
+  ],
+  "solids": 1,
+  "valid": true,
+  "fits_250": true
+ },
+ {
+  "file": "11_elevon_R_top_half",
+  "size_mm": [
+   156.8,
+   156.0,
+   2.8
+  ],
+  "solids": 1,
+  "valid": true,
+  "fits_250": true
+ },
+ {
+  "file": "12_elevon_R_bottom_half",
+  "size_mm": [
+   159.1,
+   158.0,
+   2.9
+  ],
+  "solids": 1,
+  "valid": true,
+  "fits_250": true
+ },
+ {
+  "file": "13_elevon_L_top_half",
+  "size_mm": [
+   156.0,
+   156.8,
+   2.8
+  ],
+  "solids": 1,
+  "valid": true,
+  "fits_250": true
+ },
+ {
+  "file": "14_elevon_L_bottom_half",
+  "size_mm": [
+   158.0,
+   159.1,
+   2.9
+  ],
+  "solids": 1,
+  "valid": true,
+  "fits_250": true
+ },
+ {
+  "file": "15_fin_R_top_half",
+  "size_mm": [
+   50.9,
+   49.1,
+   2.9
+  ],
+  "solids": 1,
+  "valid": true,
+  "fits_250": true
+ },
+ {
+  "file": "16_fin_R_bottom_half",
+  "size_mm": [
+   54.1,
+   52.1,
+   4.2
+  ],
+  "solids": 1,
+  "valid": true,
+  "fits_250": true
+ },
+ {
+  "file": "17_fin_L_top_half",
+  "size_mm": [
+   49.1,
+   50.9,
+   2.9
+  ],
+  "solids": 1,
+  "valid": true,
+  "fits_250": true
+ },
+ {
+  "file": "18_fin_L_bottom_half",
+  "size_mm": [
+   54.1,
+   52.1,
+   4.2
+  ],
+  "solids": 1,
+  "valid": true,
+  "fits_250": true
+ },
+ {
+  "file": "19_spar_rod_R__stepped__replaces_the_3_carbon_tubes",
+  "size_mm": [
+   224.7,
+   223.3,
+   7.4
+  ],
+  "solids": 1,
+  "valid": true,
+  "fits_250": true
+ },
+ {
+  "file": "20_spar_rod_L__stepped__replaces_the_3_carbon_tubes",
+  "size_mm": [
+   224.7,
+   223.3,
+   5.2
+  ],
+  "solids": 1,
+  "valid": true,
+  "fits_250": true
+ }
+]

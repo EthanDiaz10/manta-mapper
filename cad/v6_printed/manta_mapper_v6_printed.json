@@ -59,12 +59,12 @@
   {
    "name": "CAD mass vs layout build-up (within 5 %)",
    "ok": true,
-   "detail": "CAD 2249 g (92 g of it wiring/hardware/core not modelled as solids) vs layout 2278 g"
+   "detail": "CAD 2248 g (92 g of it wiring/hardware/core not modelled as solids) vs layout 2278 g"
   },
   {
    "name": "CAD CG inside the band (pack at its layout spot)",
    "ok": true,
-   "detail": "CAD CG x 240.2 mm vs band 241.0-255.7 mm (layout 241.0 mm); the pack slides +-10 mm to trim"
+   "detail": "CAD CG x 240.8 mm vs band 241.0-255.7 mm (layout 241.0 mm); the pack slides +-10 mm to trim"
   }
  ],
  "part_list": [
@@ -109,11 +109,11 @@
    "bought": false,
    "printed": true,
    "valid": true,
-   "volume_cm3": 66.96,
-   "mass_g": 46.9,
+   "volume_cm3": 61.29,
+   "mass_g": 42.9,
    "mass_source": "volume x density",
    "size_mm": [
-    179.6,
+    180.3,
     213.5,
     120.5
    ],
@@ -126,13 +126,13 @@
    "bought": false,
    "printed": true,
    "valid": true,
-   "volume_cm3": 106.0,
-   "mass_g": 74.2,
+   "volume_cm3": 108.25,
+   "mass_g": 75.8,
    "mass_source": "volume x density",
    "size_mm": [
     236.6,
     213.6,
-    97.2
+    95.6
    ],
    "note": "LW-ASA 0.8 mm; nacelle printed in; motor mount bolts here"
   },
@@ -143,11 +143,11 @@
    "bought": false,
    "printed": true,
    "valid": true,
-   "volume_cm3": 67.0,
-   "mass_g": 46.9,
+   "volume_cm3": 64.06,
+   "mass_g": 44.8,
    "mass_source": "volume x density",
    "size_mm": [
-    179.6,
+    180.3,
     220.6,
     120.5
    ],
@@ -160,13 +160,13 @@
    "bought": false,
    "printed": true,
    "valid": true,
-   "volume_cm3": 111.11,
-   "mass_g": 77.8,
+   "volume_cm3": 115.76,
+   "mass_g": 81.0,
    "mass_source": "volume x density",
    "size_mm": [
     236.6,
-    221.6,
-    97.2
+    221.5,
+    95.6
    ],
    "note": "LW-ASA 0.8 mm; nacelle printed in; motor mount bolts here"
   },
@@ -1114,8 +1114,8 @@
  ],
  "templates": "wing_guide/ (python tools/v6_wing_guide.py)",
  "mass": {
-  "total_g": 2249,
-  "cg_x_mm": 240.2,
+  "total_g": 2248,
+  "cg_x_mm": 240.8,
   "unmodelled": [
    [
     48.1,

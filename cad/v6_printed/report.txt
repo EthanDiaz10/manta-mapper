@@ -8,16 +8,16 @@ Manta Mapper v6 printed CAD (60 parts), overall [674.7, 2247.9, 129.3] mm
 [PASS] elevon servo inside the panel: 100 % of the servo inside the panel envelope
 [PASS] prop disc clear (10 mm margin): overlap 0 mm^3
 [PASS] spar tubes buried in panel + pod: exposed 0.0 mm^3
-[PASS] CAD mass vs layout build-up (within 5 %): CAD 2249 g (92 g of it wiring/hardware/core not modelled as solids) vs layout 2278 g
-[PASS] CAD CG inside the band (pack at its layout spot): CAD CG x 240.2 mm vs band 241.0-255.7 mm (layout 241.0 mm); the pack slides +-10 mm to trim
+[PASS] CAD mass vs layout build-up (within 5 %): CAD 2248 g (92 g of it wiring/hardware/core not modelled as solids) vs layout 2278 g
+[PASS] CAD CG inside the band (pack at its layout spot): CAD CG x 240.8 mm vs band 241.0-255.7 mm (layout 241.0 mm); the pack slides +-10 mm to trim
 
 part                                         group      material             mass g  size mm
 nose cap L (TPU, replaceable)                structure  TPU                    13.3  [26.2, 150.8, 83.6]
 nose cap R (TPU, replaceable)                structure  TPU                    13.6  [26.3, 150.9, 83.8]
-pod section front L                          structure  LW-ASA                 46.9  [179.6, 213.5, 120.5]
-pod section rear L                           structure  LW-ASA                 74.2  [236.6, 213.6, 97.2]
-pod section front R                          structure  LW-ASA                 46.9  [179.6, 220.6, 120.5]
-pod section rear R                           structure  LW-ASA                 77.8  [236.6, 221.6, 97.2]
+pod section front L                          structure  LW-ASA                 42.9  [180.3, 213.5, 120.5]
+pod section rear L                           structure  LW-ASA                 75.8  [236.6, 213.6, 95.6]
+pod section front R                          structure  LW-ASA                 44.8  [180.3, 220.6, 120.5]
+pod section rear R                           structure  LW-ASA                 81.0  [236.6, 221.5, 95.6]
 hatch lid (KR260, louvred, printed)          structure  LW-ASA                 13.8  [160.9, 160.9, 31.9]
 hatch landing ring (printed)                 structure  LW-ASA                  9.2  [180.2, 180.2, 35.0]
 inner rib R                                  structure  PETG                   26.2  [50.2, 4.2, 112.8]
