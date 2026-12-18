@@ -306,6 +306,7 @@ def make_plates(shapes, k, out: Path):
 
 SHELL = ("nose cap", "pod section", "hatch lid", "hatch landing ring", "spar rod")
 SPLIT = ("wing panel", "elevon", "fin")
+CRADLED = ("nose cap", "hatch lid", "hatch landing ring")
 
 
 def _mid_plane(s: cq.Shape) -> tuple[cq.Vector, np.ndarray]:
@@ -376,21 +377,21 @@ def _level(s: cq.Shape) -> cq.Shape:
     return s.rotate(o, o + cq.Vector(1, 0, 0), best[1]).rotate(o, o + cq.Vector(0, 1, 0), best[2])
 
 
-def wing_on_cradle(s: cq.Shape, cell: float = 1.0, sub: int = 2):
-    """True-shape wing panel lying lower surface down, plus a print cradle: flat on the bed, its top following the
-    wing's lower surface CRADLE_GAP below it (like a support interface), so no part of the twisted (washed-out) panel
-    prints in mid-air. The cradle is a height-field mesh (triangles, numpy array (n, 3, 3)); returns (wing, cradle)."""
-    w = _fit_bed(_level(s)).translate(cq.Vector(0, 0, CRADLE_MIN + CRADLE_GAP))
-    vs, tris = w.tessellate(0.02, 0.1)
-    P = np.array([(v.x, v.y, v.z) for v in vs])
-    T = P[np.array(tris)]
-    bb = w.BoundingBox()
-    nx, ny = int(np.ceil(bb.xmax / cell)) + 2, int(np.ceil(bb.ymax / cell)) + 2
-    d = cell / sub  # lowest wing z on a fine sample grid, then the minimum per cradle cell
+def cradle_mesh(T: np.ndarray, cell: float = 1.0, sub: int = 2, min_h: float = 0.4) -> np.ndarray:
+    """Height-field print cradle for a part placed on the bed (triangles T, (n, 3, 3)): flat on the bed, its top
+    CRADLE_GAP under every downward-facing surface the part has over open air (like a support interface, with no
+    trees to pick off). Cells where the part already sits on the bed, or lower than `min_h`, are left empty.
+    Corners take the lowest neighbouring cell, so the top never rises into the part. Returns triangles."""
+    n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])[:, 2]
+    T = T[n < 0]  # faces looking down
+    hi = T[:, :, :2].max(axis=(0, 1))
+    nx, ny = int(np.ceil(hi[0] / cell)) + 2, int(np.ceil(hi[1] / cell)) + 2
+    d = cell / sub  # lowest part z on a fine sample grid, then the minimum per cradle cell
     zs = np.full((nx * sub, ny * sub), np.inf)
     for t in T:
         (x0, y0), (x1, y1) = t[:, :2].min(0), t[:, :2].max(0)
         i0, i1, j0, j1 = int(np.floor(x0 / d)), int(np.ceil(x1 / d)), int(np.floor(y0 / d)), int(np.ceil(y1 / d))
+        i0, j0 = max(i0, 0), max(j0, 0)
         gx, gy = np.meshgrid((np.arange(i0, i1 + 1) + 0.5) * d, (np.arange(j0, j1 + 1) + 0.5) * d, indexing="ij")
         a, b2, c = t
         den = (b2[1] - c[1]) * (a[0] - c[0]) + (c[0] - b2[0]) * (a[1] - c[1])
@@ -405,14 +406,16 @@ def wing_on_cradle(s: cq.Shape, cell: float = 1.0, sub: int = 2):
         zz = np.where(inside, z, np.inf)[: sl.shape[0], : sl.shape[1]]
         np.minimum(sl, zz, out=sl)
     h = zs.reshape(nx, sub, ny, sub).min(axis=(1, 3)) - CRADLE_GAP  # cell height
-    ok = np.isfinite(h)
-    # corner heights: lowest of the cells around the corner, so the interpolated top never rises into the wing
+    ok = np.isfinite(h) & (h >= min_h)
     hp = np.pad(np.where(ok, h, np.inf), 1, constant_values=np.inf)
     hv = np.minimum.reduce([hp[:-1, :-1], hp[1:, :-1], hp[:-1, 1:], hp[1:, 1:]])
+    # a corner shared with an empty cell (part on the bed there) would drop to that cell: use the cell's own height
     tri = []
     for i, j in zip(*np.nonzero(ok)):
         x0, x1, y0, y1 = i * cell, (i + 1) * cell, j * cell, (j + 1) * cell
-        q = [(x0, y0, hv[i, j]), (x1, y0, hv[i + 1, j]), (x1, y1, hv[i + 1, j + 1]), (x0, y1, hv[i, j + 1])]
+        hc = [hv[i, j], hv[i + 1, j], hv[i + 1, j + 1], hv[i, j + 1]]
+        hc = [min(v, h[i, j]) if np.isfinite(v) else h[i, j] for v in hc]
+        q = [(x0, y0, hc[0]), (x1, y0, hc[1]), (x1, y1, hc[2]), (x0, y1, hc[3])]
         tri += [(q[0], q[1], q[2]), (q[0], q[2], q[3])]  # top, facing up
         b = [(x, y, 0.0) for x, y, _ in q]
         tri += [(b[0], b[2], b[1]), (b[0], b[3], b[2])]  # bottom, facing down
@@ -421,7 +424,20 @@ def wing_on_cradle(s: cq.Shape, cell: float = 1.0, sub: int = 2):
             if 0 <= ii < nx and 0 <= jj < ny and ok[ii, jj]:
                 continue
             tri += [(b[k0], b[k1], q[k1]), (b[k0], q[k1], q[k0])]  # wall, facing out
-    return w, np.array(tri, dtype=float)
+    return np.array(tri, dtype=float).reshape(-1, 3, 3)
+
+
+def _tri(s: cq.Shape) -> np.ndarray:
+    vs, tris = s.tessellate(0.02, 0.1)
+    P = np.array([(v.x, v.y, v.z) for v in vs])
+    return P[np.array(tris)]
+
+
+def wing_on_cradle(s: cq.Shape):
+    """True-shape wing panel lying lower surface down, raised onto a print cradle so no part of the twisted
+    (washed-out) panel prints in mid-air. Returns (wing, cradle triangles)."""
+    w = _fit_bed(_level(s)).translate(cq.Vector(0, 0, CRADLE_MIN + CRADLE_GAP))
+    return w, cradle_mesh(_tri(w))
 
 
 def _write_stl(path: Path, tri: np.ndarray):
@@ -462,7 +478,10 @@ def make_shell_kit(shapes, k, out: Path):
             top, bot = split_true_airfoil(s)
             items += [(f"{nm} top half", top), (f"{nm} bottom half", bot)]
         elif nm.startswith(SHELL):
-            items.append((nm, _fit_bed(_orient(nm, s))))
+            o = _fit_bed(_orient(nm, s))
+            items.append((nm, o))
+            if nm.startswith(CRADLED):  # domed shells: cradle under the inside instead of tree supports
+                cradles[len(items)] = cradle_mesh(_tri(o))
     rows = []
     for i, (nm, s) in enumerate(items):
         stem = f"{i + 1:02d}_{safe(nm)}"
