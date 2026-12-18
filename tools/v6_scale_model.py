@@ -155,6 +155,7 @@ def main(argv=None):
         print(f"{r['file']:60s} {r['size_mm']}  {r['volume_cm3']:7.2f} cm3  {'ok' if r['valid'] else 'INVALID'}")
     render(shapes, k, out / f"manta_mapper_v6_scale_1to{n:g}.png", n)
     make_plates(shapes, k, out)
+    make_shell_kit(shapes, k, out)
     return out, shapes, k
 
 
@@ -301,6 +302,84 @@ def make_plates(shapes, k, out: Path):
         print(pname, summary[pname]["footprint_mm"], summary[pname]["height_mm"], len(placed), "parts")
     (out / "plates" / "plates.json").write_text(json.dumps(summary, indent=1))
     _plate_png(plates_dir=out / "plates", summary=summary)
+
+
+SHELL = ("nose cap", "pod section", "hatch lid", "hatch landing ring", "spar rod")
+SPLIT = ("wing panel", "elevon", "fin")
+
+
+def _mid_plane(s: cq.Shape) -> tuple[cq.Vector, np.ndarray]:
+    """Centroid and unit normal (z > 0) of the mid-plane of a thin part: the plane of its two largest inertia axes."""
+    c = s.Center()
+    I = np.array(cq.Shape.matrixOfInertia(s))
+    w, v = np.linalg.eigh(I)
+    n = v[:, int(np.argmax(w))]  # largest moment of inertia is about the thickness axis
+    return c, n if n[2] > 0 else -n
+
+
+def _bed_down(s: cq.Shape, n: np.ndarray) -> cq.Shape:
+    """Rotate so the direction `n` points straight down (-z), then sit the part on z = 0."""
+    a = np.cross(n, [0.0, 0.0, -1.0])
+    sa, ca = np.linalg.norm(a), float(np.dot(n, [0.0, 0.0, -1.0]))
+    if sa > 1e-9:
+        s = s.rotate(cq.Vector(0, 0, 0), cq.Vector(*(a / sa)), float(np.degrees(np.arctan2(sa, ca))))
+    elif ca < 0:
+        s = s.rotate(cq.Vector(0, 0, 0), cq.Vector(1, 0, 0), 180)
+    bb = s.BoundingBox()
+    return s.translate(cq.Vector(-bb.xmin, -bb.ymin, -bb.zmin))
+
+
+def _fit_bed(s: cq.Shape, bed: float = 250.0) -> cq.Shape:
+    """Turn a part about z to the smallest square footprint, so long panels fit a 250 mm bed diagonally."""
+    best = None
+    for ang in np.arange(0.0, 180.0, 2.5):
+        r = s.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), float(ang))
+        bb = r.BoundingBox()
+        if best is None or max(bb.xlen, bb.ylen) < best[0]:
+            best = (max(bb.xlen, bb.ylen), r)
+    bb = best[1].BoundingBox()
+    return best[1].translate(cq.Vector(-bb.xmin, -bb.ymin, -bb.zmin))
+
+
+def split_true_airfoil(s: cq.Shape) -> tuple[cq.Shape, cq.Shape]:
+    """Cut a wing panel, elevon or fin on its mid-plane into an upper and a lower half that keep the true airfoil.
+    Each half prints with its flat cut face on the bed (no supports, no flattened underside); the halves glue back
+    together, and the spar bore becomes two half-channels that line them up on the spar."""
+    c, n = _mid_plane(s)
+    big = 4 * max(s.BoundingBox().xlen, s.BoundingBox().ylen, s.BoundingBox().zlen)
+    pl = cq.Plane(origin=c, xDir=cq.Vector(*np.cross(n, [1.0, 0, 0] if abs(n[0]) < 0.9 else [0, 1.0, 0])), normal=cq.Vector(*n))
+    up = cq.Workplane(pl).rect(big, big).extrude(big).val()
+    top, bot = s.intersect(up).clean(), s.cut(up).clean()
+    return _fit_bed(_bed_down(top, -n)), _fit_bed(_bed_down(bot, n))  # cut face (normal -n / +n) down
+
+
+def make_shell_kit(shapes, k, out: Path):
+    """Outer shell only (no internals), for assembly practice and the wind tunnel: pod shell, true-airfoil wing /
+    elevon / fin halves, spar rods. One STL + STEP per part, each in print orientation on z = 0."""
+    d = out / "shell_kit"
+    for sub in ("stl", "step"):
+        (d / sub).mkdir(parents=True, exist_ok=True)
+        for f in (d / sub).glob("*"):
+            f.unlink()
+    items = []
+    for nm, _, sh in shapes:
+        s = sh.scale(k)
+        if nm.startswith(SPLIT):
+            top, bot = split_true_airfoil(s)
+            items += [(f"{nm} top half", top), (f"{nm} bottom half", bot)]
+        elif nm.startswith(SHELL):
+            items.append((nm, _fit_bed(_orient(nm, s))))
+    rows = []
+    for i, (nm, s) in enumerate(items):
+        stem = f"{i + 1:02d}_{safe(nm)}"
+        cq.exporters.export(s, str(d / "stl" / f"{stem}.stl"), tolerance=0.02, angularTolerance=0.1)
+        cq.exporters.export(s, str(d / "step" / f"{stem}.step"))
+        bb = s.BoundingBox()
+        rows.append(dict(file=stem, size_mm=[round(bb.xlen, 1), round(bb.ylen, 1), round(bb.zlen, 1)],
+                         solids=len(s.Solids()), valid=bool(s.isValid()), fits_250=bool(max(bb.xlen, bb.ylen) <= 250)))
+        print(f"{stem:60s} {rows[-1]['size_mm']} solids={rows[-1]['solids']} valid={rows[-1]['valid']}")
+    (d / "shell_kit.json").write_text(json.dumps(rows, indent=1))
+    return rows
 
 
 def _plate_png(plates_dir: Path, summary):
