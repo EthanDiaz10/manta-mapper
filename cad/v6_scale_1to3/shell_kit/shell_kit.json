@@ -88,51 +88,29 @@
   "fits_250": true
  },
  {
-  "file": "09_wing_panel_R_top_half",
+  "file": "09_wing_panel_R_true_airfoil",
   "size_mm": [
-   235.0,
-   244.0,
-   7.5
+   244.6,
+   246.8,
+   17.1
   ],
   "solids": 1,
   "valid": true,
   "fits_250": true
  },
  {
-  "file": "10_wing_panel_R_bottom_half",
+  "file": "10_wing_panel_L_true_airfoil",
   "size_mm": [
-   246.3,
-   239.4,
-   6.2
+   246.8,
+   244.6,
+   17.1
   ],
   "solids": 1,
   "valid": true,
   "fits_250": true
  },
  {
-  "file": "11_wing_panel_L_top_half",
-  "size_mm": [
-   235.0,
-   244.0,
-   7.5
-  ],
-  "solids": 1,
-  "valid": true,
-  "fits_250": true
- },
- {
-  "file": "12_wing_panel_L_bottom_half",
-  "size_mm": [
-   239.4,
-   246.3,
-   6.2
-  ],
-  "solids": 1,
-  "valid": true,
-  "fits_250": true
- },
- {
-  "file": "13_elevon_R_top_half",
+  "file": "11_elevon_R_top_half",
   "size_mm": [
    156.8,
    156.0,
@@ -143,7 +121,7 @@
   "fits_250": true
  },
  {
-  "file": "14_elevon_R_bottom_half",
+  "file": "12_elevon_R_bottom_half",
   "size_mm": [
    159.1,
    158.0,
@@ -154,7 +132,7 @@
   "fits_250": true
  },
  {
-  "file": "15_elevon_L_top_half",
+  "file": "13_elevon_L_top_half",
   "size_mm": [
    156.0,
    156.8,
@@ -165,7 +143,7 @@
   "fits_250": true
  },
  {
-  "file": "16_elevon_L_bottom_half",
+  "file": "14_elevon_L_bottom_half",
   "size_mm": [
    158.0,
    159.1,
@@ -176,7 +154,7 @@
   "fits_250": true
  },
  {
-  "file": "17_fin_R_top_half",
+  "file": "15_fin_R_top_half",
   "size_mm": [
    50.9,
    49.1,
@@ -187,7 +165,7 @@
   "fits_250": true
  },
  {
-  "file": "18_fin_R_bottom_half",
+  "file": "16_fin_R_bottom_half",
   "size_mm": [
    54.1,
    52.1,
@@ -198,7 +176,7 @@
   "fits_250": true
  },
  {
-  "file": "19_fin_L_top_half",
+  "file": "17_fin_L_top_half",
   "size_mm": [
    49.1,
    50.9,
@@ -209,7 +187,7 @@
   "fits_250": true
  },
  {
-  "file": "20_fin_L_bottom_half",
+  "file": "18_fin_L_bottom_half",
   "size_mm": [
    54.1,
    52.1,
@@ -220,7 +198,7 @@
   "fits_250": true
  },
  {
-  "file": "21_spar_rod_R__stepped__replaces_the_3_carbon_tubes",
+  "file": "19_spar_rod_R__stepped__replaces_the_3_carbon_tubes",
   "size_mm": [
    224.7,
    223.3,
@@ -231,7 +209,7 @@
   "fits_250": true
  },
  {
-  "file": "22_spar_rod_L__stepped__replaces_the_3_carbon_tubes",
+  "file": "20_spar_rod_L__stepped__replaces_the_3_carbon_tubes",
   "size_mm": [
    224.7,
    223.3,

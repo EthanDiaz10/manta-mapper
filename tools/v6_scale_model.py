@@ -353,6 +353,96 @@ def split_true_airfoil(s: cq.Shape) -> tuple[cq.Shape, cq.Shape]:
     return _fit_bed(_bed_down(top, -n)), _fit_bed(_bed_down(bot, n))  # cut face (normal -n / +n) down
 
 
+CRADLE_GAP = 0.2  # mm, the slicer's support z-gap: the wing lifts off the cradle after printing
+CRADLE_MIN = 0.8  # mm, cradle under the lowest point of the wing
+
+
+def _level(s: cq.Shape) -> cq.Shape:
+    """`_level_and_shave` without the shave/fill: the tilt that puts most of the lower surface near the bed."""
+    vs, _ = s.tessellate(0.05, 0.1)
+    P = np.array([(v.x, v.y, v.z) for v in vs])
+    c = P.mean(0)
+    best = (-1, 0.0, 0.0)
+    for ax in np.arange(-10.0, 10.01, 0.5):
+        for ay in np.arange(-10.0, 10.01, 0.5):
+            a, b = np.radians(ax), np.radians(ay)
+            y1 = (P[:, 1] - c[1]) * np.cos(a) - (P[:, 2] - c[2]) * np.sin(a)
+            z1 = (P[:, 1] - c[1]) * np.sin(a) + (P[:, 2] - c[2]) * np.cos(a)
+            z2 = -(P[:, 0] - c[0]) * np.sin(b) + z1 * np.cos(b)
+            n = int(np.sum(z2 < z2.min() + 0.7))
+            if n > best[0]:
+                best = (n, ax, ay)
+    o = cq.Vector(*c)
+    return s.rotate(o, o + cq.Vector(1, 0, 0), best[1]).rotate(o, o + cq.Vector(0, 1, 0), best[2])
+
+
+def wing_on_cradle(s: cq.Shape, cell: float = 1.0, sub: int = 2):
+    """True-shape wing panel lying lower surface down, plus a print cradle: flat on the bed, its top following the
+    wing's lower surface CRADLE_GAP below it (like a support interface), so no part of the twisted (washed-out) panel
+    prints in mid-air. The cradle is a height-field mesh (triangles, numpy array (n, 3, 3)); returns (wing, cradle)."""
+    w = _fit_bed(_level(s)).translate(cq.Vector(0, 0, CRADLE_MIN + CRADLE_GAP))
+    vs, tris = w.tessellate(0.02, 0.1)
+    P = np.array([(v.x, v.y, v.z) for v in vs])
+    T = P[np.array(tris)]
+    bb = w.BoundingBox()
+    nx, ny = int(np.ceil(bb.xmax / cell)) + 2, int(np.ceil(bb.ymax / cell)) + 2
+    d = cell / sub  # lowest wing z on a fine sample grid, then the minimum per cradle cell
+    zs = np.full((nx * sub, ny * sub), np.inf)
+    for t in T:
+        (x0, y0), (x1, y1) = t[:, :2].min(0), t[:, :2].max(0)
+        i0, i1, j0, j1 = int(np.floor(x0 / d)), int(np.ceil(x1 / d)), int(np.floor(y0 / d)), int(np.ceil(y1 / d))
+        gx, gy = np.meshgrid((np.arange(i0, i1 + 1) + 0.5) * d, (np.arange(j0, j1 + 1) + 0.5) * d, indexing="ij")
+        a, b2, c = t
+        den = (b2[1] - c[1]) * (a[0] - c[0]) + (c[0] - b2[0]) * (a[1] - c[1])
+        if abs(den) < 1e-12:
+            continue
+        l1 = ((b2[1] - c[1]) * (gx - c[0]) + (c[0] - b2[0]) * (gy - c[1])) / den
+        l2 = ((c[1] - a[1]) * (gx - c[0]) + (a[0] - c[0]) * (gy - c[1])) / den
+        l3 = 1 - l1 - l2
+        inside = (l1 >= -1e-6) & (l2 >= -1e-6) & (l3 >= -1e-6)
+        z = l1 * a[2] + l2 * b2[2] + l3 * c[2]
+        sl = zs[i0:i1 + 1, j0:j1 + 1]
+        zz = np.where(inside, z, np.inf)[: sl.shape[0], : sl.shape[1]]
+        np.minimum(sl, zz, out=sl)
+    h = zs.reshape(nx, sub, ny, sub).min(axis=(1, 3)) - CRADLE_GAP  # cell height
+    ok = np.isfinite(h)
+    # corner heights: lowest of the cells around the corner, so the interpolated top never rises into the wing
+    hp = np.pad(np.where(ok, h, np.inf), 1, constant_values=np.inf)
+    hv = np.minimum.reduce([hp[:-1, :-1], hp[1:, :-1], hp[:-1, 1:], hp[1:, 1:]])
+    tri = []
+    for i, j in zip(*np.nonzero(ok)):
+        x0, x1, y0, y1 = i * cell, (i + 1) * cell, j * cell, (j + 1) * cell
+        q = [(x0, y0, hv[i, j]), (x1, y0, hv[i + 1, j]), (x1, y1, hv[i + 1, j + 1]), (x0, y1, hv[i, j + 1])]
+        tri += [(q[0], q[1], q[2]), (q[0], q[2], q[3])]  # top, facing up
+        b = [(x, y, 0.0) for x, y, _ in q]
+        tri += [(b[0], b[2], b[1]), (b[0], b[3], b[2])]  # bottom, facing down
+        for (di, dj), (k0, k1) in (((0, -1), (0, 1)), ((1, 0), (1, 2)), ((0, 1), (2, 3)), ((-1, 0), (3, 0))):
+            ii, jj = i + di, j + dj
+            if 0 <= ii < nx and 0 <= jj < ny and ok[ii, jj]:
+                continue
+            tri += [(b[k0], b[k1], q[k1]), (b[k0], q[k1], q[k0])]  # wall, facing out
+    return w, np.array(tri, dtype=float)
+
+
+def _write_stl(path: Path, tri: np.ndarray):
+    import struct
+
+    tri = np.asarray(tri, dtype=np.float32)
+    n = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+    n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
+    rec = np.zeros(len(tri), dtype=np.dtype([("n", "<3f4"), ("v", "<9f4"), ("a", "<u2")]))
+    rec["n"], rec["v"] = n, tri.reshape(-1, 9)
+    with open(path, "wb") as f:
+        f.write(b"manta mapper".ljust(80, b" ") + struct.pack("<I", len(tri)) + rec.tobytes())
+
+
+def _clean(s):
+    try:
+        return s.clean()
+    except Exception:
+        return s
+
+
 def make_shell_kit(shapes, k, out: Path):
     """Outer shell only (no internals), for assembly practice and the wind tunnel: pod shell, true-airfoil wing /
     elevon / fin halves, spar rods. One STL + STEP per part, each in print orientation on z = 0."""
@@ -361,10 +451,14 @@ def make_shell_kit(shapes, k, out: Path):
         (d / sub).mkdir(parents=True, exist_ok=True)
         for f in (d / sub).glob("*"):
             f.unlink()
-    items = []
+    items, cradles = [], {}
     for nm, _, sh in shapes:
         s = sh.scale(k)
-        if nm.startswith(SPLIT):
+        if nm.startswith("wing panel"):
+            w, cr = wing_on_cradle(s)
+            items.append((f"{nm} true airfoil", w))
+            cradles[len(items)] = cr
+        elif nm.startswith(SPLIT):
             top, bot = split_true_airfoil(s)
             items += [(f"{nm} top half", top), (f"{nm} bottom half", bot)]
         elif nm.startswith(SHELL):
@@ -374,6 +468,11 @@ def make_shell_kit(shapes, k, out: Path):
         stem = f"{i + 1:02d}_{safe(nm)}"
         cq.exporters.export(s, str(d / "stl" / f"{stem}.stl"), tolerance=0.02, angularTolerance=0.1)
         cq.exporters.export(s, str(d / "step" / f"{stem}.step"))
+        if i + 1 in cradles:  # wing + cradle as one STL (two bodies, keep together in the slicer), cradle alone too
+            cr = cradles[i + 1]
+            _write_stl(d / "stl" / f"{stem}_cradle_only.stl", cr)
+            _write_stl(d / "stl" / f"{stem}.stl", np.vstack([_read_stl(d / "stl" / f"{stem}.stl"), cr]))
+            print(f"   cradle {len(cr)} triangles, top {cr[:, :, 2].max():.1f} mm")
         bb = s.BoundingBox()
         rows.append(dict(file=stem, size_mm=[round(bb.xlen, 1), round(bb.ylen, 1), round(bb.zlen, 1)],
                          solids=len(s.Solids()), valid=bool(s.isValid()), fits_250=bool(max(bb.xlen, bb.ylen) <= 250)))
