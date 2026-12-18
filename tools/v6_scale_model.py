@@ -248,6 +248,12 @@ def make_plates(shapes, k, out: Path):
     from cadquery.occ_impl.exporters.threemf import ThreeMFWriter
 
     parts = [(nm, _orient(nm, s.scale(k))) for nm, _, s in shapes]
+    # one STEP per part, in print orientation, sitting on z = 0 at the origin
+    (out / "parts_step").mkdir(exist_ok=True)
+    for i, (nm, s) in enumerate(parts):
+        bb = s.BoundingBox()
+        cq.exporters.export(s.translate(cq.Vector(-bb.xmin, -bb.ymin, -bb.zmin)),
+                            str(out / "parts_step" / f"{i + 1:02d}_{safe(nm)}.step"))
     wing = ("wing panel", "elevon", "fin")
     pod = ("pod section", "nose cap", "hatch", "inner rib", "spar sleeve")
     plates = {"plate_1_pod": [p for p in parts if p[0].startswith(pod)],
